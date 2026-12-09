@@ -927,7 +927,7 @@ public class InvItem : IComparable<InvItem>
 			this.behindHair = false;
 			this.cantShowHair = true;
 			this.hierarchy = 9f;
-			this.itemValue = 2000;
+			this.itemValue = 1200;
 			this.initCount = 1;
 			this.stackable = false;
 			this.throwDamage = 0;
@@ -1137,6 +1137,11 @@ public class InvItem : IComparable<InvItem>
 			this.shadowOffset = 2;
 			this.stackable = true;
 			this.canHaveStartingOwner = false;
+			break;
+		case "MayorEvidence":
+			this.LoadItemSprite("MayorEvidence");
+			this.questItem = true;
+			this.shadowOffset = 2;
 			break;
 		case "Note":
 			this.LoadItemSprite("Note");

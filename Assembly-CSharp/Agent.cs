@@ -612,6 +612,12 @@ public class Agent : PlayfieldObject
 
 	public bool settingRelsLate;
 
+	public bool cantBump;
+
+	public bool defaultSwimming;
+
+	public bool currentlyCannibalizing;
+
 	public int stunLocked;
 
 	public int losCheckAtIntervalsTime;
@@ -929,6 +935,10 @@ public class Agent : PlayfieldObject
 	public string deathMethodObject;
 
 	public string deathKiller;
+
+	public EventTriggerFloor assignedEventTrigger;
+
+	public EventTriggerFloor assignedEventTrigger2;
 
 	public ObjectReal assignedObjectReal;
 
@@ -1388,6 +1398,9 @@ public class Agent : PlayfieldObject
 		this.feelingUnlucky = false;
 		this.removedBigQuestMarkerSpecial = false;
 		this.settingRelsLate = false;
+		this.cantBump = false;
+		this.defaultSwimming = false;
+		this.currentlyCannibalizing = false;
 		this.stunLocked = 0;
 		this.losCheckAtIntervalsTime = 0;
 		this.researchedAmount = 0;
@@ -1566,6 +1579,8 @@ public class Agent : PlayfieldObject
 		this.deathMethodItem = string.Empty;
 		this.deathMethodObject = string.Empty;
 		this.deathKiller = string.Empty;
+		this.assignedEventTrigger = null;
+		this.assignedEventTrigger2 = null;
 		this.assignedObjectReal = null;
 		this.knockBackFrom = Vector3.zero;
 		this.freedAgents.Clear();
@@ -2829,6 +2844,7 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Alcohol");
 				this.inventory.AddItemPlayerStart("Money", 300);
 				this.inventory.AddItemPlayerStart("Cocaine", 0);
+				this.inventory.AddItemPlayerStart("CigaretteLighter", 0);
 			}
 			else if (this.agentName == "ButlerBot")
 			{
@@ -3410,7 +3426,7 @@ public class Agent : PlayfieldObject
 				this.SetStrength(0);
 				this.SetEndurance(3);
 				this.SetAccuracy(0);
-				this.SetSpeed(3);
+				this.SetSpeed(2);
 				this.statusEffects.AddTrait("UpperCrusty");
 				this.modMeleeSkill = 0;
 				this.modGunSkill = 0;
@@ -4403,6 +4419,64 @@ public class Agent : PlayfieldObject
 					}
 				}
 			}
+			if (objectReal.objectName == "BarStool" && this.gc.levelType != "HomeBase" && this.agentName == "Mayor")
+			{
+				BarStool barStool = (BarStool)objectReal;
+				if (barStool.sitterAgent == null && Vector2.Distance(this.tr.position, objectReal.tr.position) < 1.28f && this.movement.HasLOSObject360(objectReal))
+				{
+					if ((this.ownerID == barStool.owner || this.ownerID == 0 || !(this.startingChunkRealDescription != "Bar")) && this.prisoner == barStool.prisonObject && this.startingChunk != 0)
+					{
+						string text3 = this.gc.Choose<string>("NotSit", "Sit", new string[0]);
+						text3 = "Sit";
+						if (text3 == "Sit")
+						{
+							if (this.defaultGoalCode == goalType.ListenToJokeNPC)
+							{
+								this.sitAndListenToJoke = true;
+							}
+							else
+							{
+								this.SetDefaultGoal("Sit");
+							}
+							base.NetworkstartingPosition = new Vector3(objectReal.tr.position.x, objectReal.tr.position.y, 0f);
+							this.tr.position = this.startingPosition;
+							string direction2 = objectReal.direction;
+							if (direction2 != null)
+							{
+								if (!(direction2 == "N"))
+								{
+									if (!(direction2 == "S"))
+									{
+										if (!(direction2 == "E"))
+										{
+											if (direction2 == "W")
+											{
+												this.startingAngle = 180;
+											}
+										}
+										else
+										{
+											this.startingAngle = 0;
+										}
+									}
+									else
+									{
+										this.startingAngle = 270;
+									}
+								}
+								else
+								{
+									this.startingAngle = 90;
+								}
+							}
+							barStool.SetSitterAgent(this);
+							this.chosenBarStool = barStool;
+							this.startingDir = barStool.direction;
+						}
+						break;
+					}
+				}
+			}
 		}
 		yield break;
 	}
@@ -4441,6 +4515,7 @@ public class Agent : PlayfieldObject
 	{
 		this.defaultGoal = myGoal;
 		this.defaultGoalCode = this.GetGoalCode(myGoal);
+		this.objectMultExtraVars.NetworkdefaultGoalCode = this.defaultGoalCode;
 	}
 
 	public void SetPreviousDefaultGoal(string myGoal)
@@ -4530,6 +4605,8 @@ public class Agent : PlayfieldObject
 			return goalType.Cannibalize;
 		case "GoGet":
 			return goalType.GoGet;
+		case "GetElectionResults":
+			return goalType.GetElectionResults;
 		}
 		return goalType.None;
 	}
@@ -4689,7 +4766,7 @@ public class Agent : PlayfieldObject
 	public float GetCurSpeed()
 	{
 		float num = (float)this.speedMax * 0.01f;
-		if (this.specialWalkSpeed != 0 && this.mostRecentGoalCode == goalType.WanderFar)
+		if (this.specialWalkSpeed != 0 && (this.mostRecentGoalCode == goalType.WanderFar || this.mostRecentGoalCode == goalType.GetElectionResults))
 		{
 			num = (float)this.specialWalkSpeed * 0.01f;
 		}
@@ -5747,7 +5824,7 @@ public class Agent : PlayfieldObject
 		{
 			if (Agent.<>f__switch$map10 == null)
 			{
-				Agent.<>f__switch$map10 = new Dictionary<string, int>(76)
+				Agent.<>f__switch$map10 = new Dictionary<string, int>(80)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -5771,60 +5848,64 @@ public class Agent : PlayfieldObject
 					{ "Threaten", 19 },
 					{ "ThreatenLeaveTown", 20 },
 					{ "AskLeaveTown", 21 },
-					{ "AssistMe", 22 },
-					{ "SignUpToFight", 23 },
-					{ "PayOutFight", 24 },
-					{ "PayOutFightClient", 25 },
-					{ "HireAsProtection", 26 },
-					{ "HireUnofficially", 27 },
-					{ "GetSlave", 28 },
-					{ "YoureFree", 29 },
-					{ "YouCanGo", 30 },
-					{ "OfferDrink", 31 },
-					{ "BribeQuestItem", 32 },
-					{ "MugItem", 33 },
-					{ "UseHypnotizer", 34 },
-					{ "UseHypnotizer2", 35 },
-					{ "UseHaterator", 36 },
-					{ "UseAmmoStealer", 37 },
-					{ "UseAmmoStealer2", 38 },
-					{ "ArrestAgent", 39 },
-					{ "CancelArrest", 40 },
-					{ "EnslaveAgent", 41 },
-					{ "CancelEnslave", 42 },
-					{ "FinishedRemovingSlaveHelmet", 43 },
-					{ "FinishedHackingSlave", 44 },
-					{ "TieSlaveHelmetToRemote", 45 },
-					{ "PlayBadMusic", 46 },
-					{ "LaptopHack", 47 },
-					{ "HackingToolHack", 48 },
-					{ "RemoveSlaveHelmetHack", 49 },
-					{ "BlowUpHelmet", 50 },
-					{ "FinishedHackingKillerRobot", 51 },
-					{ "TamperRobotAim", 52 },
-					{ "RobotEnrage", 53 },
-					{ "AdministerTreatment", 54 },
-					{ "MugDrugsAlcohol", 55 },
-					{ "MugWeapons", 56 },
-					{ "MugID", 57 },
-					{ "SecurityBeamSpawnParticles", 58 },
-					{ "SecurityBeamRemoveParticles", 59 },
-					{ "SecurityBeamRemoveThenSpawnParticles", 60 },
-					{ "FundResearch", 61 },
-					{ "PutMoneyTowardHome", 62 },
-					{ "PromoteMeToSupercop", 63 },
-					{ "CureAddiction", 64 },
-					{ "ChallengeToFight", 65 },
-					{ "GiveMeMayorBadge", 66 },
-					{ "BribeMayorBadgeMoney", 67 },
-					{ "ThreatenMayorBadge", 68 },
-					{ "BribeMayorBadge", 69 },
-					{ "ThreatenMayor", 70 },
-					{ "RunForOffice", 71 },
-					{ "LockpickDoor", 72 },
-					{ "HackSomething", 73 },
-					{ "OfferOfficeDrone", 74 },
-					{ "BribeMayorElevator", 75 }
+					{ "AskMayorHat", 22 },
+					{ "AssistMe", 23 },
+					{ "SignUpToFight", 24 },
+					{ "PayOutFight", 25 },
+					{ "PayOutFightClient", 26 },
+					{ "HireAsProtection", 27 },
+					{ "HireUnofficially", 28 },
+					{ "GetSlave", 29 },
+					{ "YoureFree", 30 },
+					{ "YouCanGo", 31 },
+					{ "OfferDrink", 32 },
+					{ "BribeQuestItem", 33 },
+					{ "MugItem", 34 },
+					{ "UseHypnotizer", 35 },
+					{ "UseHypnotizer2", 36 },
+					{ "UseHaterator", 37 },
+					{ "UseAmmoStealer", 38 },
+					{ "UseAmmoStealer2", 39 },
+					{ "ArrestAgent", 40 },
+					{ "CancelArrest", 41 },
+					{ "EnslaveAgent", 42 },
+					{ "CancelEnslave", 43 },
+					{ "FinishedRemovingSlaveHelmet", 44 },
+					{ "FinishedHackingSlave", 45 },
+					{ "TieSlaveHelmetToRemote", 46 },
+					{ "PlayBadMusic", 47 },
+					{ "PlayMayorEvidence", 48 },
+					{ "LaptopHack", 49 },
+					{ "HackingToolHack", 50 },
+					{ "RemoveSlaveHelmetHack", 51 },
+					{ "BlowUpHelmet", 52 },
+					{ "FinishedHackingKillerRobot", 53 },
+					{ "TamperRobotAim", 54 },
+					{ "RobotEnrage", 55 },
+					{ "AdministerTreatment", 56 },
+					{ "MugDrugsAlcohol", 57 },
+					{ "MugWeapons", 58 },
+					{ "MugID", 59 },
+					{ "SecurityBeamSpawnParticles", 60 },
+					{ "SecurityBeamRemoveParticles", 61 },
+					{ "SecurityBeamRemoveThenSpawnParticles", 62 },
+					{ "FundResearch", 63 },
+					{ "PutMoneyTowardHome", 64 },
+					{ "PromoteMeToSupercop", 65 },
+					{ "CureAddiction", 66 },
+					{ "ChallengeToFight", 67 },
+					{ "GiveMeMayorBadge", 68 },
+					{ "BribeMayorBadgeMoney", 69 },
+					{ "ThreatenMayorBadge", 70 },
+					{ "BribeMayorBadge", 71 },
+					{ "ThreatenMayor", 72 },
+					{ "RunForOffice", 73 },
+					{ "GetElectionResults", 74 },
+					{ "LockpickDoor", 75 },
+					{ "HackSomething", 76 },
+					{ "OfferOfficeDrone", 77 },
+					{ "BribeMayorElevator", 78 },
+					{ "MayorGiveHat", 79 }
 				};
 			}
 			int num;
@@ -5899,166 +5980,178 @@ public class Agent : PlayfieldObject
 					this.agentInteractions.AskLeaveTown(this, causerAgent);
 					break;
 				case 22:
-					this.agentInteractions.AssistMe(this, causerAgent);
+					this.agentInteractions.AskMayorHat(this, causerAgent);
 					break;
 				case 23:
-					this.agentInteractions.SignUpToFight(this, causerAgent);
+					this.agentInteractions.AssistMe(this, causerAgent);
 					break;
 				case 24:
-					this.agentInteractions.PayOutFight(this, causerAgent);
+					this.agentInteractions.SignUpToFight(this, causerAgent);
 					break;
 				case 25:
-					this.agentInteractions.PayOutFightClient(this, causerAgent);
+					this.agentInteractions.PayOutFight(this, causerAgent);
 					break;
 				case 26:
-					this.agentInteractions.HireAsProtection(this, causerAgent);
+					this.agentInteractions.PayOutFightClient(this, causerAgent);
 					break;
 				case 27:
-					this.agentInteractions.HireUnofficially(this, causerAgent);
+					this.agentInteractions.HireAsProtection(this, causerAgent);
 					break;
 				case 28:
-					this.agentInteractions.GetSlave(this, causerAgent);
+					this.agentInteractions.HireUnofficially(this, causerAgent);
 					break;
 				case 29:
-					this.agentInteractions.YoureFree(this, causerAgent);
+					this.agentInteractions.GetSlave(this, causerAgent);
 					break;
 				case 30:
-					this.agentInteractions.YouCanGo(this, causerAgent);
+					this.agentInteractions.YoureFree(this, causerAgent);
 					break;
 				case 31:
-					this.agentInteractions.OfferDrink(this, extraString, causerAgent);
+					this.agentInteractions.YouCanGo(this, causerAgent);
 					break;
 				case 32:
-					this.agentInteractions.BribeQuestItem(this, causerAgent);
+					this.agentInteractions.OfferDrink(this, extraString, causerAgent);
 					break;
 				case 33:
-					this.agentInteractions.MugItem(this, causerAgent);
+					this.agentInteractions.BribeQuestItem(this, causerAgent);
 					break;
 				case 34:
-					this.agentInteractions.UseHypnotizer(this, causerAgent);
+					this.agentInteractions.MugItem(this, causerAgent);
 					break;
 				case 35:
-					this.agentInteractions.UseHypnotizer2(this, causerAgent);
+					this.agentInteractions.UseHypnotizer(this, causerAgent);
 					break;
 				case 36:
-					this.agentInteractions.UseHaterator(this, causerAgent);
+					this.agentInteractions.UseHypnotizer2(this, causerAgent);
 					break;
 				case 37:
-					this.agentInteractions.UseAmmoStealer(this, causerAgent);
+					this.agentInteractions.UseHaterator(this, causerAgent);
 					break;
 				case 38:
-					this.agentInteractions.UseAmmoStealer2(this, causerAgent, extraFloat);
+					this.agentInteractions.UseAmmoStealer(this, causerAgent);
 					break;
 				case 39:
-					this.agentInteractions.ArrestAgent(this);
+					this.agentInteractions.UseAmmoStealer2(this, causerAgent, extraFloat);
 					break;
 				case 40:
-					this.agentInteractions.CancelArrest(this);
+					this.agentInteractions.ArrestAgent(this);
 					break;
 				case 41:
-					this.agentInteractions.EnslaveAgent(this);
+					this.agentInteractions.CancelArrest(this);
 					break;
 				case 42:
-					this.agentInteractions.CancelEnslave(this);
+					this.agentInteractions.EnslaveAgent(this);
 					break;
 				case 43:
-					this.agentInteractions.FinishedRemovingSlaveHelmet(this, causerAgent);
+					this.agentInteractions.CancelEnslave(this);
 					break;
 				case 44:
-					this.agentInteractions.FinishedHackingSlave(this, causerAgent);
+					this.agentInteractions.FinishedRemovingSlaveHelmet(this, causerAgent);
 					break;
 				case 45:
-					this.agentInteractions.TieSlaveHelmetToRemote(this, causerAgent, extraFloat);
+					this.agentInteractions.FinishedHackingSlave(this, causerAgent);
 					break;
 				case 46:
-					this.agentInteractions.PlayBadMusic(this, causerAgent);
+					this.agentInteractions.TieSlaveHelmetToRemote(this, causerAgent, extraFloat);
 					break;
 				case 47:
-					this.agentInteractions.LaptopHack(this, causerAgent);
+					this.agentInteractions.PlayBadMusic(this, causerAgent);
 					break;
 				case 48:
-					this.agentInteractions.HackingToolHack(this, causerAgent);
+					this.agentInteractions.PlayMayorEvidence(this, causerAgent);
 					break;
 				case 49:
-					this.agentInteractions.RemoveSlaveHelmetHack(this, causerAgent);
+					this.agentInteractions.LaptopHack(this, causerAgent);
 					break;
 				case 50:
-					this.agentInteractions.BlowUpHelmet(this, causerAgent);
+					this.agentInteractions.HackingToolHack(this, causerAgent);
 					break;
 				case 51:
-					this.agentInteractions.FinishedHackingKillerRobot(this, causerAgent);
+					this.agentInteractions.RemoveSlaveHelmetHack(this, causerAgent);
 					break;
 				case 52:
-					this.agentInteractions.TamperRobotAim(this, causerAgent);
+					this.agentInteractions.BlowUpHelmet(this, causerAgent);
 					break;
 				case 53:
-					this.agentInteractions.RobotEnrage(this, causerAgent);
+					this.agentInteractions.FinishedHackingKillerRobot(this, causerAgent);
 					break;
 				case 54:
-					this.agentInteractions.AdministerTreatment(this, causerAgent);
+					this.agentInteractions.TamperRobotAim(this, causerAgent);
 					break;
 				case 55:
-					this.agentInteractions.MugDrugsAlcohol(this, causerAgent);
+					this.agentInteractions.RobotEnrage(this, causerAgent);
 					break;
 				case 56:
-					this.agentInteractions.MugWeapons(this, causerAgent);
+					this.agentInteractions.AdministerTreatment(this, causerAgent);
 					break;
 				case 57:
-					this.agentInteractions.MugID(this, causerAgent);
+					this.agentInteractions.MugDrugsAlcohol(this, causerAgent);
 					break;
 				case 58:
-					this.agentSecurityBeams.SpawnParticles(false);
+					this.agentInteractions.MugWeapons(this, causerAgent);
 					break;
 				case 59:
-					this.agentSecurityBeams.RemoveParticles(true, false);
+					this.agentInteractions.MugID(this, causerAgent);
 					break;
 				case 60:
-					this.agentSecurityBeams.RemoveThenSpawnParticles(extraString);
+					this.agentSecurityBeams.SpawnParticles(false);
 					break;
 				case 61:
-					this.agentInteractions.FundResearch(this, causerAgent);
+					this.agentSecurityBeams.RemoveParticles(true, false);
 					break;
 				case 62:
-					this.agentInteractions.PutMoneyTowardHome(this, causerAgent);
+					this.agentSecurityBeams.RemoveThenSpawnParticles(extraString);
 					break;
 				case 63:
-					this.agentInteractions.PromoteMeToSupercop(this, causerAgent);
+					this.agentInteractions.FundResearch(this, causerAgent);
 					break;
 				case 64:
-					this.agentInteractions.CureAddiction(this, causerAgent);
+					this.agentInteractions.PutMoneyTowardHome(this, causerAgent);
 					break;
 				case 65:
-					this.agentInteractions.ChallengeToFight(this, causerAgent);
+					this.agentInteractions.PromoteMeToSupercop(this, causerAgent);
 					break;
 				case 66:
-					this.agentInteractions.GiveMeMayorBadge(this, causerAgent);
+					this.agentInteractions.CureAddiction(this, causerAgent);
 					break;
 				case 67:
-					this.agentInteractions.BribeMayorBadgeMoney(this, causerAgent);
+					this.agentInteractions.ChallengeToFight(this, causerAgent);
 					break;
 				case 68:
-					this.agentInteractions.ThreatenMayorBadge(this, causerAgent);
+					this.agentInteractions.GiveMeMayorBadge(this, causerAgent);
 					break;
 				case 69:
-					this.agentInteractions.BribeMayorBadge(this, causerAgent);
+					this.agentInteractions.BribeMayorBadgeMoney(this, causerAgent);
 					break;
 				case 70:
-					this.agentInteractions.ThreatenMayor(this, causerAgent);
+					this.agentInteractions.ThreatenMayorBadge(this, causerAgent);
 					break;
 				case 71:
-					this.agentInteractions.RunForOffice(this, causerAgent);
+					this.agentInteractions.BribeMayorBadge(this, causerAgent);
 					break;
 				case 72:
-					this.agentInteractions.LockpickDoor(this, causerAgent, extraObject);
+					this.agentInteractions.ThreatenMayor(this, causerAgent);
 					break;
 				case 73:
-					this.agentInteractions.HackSomething(this, causerAgent, extraObject);
+					this.agentInteractions.RunForOffice(this, causerAgent);
 					break;
 				case 74:
-					this.agentInteractions.OfferOfficeDrone(this, causerAgent);
+					this.agentInteractions.GetElectionResults(this, causerAgent);
 					break;
 				case 75:
+					this.agentInteractions.LockpickDoor(this, causerAgent, extraObject);
+					break;
+				case 76:
+					this.agentInteractions.HackSomething(this, causerAgent, extraObject);
+					break;
+				case 77:
+					this.agentInteractions.OfferOfficeDrone(this, causerAgent);
+					break;
+				case 78:
 					this.agentInteractions.BribeMayorElevator(this, causerAgent);
+					break;
+				case 79:
+					this.agentInteractions.MayorGiveHat(this, causerAgent);
 					break;
 				}
 			}
@@ -8119,7 +8212,7 @@ public class Agent : PlayfieldObject
 					num13 = num | num2 | num3 | num11;
 				}
 			}
-			else if (this.ownerID == 0 && this.employer == null && !this.zombified)
+			else if (this.ownerID == 0 && this.employer == null && !this.zombified && !this.isMayor && !this.guardingMayor)
 			{
 				if (this.firefighter && this.mostRecentGoalCode == goalType.FindFire)
 				{

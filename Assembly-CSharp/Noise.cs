@@ -317,7 +317,19 @@ public class Noise : PlayfieldObject
 			for (int k = 0; k < activeBrainAgentList.Count; k++)
 			{
 				Agent agent = activeBrainAgentList[k];
-				if (agent.startingChunk == door.startingChunk && door.owner == agent.ownerID && !agent.dead && agent.curTileData.floorMaterial != floorMaterialType.None)
+				bool flag2 = true;
+				if (agent.isMayor)
+				{
+					for (int l = 0; l < activeBrainAgentList.Count; l++)
+					{
+						if (activeBrainAgentList[l].guardingMayor)
+						{
+							flag2 = false;
+							break;
+						}
+					}
+				}
+				if (agent.startingChunk == door.startingChunk && door.owner == agent.ownerID && !agent.dead && flag2 && agent.curTileData.floorMaterial != floorMaterialType.None)
 				{
 					float num5 = Vector2.Distance(agent.tr.position, door.tr.position);
 					if (agent.questGiverQuest != null || agent.questEnderQuest != null)
@@ -338,24 +350,24 @@ public class Noise : PlayfieldObject
 			float num6 = 100000f;
 			WindowHelper windowHelper2 = (WindowHelper)this.playfieldObject;
 			Window window2 = windowHelper2.window;
-			bool flag2 = false;
+			bool flag3 = false;
 			List<Agent> activeBrainAgentList2 = this.gc.activeBrainAgentList;
-			for (int l = 0; l < activeBrainAgentList2.Count; l++)
+			for (int m = 0; m < activeBrainAgentList2.Count; m++)
 			{
-				Agent agent2 = activeBrainAgentList2[l];
+				Agent agent2 = activeBrainAgentList2[m];
 				if (agent2.startingChunk == window2.startingChunk && window2.owner == agent2.ownerID && window2.prisonObject == agent2.prisoner && (!agent2.sleeping || this.volume >= 3f || !(this.type2 == "RapOnWindow")) && !agent2.dead && agent2.curTileData.floorMaterial != floorMaterialType.None)
 				{
 					float num7 = Vector2.Distance(agent2.tr.position, window2.tr.position);
 					float num8 = Vector2.Distance(agent2.tr.position, windowHelper2.tr.position);
 					if (num7 < num6 && num8 < num7 && !false && !agent2.hasWindow)
 					{
-						flag2 = true;
+						flag3 = true;
 						this.windowHelperAgent = agent2;
 						num6 = num7;
 					}
 				}
 			}
-			if (flag2)
+			if (flag3)
 			{
 				this.windowHelperAgent.hasWindow = true;
 				base.StartCoroutine(this.HasWindowFalse(this.windowHelperAgent));

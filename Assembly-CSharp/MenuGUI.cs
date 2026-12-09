@@ -261,6 +261,14 @@ public class MenuGUI : MonoBehaviour
 
 	private bool awoken;
 
+	public bool blockSelect;
+
+	public bool blockSelect2;
+
+	public bool blockSelect3;
+
+	public bool blockSelect4;
+
 	public bool accessingVirtualKeyboard;
 
 	public string virtualKeyboardType;
@@ -1505,17 +1513,35 @@ public class MenuGUI : MonoBehaviour
 			}
 			else if (this.gc.sessionDataBig.quitToMainMenuReason == "WrongVersion")
 			{
-				this.OpenGameStartMenu();
-				this.OpenMultiplayerMenu();
-				this.OpenMultiplayerLAN();
+				if (this.gc.sessionDataBig.multGameType == "Internet")
+				{
+					this.OpenGameStartMenu();
+					this.OpenMultiplayerMenu();
+					this.OpenMultiplayerJoin();
+				}
+				else
+				{
+					this.OpenGameStartMenu();
+					this.OpenMultiplayerMenu();
+					this.OpenMultiplayerLAN();
+				}
 				this.notificationType = "DifferentVersions";
 				this.OpenNotification();
 			}
 			else if (this.gc.sessionDataBig.quitToMainMenuReason == "ServerFull")
 			{
-				this.OpenGameStartMenu();
-				this.OpenMultiplayerMenu();
-				this.OpenMultiplayerLAN();
+				if (this.gc.sessionDataBig.multGameType == "Internet")
+				{
+					this.OpenGameStartMenu();
+					this.OpenMultiplayerMenu();
+					this.OpenMultiplayerJoin();
+				}
+				else
+				{
+					this.OpenGameStartMenu();
+					this.OpenMultiplayerMenu();
+					this.OpenMultiplayerLAN();
+				}
 				this.notificationType = "ServerFull";
 				this.OpenNotification();
 			}
@@ -1540,6 +1566,44 @@ public class MenuGUI : MonoBehaviour
 				}
 			}
 			this.gc.sessionDataBig.quitToMainMenuReason = string.Empty;
+		}
+		try
+		{
+			if (this.gc.playerControl.GetAnalogNEWS(1) != "None")
+			{
+				this.blockSelect = true;
+			}
+			else
+			{
+				this.blockSelect = false;
+			}
+			if (this.gc.playerControl.GetAnalogNEWS(2) != "None")
+			{
+				this.blockSelect2 = true;
+			}
+			else
+			{
+				this.blockSelect2 = false;
+			}
+			if (this.gc.playerControl.GetAnalogNEWS(3) != "None")
+			{
+				this.blockSelect3 = true;
+			}
+			else
+			{
+				this.blockSelect3 = false;
+			}
+			if (this.gc.playerControl.GetAnalogNEWS(4) != "None")
+			{
+				this.blockSelect4 = true;
+			}
+			else
+			{
+				this.blockSelect4 = false;
+			}
+		}
+		catch
+		{
 		}
 	}
 
@@ -9583,7 +9647,7 @@ public class MenuGUI : MonoBehaviour
 
 	private IEnumerator QuitGame()
 	{
-		if (this.gc.multiplayerMode && !this.gc.serverPlayer && (this.yesNoType == "QuitGame" || this.yesNoType == "QuitGameClient"))
+		if (this.gc.multiplayerMode && !this.gc.serverPlayer && (this.yesNoType == "QuitGame" || this.yesNoType == "QuitGameClient") && this.gc.loadComplete)
 		{
 			this.gc.sessionData.Store(this.gc.playerAgent.playerColor, null, false);
 			this.gc.saveGame.Save();
@@ -10169,22 +10233,29 @@ public class MenuGUI : MonoBehaviour
 				}
 				if (num == 0 || num == 1)
 				{
-					string text = this.gc.playerControl.analogNEWSDir[0];
-					if (text == "N")
+					if (!this.blockSelect)
 					{
-						this.SelectUp();
+						string text = this.gc.playerControl.analogNEWSDir[0];
+						if (text == "N")
+						{
+							this.SelectUp();
+						}
+						else if (text == "S")
+						{
+							this.SelectDown();
+						}
+						else if (text == "E")
+						{
+							this.SelectRight();
+						}
+						else if (text == "W")
+						{
+							this.SelectLeft();
+						}
 					}
-					else if (text == "S")
+					else if (this.gc.playerControl.GetAnalogNEWS(1) == "None")
 					{
-						this.SelectDown();
-					}
-					else if (text == "E")
-					{
-						this.SelectRight();
-					}
-					else if (text == "W")
-					{
-						this.SelectLeft();
+						this.blockSelect = false;
 					}
 				}
 				if (((this.gc.playerControl.rewiredPlayer[0].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[0].GetButtonDown("MenuJJ")) && (!this.gc.mainGUI.openedCharacterCreation || num == 0 || num == 1)) || (!this.titleScreen && (this.gc.playerControl.rewiredPlayer[1].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[1].GetButtonDown("MenuJJ")) && (!this.gc.mainGUI.openedCharacterCreation || num == 0 || num == 2)) || (!this.titleScreen && (this.gc.playerControl.rewiredPlayer[2].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[2].GetButtonDown("MenuJJ")) && (!this.gc.mainGUI.openedCharacterCreation || num == 0 || num == 3)) || (!this.titleScreen && (this.gc.playerControl.rewiredPlayer[3].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[3].GetButtonDown("MenuJJ")) && (!this.gc.mainGUI.openedCharacterCreation || num == 0 || num == 4)))
@@ -10193,62 +10264,83 @@ public class MenuGUI : MonoBehaviour
 				}
 				if (num == 0 || num == 2)
 				{
-					string text2 = this.gc.playerControl.analogNEWSDir[1];
-					if (text2 == "N")
+					if (!this.blockSelect2)
 					{
-						this.SelectUp();
+						string text2 = this.gc.playerControl.analogNEWSDir[1];
+						if (text2 == "N")
+						{
+							this.SelectUp();
+						}
+						else if (text2 == "S")
+						{
+							this.SelectDown();
+						}
+						else if (text2 == "E")
+						{
+							this.SelectRight();
+						}
+						else if (text2 == "W")
+						{
+							this.SelectLeft();
+						}
 					}
-					else if (text2 == "S")
+					else if (this.gc.playerControl.GetAnalogNEWS(2) == "None")
 					{
-						this.SelectDown();
-					}
-					else if (text2 == "E")
-					{
-						this.SelectRight();
-					}
-					else if (text2 == "W")
-					{
-						this.SelectLeft();
+						this.blockSelect2 = false;
 					}
 				}
 				if (num == 0 || num == 3)
 				{
-					string text3 = this.gc.playerControl.analogNEWSDir[2];
-					if (text3 == "N")
+					if (!this.blockSelect3)
 					{
-						this.SelectUp();
+						string text3 = this.gc.playerControl.analogNEWSDir[2];
+						if (text3 == "N")
+						{
+							this.SelectUp();
+						}
+						else if (text3 == "S")
+						{
+							this.SelectDown();
+						}
+						else if (text3 == "E")
+						{
+							this.SelectRight();
+						}
+						else if (text3 == "W")
+						{
+							this.SelectLeft();
+						}
 					}
-					else if (text3 == "S")
+					else if (this.gc.playerControl.GetAnalogNEWS(3) == "None")
 					{
-						this.SelectDown();
-					}
-					else if (text3 == "E")
-					{
-						this.SelectRight();
-					}
-					else if (text3 == "W")
-					{
-						this.SelectLeft();
+						this.blockSelect3 = false;
 					}
 				}
 				if (num == 0 || num == 4)
 				{
-					string text4 = this.gc.playerControl.analogNEWSDir[3];
-					if (text4 == "N")
+					if (!this.blockSelect4)
 					{
-						this.SelectUp();
+						string text4 = this.gc.playerControl.analogNEWSDir[3];
+						if (text4 == "N")
+						{
+							this.SelectUp();
+						}
+						else if (text4 == "S")
+						{
+							this.SelectDown();
+						}
+						else if (text4 == "E")
+						{
+							this.SelectRight();
+						}
+						else if (text4 == "W")
+						{
+							this.SelectLeft();
+						}
 					}
-					else if (text4 == "S")
+					else if (this.gc.playerControl.GetAnalogNEWS(4) == "None")
 					{
-						this.SelectDown();
-					}
-					else if (text4 == "E")
-					{
-						this.SelectRight();
-					}
-					else if (text4 == "W")
-					{
-						this.SelectLeft();
+						this.blockSelect4 = false;
 					}
 				}
 			}

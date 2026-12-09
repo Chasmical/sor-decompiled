@@ -413,6 +413,7 @@ public class GameResources : MonoBehaviour
 		this.itemDic.Add("MayorBadge", this.itemList[204]);
 		this.itemDic.Add("ResearchGun", this.itemList[205]);
 		this.itemDic.Add("HotFud", this.itemList[206]);
+		this.itemDic.Add("MayorEvidence", this.itemList[207]);
 		this.objectDic.Add("AirConditioner", this.objectList[0]);
 		this.objectDic.Add("AlarmButton", this.objectList[1]);
 		this.objectDic.Add("Altar", this.objectList[2]);

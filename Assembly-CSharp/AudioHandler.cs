@@ -702,6 +702,11 @@ public class AudioHandler : MonoBehaviour
 				this.gc.sessionDataBig.musicTrackDic.Add("Level5_1", this.musicTrackRealList[16]);
 				this.gc.sessionDataBig.musicTrackDic.Add("Level5_2", this.musicTrackRealList[17]);
 				this.gc.sessionDataBig.musicTrackDic.Add("Level5_3", this.musicTrackRealList[18]);
+				this.gc.sessionDataBig.musicTrackDic.Add("Level6", this.musicTrackRealList[19]);
+				this.gc.sessionDataBig.musicTrackDic.Add("Credits", this.musicTrackRealList[20]);
+				this.gc.sessionDataBig.musicTrackDic.Add("SpeechMain", this.musicTrackRealList[21]);
+				this.gc.sessionDataBig.musicTrackDic.Add("SpeechEnding", this.musicTrackRealList[22]);
+				this.gc.sessionDataBig.musicTrackDic.Add("TitleScreen", this.musicTrackRealList[23]);
 			}
 			else
 			{
@@ -826,6 +831,9 @@ public class AudioHandler : MonoBehaviour
 						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level5_3"];
 						break;
 					case 16:
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level6"];
+						break;
+					case 17:
 						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Track_Hype_v4"];
 						break;
 					}
@@ -900,6 +908,9 @@ public class AudioHandler : MonoBehaviour
 						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level5_2"];
 					}
 					break;
+				case 11:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level6"];
+					break;
 				default:
 					if (curTrack != -10)
 					{
@@ -964,6 +975,9 @@ public class AudioHandler : MonoBehaviour
 				case 15:
 					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level5_3"];
 					break;
+				case 16:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level6"];
+					break;
 				default:
 					if (curTrack != -10)
 					{
@@ -1003,6 +1017,7 @@ public class AudioHandler : MonoBehaviour
 		{
 			yield return new WaitForSeconds(1f);
 		}
+		this.gc.musicPlayer.loop = true;
 		this.gc.musicPlayer.Play();
 		this.SetMusicVol();
 		if (this.gc.demoMode)

@@ -4264,7 +4264,171 @@ public class CharacterCreation : MonoBehaviour
 		}
 		this.selectedSpace = "Load";
 		string text = Application.persistentDataPath;
-		if (!this.gc.consoleVersion)
+		if (this.gc.consoleVersion && !this.gc.fakeConsole)
+		{
+			this.gc.mainGUI.noInterfaceControlExternal = true;
+			this.gc.menuGUI.blackScreenCanvasGroup.blocksRaycasts = true;
+			this.gc.mainGUI.noInterfaceControl = true;
+			this.cantPressButtons = true;
+			this.gc.consoleFunctions.LoadAllCharacters();
+		}
+		else
+		{
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			{
+				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+			}
+			if (!Directory.Exists(text + "/Characters/"))
+			{
+				DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/Characters/");
+			}
+			DirectoryInfo directoryInfo2 = new DirectoryInfo(text + "/Characters/");
+			FileInfo[] files = directoryInfo2.GetFiles();
+			this.numButtonsLoad = (float)files.Length;
+			List<SaveCharacterData> list = new List<SaveCharacterData>();
+			int num = 0;
+			while ((float)num < this.numButtonsLoad)
+			{
+				string text2 = files[num].Name.ToString();
+				if (File.Exists(text + "/Characters/" + text2))
+				{
+					try
+					{
+						BinaryFormatter binaryFormatter = new BinaryFormatter();
+						FileStream fileStream = File.Open(text + "/Characters/" + text2, FileMode.Open);
+						list.Add((SaveCharacterData)binaryFormatter.Deserialize(fileStream));
+						fileStream.Close();
+					}
+					catch
+					{
+						Debug.LogError("Couldn't load character data!");
+					}
+				}
+				num++;
+			}
+			this.OpenLoadExtra(list);
+		}
+	}
+
+	private IEnumerator Testt2(List<SaveCharacterData> dataList)
+	{
+		Debug.LogError("LOADING...");
+		yield return new WaitForSeconds(5f);
+		Debug.LogError("LOADED!");
+		this.OpenLoadExtra(dataList);
+		yield break;
+	}
+
+	public void ConsoleCharacterDirectoryLoadCompleted(List<object> objectList)
+	{
+		List<SaveCharacterData> list = new List<SaveCharacterData>();
+		for (int i = 0; i < objectList.Count; i++)
+		{
+			list.Add((SaveCharacterData)objectList[i]);
+		}
+		this.OpenLoadExtra(list);
+	}
+
+	public void OpenLoadExtra(List<SaveCharacterData> dataList)
+	{
+		if (this.gc.consoleVersion && !this.gc.fakeConsole)
+		{
+			this.gc.mainGUI.noInterfaceControlExternal = false;
+			this.gc.menuGUI.blackScreenCanvasGroup.blocksRaycasts = false;
+			this.gc.mainGUI.noInterfaceControl = false;
+			this.cantPressButtons = false;
+		}
+		if ((float)dataList.Count <= this.numButtonsOnScreen)
+		{
+			this.scrollBarLoad.gameObject.SetActive(false);
+		}
+		else
+		{
+			this.scrollBarLoad.gameObject.SetActive(true);
+		}
+		foreach (ButtonHelper buttonHelper in this.buttonsLoad)
+		{
+			if (buttonHelper != null)
+			{
+				buttonHelper.gameObject.SetActive(false);
+			}
+			buttonHelper.scrollingHighlighted = false;
+			buttonHelper.scrollingHighlighted2 = false;
+			buttonHelper.scrollingHighlighted3 = false;
+			SpriteState spriteState = default(SpriteState);
+			spriteState.highlightedSprite = buttonHelper.solidObjectButton;
+			buttonHelper.button.spriteState = spriteState;
+			buttonHelper.button.interactable = true;
+		}
+		this.buttonsLoad.Clear();
+		this.totalSizeLoad = (float)dataList.Count * this.yOffset;
+		RectTransform component = this.contentLoad.GetComponent<RectTransform>();
+		component.sizeDelta = new Vector2(component.rect.width, this.totalSizeLoad);
+		this.scrollBarLoad.value = 1f;
+		base.StartCoroutine(this.MakeButtonsVisible2());
+		float num = -(this.yOffset / 2f);
+		this.openLoadCount = 0;
+		for (int i = 0; i < dataList.Count; i++)
+		{
+			GameObject gameObject = this.buttonCacheLoad[i];
+			gameObject.SetActive(true);
+			ButtonHelper component2 = gameObject.GetComponent<ButtonHelper>();
+			component2.transform.localScale = new Vector3(1f, 1f, 1f);
+			component2.transform.localPosition = new Vector3(0f, num, 0f);
+			component2.mainGUI = this.agent.mainGUI;
+			component2.worldSpaceGUI = this.agent.worldSpaceGUI;
+			component2.characterCreation = this;
+			component2.myText.resizeTextForBestFit = true;
+			component2.scrollingButtonNum = i;
+			component2.agent = this.agent;
+			component2.scrollingButtonUnlock = null;
+			component2.scrollingButtonItem = null;
+			component2.scrollingButtonAgentName = string.Empty;
+			component2.scrollingButtonLevelFeeling = string.Empty;
+			component2.GetComponent<CanvasGroup>().alpha = 0f;
+			this.buttonsLoad.Add(component2);
+			num -= this.yOffset;
+			string empty = string.Empty;
+			empty = dataList[i].characterName;
+			component2.scrollingButtonType = empty;
+			component2.myText.text = component2.scrollingButtonType;
+			component2.scrollingHighlighted = false;
+			component2.scrollingHighlighted2 = false;
+			component2.scrollingHighlighted3 = false;
+			SpriteState spriteState2 = default(SpriteState);
+			spriteState2.highlightedSprite = component2.solidObjectButton;
+			component2.button.spriteState = spriteState2;
+			component2.button.interactable = true;
+			component2.saveCharacterData = dataList[i];
+		}
+		if (this.buttonsLoad.Count > 0 && this.agent.controllerType == "Gamepad")
+		{
+			this.agent.mainGUI.curSelected = this.buttonsLoad[0].GetComponent<Selectable>();
+		}
+		base.StartCoroutine(this.CantPressButtons());
+	}
+
+	public void OpenLoadOld()
+	{
+		if (this.cantPressButtons)
+		{
+			return;
+		}
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.loadMenu.gameObject.SetActive(true);
+		this.previousSelectedSpace = this.selectedSpace;
+		if (!this.justDeleted)
+		{
+			this.previousCurSelectedMainGUI = this.agent.mainGUI.curSelected;
+		}
+		this.previousCurSelectedMenuGUI = this.gc.menuGUI.curSelected;
+		if (this.agent.controllerType == "Gamepad")
+		{
+			this.agent.mainGUI.curSelectedChild = 0;
+		}
+		this.selectedSpace = "Load";
+		string text = Application.persistentDataPath;
+		if (!this.gc.consoleVersion || this.gc.fakeConsole)
 		{
 			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
@@ -4340,7 +4504,7 @@ public class CharacterCreation : MonoBehaviour
 			component2.button.spriteState = spriteState2;
 			component2.button.interactable = true;
 			SaveCharacterData saveCharacterData = null;
-			if (this.gc.consoleVersion)
+			if (this.gc.consoleVersion && !this.gc.fakeConsole)
 			{
 				this.gc.consoleFunctions.LoadData("Ch_" + this.characterName, "OpenLoad", false, num2);
 			}
@@ -4373,10 +4537,29 @@ public class CharacterCreation : MonoBehaviour
 
 	public void OpenLoad2(int buttonNum, object mySaveObject)
 	{
+		this.gc = GameController.gameController;
+		string text = Application.persistentDataPath;
+		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		{
+			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+		}
+		string text2 = "/Characters/" + this.characterName + ".dat";
+		ButtonHelper component = this.buttonCacheLoad[buttonNum].GetComponent<ButtonHelper>();
 		this.openLoadCount++;
 		if (this.openLoadCount == this.buttonsLoad.Count)
 		{
-			SaveCharacterData saveCharacterData = (SaveCharacterData)mySaveObject;
+			SaveCharacterData saveCharacterData;
+			if (this.gc.consoleVersion && !this.gc.fakeConsole)
+			{
+				saveCharacterData = (SaveCharacterData)mySaveObject;
+			}
+			else
+			{
+				BinaryFormatter binaryFormatter = new BinaryFormatter();
+				FileStream fileStream = File.Open(text + "/Characters/" + component.scrollingButtonType + ".dat", FileMode.Open);
+				saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
+				fileStream.Close();
+			}
 			for (int i = 0; i < this.buttonsLoad.Count; i++)
 			{
 				if (this.buttonsLoad[i].scrollingButtonNum == i)
@@ -4579,8 +4762,10 @@ public class CharacterCreation : MonoBehaviour
 	private IEnumerator DoLoad2()
 	{
 		this.gc.mainGUI.noInterfaceControlExternal = true;
+		this.gc.menuGUI.blackScreenCanvasGroup.blocksRaycasts = true;
+		this.gc.mainGUI.noInterfaceControl = true;
 		this.cantPressButtons = true;
-		if (this.gc.consoleVersion)
+		if (this.gc.consoleVersion && !this.gc.fakeConsole)
 		{
 			while (!this.loadedCharacter)
 			{
@@ -4588,6 +4773,8 @@ public class CharacterCreation : MonoBehaviour
 			}
 		}
 		this.gc.mainGUI.noInterfaceControlExternal = false;
+		this.gc.menuGUI.blackScreenCanvasGroup.blocksRaycasts = false;
+		this.gc.mainGUI.noInterfaceControl = false;
 		this.cantPressButtons = false;
 		if (!this.notification.gameObject.activeSelf)
 		{
@@ -4690,7 +4877,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			bool flag = false;
 			string text = Application.persistentDataPath;
-			if (!this.gc.consoleVersion)
+			if (!this.gc.consoleVersion || this.gc.fakeConsole)
 			{
 				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 				{
@@ -4745,7 +4932,7 @@ public class CharacterCreation : MonoBehaviour
 			{
 				saveCharacterData.exceededPoints = false;
 			}
-			if (this.gc.consoleVersion)
+			if (this.gc.consoleVersion && !this.gc.fakeConsole)
 			{
 				this.gc.consoleFunctions.SaveData(saveCharacterData, "Ch_" + this.nameChosen);
 			}
@@ -4785,7 +4972,7 @@ public class CharacterCreation : MonoBehaviour
 		string text = this.gc.sessionDataBig.customCharacterSlots[slotNum];
 		this.gc = GameController.gameController;
 		string text2 = Application.persistentDataPath;
-		if (!this.gc.consoleVersion && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
 			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 		}
@@ -4794,7 +4981,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			text3 = "/BackupData/Backup" + text + ".dat";
 		}
-		if (this.gc.consoleVersion)
+		if (this.gc.consoleVersion && !this.gc.fakeConsole)
 		{
 			this.gc.consoleFunctions.LoadData("Ch_" + text, "LoadCharacterLight", secondTry, slotNum);
 		}
@@ -4813,7 +5000,7 @@ public class CharacterCreation : MonoBehaviour
 		string text = this.gc.sessionDataBig.customCharacterSlots[slotNum];
 		this.gc = GameController.gameController;
 		string text2 = Application.persistentDataPath;
-		if (!this.gc.consoleVersion && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
 			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 		}
@@ -4828,7 +5015,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			try
 			{
-				if (this.gc.consoleVersion)
+				if (this.gc.consoleVersion && !this.gc.fakeConsole)
 				{
 					saveCharacterData = (SaveCharacterData)mySaveObject;
 				}
@@ -4866,7 +5053,7 @@ public class CharacterCreation : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		string text = Application.persistentDataPath;
-		if (!this.gc.consoleVersion && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 		}
@@ -4875,8 +5062,9 @@ public class CharacterCreation : MonoBehaviour
 		{
 			text2 = "/BackupData/Backup" + characterName + ".dat";
 		}
-		if (this.gc.consoleVersion)
+		if (this.gc.consoleVersion && !this.gc.fakeConsole)
 		{
+			this.loadedCharacter = false;
 			this.gc.consoleFunctions.LoadData("Ch_" + characterName, "LoadCharacter", secondTry);
 		}
 		else if (File.Exists(text + text2))
@@ -4889,11 +5077,20 @@ public class CharacterCreation : MonoBehaviour
 		}
 	}
 
+	private IEnumerator Testt(string characterName, bool secondTry, bool foundFile, object mySaveObject)
+	{
+		Debug.LogError("LOADING...");
+		yield return new WaitForSeconds(5f);
+		Debug.LogError("LOADED!");
+		this.LoadCharacter2(characterName, secondTry, foundFile, mySaveObject);
+		yield break;
+	}
+
 	public void LoadCharacter2(string characterName, bool secondTry, bool foundFile, object mySaveObject)
 	{
 		this.gc = GameController.gameController;
 		string text = Application.persistentDataPath;
-		if (!this.gc.consoleVersion && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 		}
@@ -4908,7 +5105,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			try
 			{
-				if (this.gc.consoleVersion)
+				if (this.gc.consoleVersion && !this.gc.fakeConsole)
 				{
 					saveCharacterData = (SaveCharacterData)mySaveObject;
 				}
@@ -5052,7 +5249,7 @@ public class CharacterCreation : MonoBehaviour
 	{
 		string text = this.curDeleting;
 		string text2 = Application.persistentDataPath;
-		if (!this.gc.consoleVersion && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if ((!this.gc.consoleVersion || this.gc.fakeConsole) && this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
 			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 		}

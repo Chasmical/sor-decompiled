@@ -128,19 +128,21 @@ public class CreditsList : MonoBehaviour
 
 	public void RollCredits()
 	{
-		Debug.LogError("Roll Credits");
+		Debug.Log("Roll Credits");
 		this.textTr.localPosition = new Vector3(this.textTr.localPosition.x, this.initialTextPos, this.textTr.localPosition.z);
 		this.rollCreditsCoroutine = base.StartCoroutine(this.RollCredits2());
 	}
 
 	private IEnumerator RollCredits2()
 	{
+		yield return null;
+		this.creditsCanvasGroup.alpha = 0f;
 		this.rollingCredits = true;
 		while (this.rollingCredits)
 		{
 			float newY = this.textTr.localPosition.y + this.textSpeed * Time.deltaTime;
 			this.textTr.localPosition = new Vector3(this.textTr.localPosition.x, newY, this.textTr.localPosition.z);
-			if (this.textTr.localPosition.y > 200f && this.gc.ending.endingState > 0)
+			if (this.textTr.localPosition.y > -500f && this.gc.ending.endingState > 0)
 			{
 				this.rollingCredits = false;
 			}
@@ -202,6 +204,7 @@ public class CreditsList : MonoBehaviour
 			{
 				this.creditsCanvasGroup.alpha = 0f;
 				this.gc.mainGUI.openedCreditsList = false;
+				this.creditsCanvas.enabled = false;
 			}
 		}
 	}

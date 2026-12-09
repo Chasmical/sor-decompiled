@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -29,7 +30,17 @@ public class Ending : MonoBehaviour
 
 	public int endingState;
 
-	private Vector3 agentInitialPosition;
+	public bool readyForDancing;
+
+	public List<Agent> crowdAgents = new List<Agent>();
+
+	public Coroutine endingCoroutine;
+
+	public Coroutine endingCoroutine2;
+
+	public Coroutine setDancingCoroutine;
+
+	public Coroutine dialogueBoxCoroutine;
 
 	private void Awake()
 	{
@@ -69,10 +80,21 @@ public class Ending : MonoBehaviour
 
 	public void StartCinematics(Agent myWinnerAgent)
 	{
-		base.StartCoroutine(this.EndingCinematic(myWinnerAgent));
+		this.gc.playerAgent.stopTime = true;
+		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		{
+			this.gc.playerAgent2.stopTime = true;
+			if (this.gc.fourPlayerMode)
+			{
+				this.gc.playerAgent3.stopTime = true;
+				this.gc.playerAgent4.stopTime = true;
+			}
+		}
+		this.endingCoroutine = base.StartCoroutine(this.EndingCinematicStart(myWinnerAgent));
+		this.endingCoroutine2 = base.StartCoroutine(this.EndingCinematic(myWinnerAgent));
 	}
 
-	public IEnumerator EndingCinematic(Agent myWinnerAgent)
+	public IEnumerator EndingCinematicStart(Agent myWinnerAgent)
 	{
 		if (!this.gc.loadComplete)
 		{
@@ -81,11 +103,18 @@ public class Ending : MonoBehaviour
 				yield return null;
 			}
 		}
+		if (this.gc.musicOn)
+		{
+			this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["SpeechMain"];
+			this.gc.audioHandler.MusicPlay();
+		}
 		this.winnerAgent = myWinnerAgent;
 		this.endingState = 1;
+		this.readyForDancing = false;
+		this.crowdAgents.Clear();
+		this.setDancingCoroutine = null;
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
-			this.winnerAgent.objectMult.CallRpcStartEndingCinematic();
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
 				if (this.gc.playerAgentList[i] != this.winnerAgent)
@@ -145,6 +174,18 @@ public class Ending : MonoBehaviour
 				}
 			}
 		}
+		while (this.gc.bulletList.Count > 0)
+		{
+			Bullet bullet = this.gc.bulletList[0];
+			try
+			{
+				bullet.DestroyMe();
+			}
+			catch
+			{
+			}
+			this.gc.bulletList.Remove(bullet);
+		}
 		this.gc.cameraScript.playerAgent = this.winnerAgent;
 		this.gc.cinematics.cinematicPlayer = this.gc.playerAgent;
 		this.gc.cinematics.canSkip = false;
@@ -160,13 +201,31 @@ public class Ending : MonoBehaviour
 				this.gc.playerAgentList[n].inventory.buffDisplay.RemoveArmor("ArmorHead");
 			}
 		}
+		yield break;
+	}
+
+	public IEnumerator EndingCinematic(Agent myWinnerAgent)
+	{
+		this.gc.cinematics.cameraFocus = myWinnerAgent.transform;
+		if (!this.gc.loadComplete)
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
+		}
+		this.winnerAgent = myWinnerAgent;
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			this.winnerAgent.objectMult.CallRpcStartEndingCinematic();
+		}
 		Podium myPodium = null;
 		Vector3 myPodiumPos = Vector3.zero;
-		for (int num = 0; num < this.gc.objectRealList.Count; num++)
+		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
-			if (this.gc.objectRealList[num].objectName == "Podium")
+			if (this.gc.objectRealList[i].objectName == "Podium")
 			{
-				myPodium = (Podium)this.gc.objectRealList[num];
+				myPodium = (Podium)this.gc.objectRealList[i];
 				myPodiumPos = myPodium.tr.position;
 				break;
 			}
@@ -181,22 +240,29 @@ public class Ending : MonoBehaviour
 		{
 			this.winnerAgent.movement.RotateToPosition(myPodiumPos);
 		}
-		float westPos = myPodiumPos.x - 1f;
-		float eastPos = myPodiumPos.x + 1f;
+		float westPos = myPodiumPos.x - 2f;
+		float eastPos = myPodiumPos.x + 2f;
 		float northPos = myPodiumPos.y - 1f;
 		float southPos = myPodiumPos.y - 5f;
+		for (int j = 0; j < this.gc.agentList.Count; j++)
+		{
+			this.gc.agentList[j].movement.PathStop();
+		}
+		yield return new WaitForSeconds(0.2f);
 		if (this.gc.serverPlayer)
 		{
-			for (int num2 = 0; num2 < this.gc.agentList.Count; num2++)
+			for (int k = 0; k < this.gc.agentList.Count; k++)
 			{
-				Agent agent = this.gc.agentList[num2];
+				Agent agent = this.gc.agentList[k];
 				if (agent != this.winnerAgent && !agent.dead && !agent.objectAgent && (agent.brain.active || (agent.isPlayer != 0 && agent.localPlayer)) && (Vector2.Distance(agent.tr.position, this.winnerAgent.tr.position) < 20f || (agent.isPlayer != 0 && agent.localPlayer)))
 				{
 					Vector2 vector = new Vector2(global::UnityEngine.Random.Range(westPos, eastPos), global::UnityEngine.Random.Range(southPos, northPos));
 					agent.SetFinalDestPosition(vector);
 					agent.SetFinalDestObject(null);
 					agent.pathing = 1;
-					base.StartCoroutine(this.WalkToPodium(agent));
+					this.crowdAgents.Add(agent);
+					agent.StartCoroutine(this.WalkToPodium(agent));
+					agent.objectMultExtraVars.NetworkdancingEndingAgent = true;
 				}
 			}
 		}
@@ -206,32 +272,135 @@ public class Ending : MonoBehaviour
 			this.gc.playerAgent.tr.position = vector2;
 			this.gc.playerAgent.movement.RotateToObject(this.winnerAgent.gameObject);
 		}
+		this.setDancingCoroutine = base.StartCoroutine(this.SetDancingWhenPossible());
+		this.winnerAgent.SayDialogue(false, "Dialog1");
+		yield return new WaitForSeconds(4f);
+		this.winnerAgent.SayDialogue(false, "Dialog2");
+		yield return new WaitForSeconds(4f);
+		this.winnerAgent.SayDialogue(false, "Dialog3");
+		yield return new WaitForSeconds(4f);
 		this.gc.mainGUI.ShowDialogueBox();
-		base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("EndingDialog1", "Dialogue")));
+		this.dialogueBoxCoroutine = base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("EndingDialog1", "Dialogue")));
 		while (!this.gc.dialogueBox.finished)
 		{
 			yield return null;
 		}
-		base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("EndingDialog2", "Dialogue")));
+		this.dialogueBoxCoroutine = base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("EndingDialog2", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		this.dialogueBoxCoroutine = base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("EndingDialog3", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		this.dialogueBoxCoroutine = base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("EndingDialog4", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		this.dialogueBoxCoroutine = base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("EndingDialog5", "Dialogue")));
 		while (!this.gc.dialogueBox.finished)
 		{
 			yield return null;
 		}
 		this.gc.mainGUI.HideDialogueBox();
-		yield return new WaitForSeconds(0.5f);
+		if (this.gc.musicOn)
+		{
+			this.gc.musicPlayer.loop = false;
+			while (this.gc.musicPlayer.isPlaying)
+			{
+				yield return null;
+			}
+			this.gc.audioHandler.MusicStop();
+			this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["SpeechEnding"];
+			this.gc.audioHandler.MusicPlay();
+			this.gc.musicPlayer.loop = false;
+			yield return new WaitForSeconds(1.5f);
+			this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Credits"];
+			this.gc.audioHandler.MusicPlay();
+		}
+		else
+		{
+			yield return new WaitForSeconds(0.5f);
+		}
+		this.readyForDancing = true;
+		yield return new WaitForSeconds(4f);
 		this.gc.mainGUI.ShowCreditsList();
 		this.endingState = 2;
 		yield break;
 	}
 
+	private IEnumerator SetDancingWhenPossible()
+	{
+		do
+		{
+			if (this.gc.serverPlayer)
+			{
+				for (int i = 0; i < this.crowdAgents.Count; i++)
+				{
+					if (this.readyForDancing)
+					{
+						if (this.crowdAgents[i].walking && this.crowdAgents[i].dancing)
+						{
+							this.crowdAgents[i].Networkdancing = false;
+						}
+						else if (!this.crowdAgents[i].walking && !this.crowdAgents[i].dancing)
+						{
+							this.crowdAgents[i].Networkdancing = true;
+						}
+					}
+					else if (this.crowdAgents[i].dancing)
+					{
+						this.crowdAgents[i].Networkdancing = false;
+					}
+				}
+			}
+			else
+			{
+				for (int j = 0; j < this.gc.agentList.Count; j++)
+				{
+					if (this.gc.agentList[j].objectMultExtraVars.dancingEndingAgent)
+					{
+						if (this.readyForDancing)
+						{
+							if (this.gc.agentList[j].walking && this.gc.agentList[j].dancing)
+							{
+								this.gc.agentList[j].Networkdancing = false;
+							}
+							else if (!this.gc.agentList[j].walking && !this.gc.agentList[j].dancing)
+							{
+								this.gc.agentList[j].Networkdancing = true;
+							}
+						}
+						else if (this.gc.agentList[j].dancing)
+						{
+							this.gc.agentList[j].Networkdancing = false;
+						}
+					}
+				}
+			}
+			yield return null;
+		}
+		while (this.gc.loadComplete);
+		yield break;
+	}
+
 	private IEnumerator WalkToPodium(Agent myWalkingAgent)
 	{
-		yield return new WaitForSeconds(0.1f);
+		while (!myWalkingAgent.walking)
+		{
+			yield return null;
+		}
 		while (myWalkingAgent.walking)
 		{
 			yield return null;
 		}
-		myWalkingAgent.movement.RotateToObject(this.winnerAgent.gameObject);
+		for (int i = 0; i < 10; i++)
+		{
+			myWalkingAgent.movement.RotateToObject(this.winnerAgent.gameObject);
+		}
 		yield break;
 	}
 
@@ -266,392 +435,110 @@ public class Ending : MonoBehaviour
 		}
 	}
 
-	public IEnumerator TutorialCinematic1()
+	public void StartCinematics2(Agent myWinnerAgent)
 	{
-		this.gc.versionText2.gameObject.SetActive(false);
-		this.gc.SetCursorVisible(false);
-		this.gc.hideCursor = true;
+		this.gc.playerAgent.stopTime = true;
+		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		{
+			this.gc.playerAgent2.stopTime = true;
+			if (this.gc.fourPlayerMode)
+			{
+				this.gc.playerAgent3.stopTime = true;
+				this.gc.playerAgent4.stopTime = true;
+			}
+		}
+		this.endingCoroutine = base.StartCoroutine(this.EndingCinematicStart(myWinnerAgent));
+		this.endingCoroutine2 = base.StartCoroutine(this.EndingCinematic2(myWinnerAgent));
+	}
+
+	public IEnumerator EndingCinematic2(Agent myWinnerAgent)
+	{
+		this.gc.cinematics.cameraFocus = myWinnerAgent.transform;
+		if (!this.gc.loadComplete)
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
+		}
+		yield return null;
+		this.gc.mainGUI.fader2.GetComponent<Image>().color = new Color32(0, 0, 0, byte.MaxValue);
+		this.gc.mainGUI.fader2.GetComponent<CanvasGroup>().alpha = 1f;
+		this.winnerAgent = myWinnerAgent;
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			this.winnerAgent.objectMult.CallRpcStartEndingCinematic2();
+		}
+		yield return null;
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
-			if (this.gc.agentList[i].agentName == "Bouncer" && this.gc.agentList[i].isPlayer == 0)
-			{
-				this.beatUpAgent = this.gc.agentList[i];
-			}
+			this.gc.agentList[i].movement.PathStop();
 		}
-		InvItem hardHat = new InvItem();
-		hardHat.invItemName = "HardHat";
-		hardHat.SetupDetails(false);
-		hardHat.invItemCount = hardHat.initCount;
-		this.beatUpAgent.inventory.AddItem(hardHat);
-		InvItem newKey = new InvItem();
-		newKey.invItemName = "Key";
-		newKey.invItemCount = 1;
-		newKey.invInterface = this.gc.mainGUI.invInterface;
-		newKey.specificChunk = 0;
-		newKey.specificSector = 0;
-		newKey.chunks.Add(0);
-		newKey.sectors.Add(0);
-		newKey.contents.Add("ResistanceBase");
-		this.beatUpAgent.inventory.AddItem(newKey);
-		this.beatUpAgent.relationships.SetRelHate(this.gc.playerAgent, 5);
-		for (int j = 0; j < this.gc.agentList.Count; j++)
-		{
-			if (this.gc.agentList[j].agentName == "Shopkeeper" && this.gc.agentList[j].isPlayer == 0)
-			{
-				this.shopkeeperAgent = this.gc.agentList[j];
-			}
-		}
-		InvItem hackingTool = new InvItem();
-		hardHat.invItemName = "HackingTool";
-		hardHat.SetupDetails(false);
-		hardHat.invItemCount = 1;
-		this.shopkeeperAgent.inventory.AddItem(hardHat);
-		this.gc.playerAgent.agentHitboxScript.hairType = this.gc.rnd.RandomSelect("ShortStyles", "HairTypes");
-		this.gc.sessionData.hairType[1] = this.gc.playerAgent.agentHitboxScript.hairType;
-		this.gc.playerAgent.agentHitboxScript.hairColorName = this.gc.rnd.RandomSelect("NormalColorsNoGrey", "HairTypes");
-		this.gc.playerAgent.agentHitboxScript.GetColorFromString(this.gc.playerAgent.agentHitboxScript.hairColorName, "Hair");
-		this.gc.sessionData.hairColorName[1] = this.gc.playerAgent.agentHitboxScript.hairColorName;
-		this.gc.sessionData.hairColor[1] = this.gc.playerAgent.agentHitboxScript.hairColor;
-		this.gc.playerAgent.agentHitboxScript.canHaveFacialHair = false;
-		this.gc.playerAgent.agentHitboxScript.facialHair.gameObject.SetActive(false);
-		this.gc.playerAgent.agentHitboxScript.facialHairWB.gameObject.SetActive(false);
-		this.gc.playerAgent.agentHitboxScript.facialHairType = "None";
-		this.gc.sessionData.skinColorName[1] = this.gc.playerAgent.agentHitboxScript.skinColorName;
-		this.gc.sessionData.skinColor[1] = this.gc.playerAgent.agentHitboxScript.skinColor;
-		this.gc.playerAgent.agentHitboxScript.MustRefresh();
-		this.gc.playerAgent.agentHitboxScript.UpdateAnim();
-		this.tutorialAgent.agentHitboxScript.canHaveFacialHair = true;
-		this.tutorialAgent.agentHitboxScript.facialHair.gameObject.SetActive(true);
-		this.tutorialAgent.agentHitboxScript.facialHairWB.gameObject.SetActive(true);
-		this.tutorialAgent.agentHitboxScript.hairType = "Sidewinder";
-		this.tutorialAgent.agentHitboxScript.facialHairType = "Beard";
-		this.tutorialAgent.agentHitboxScript.hairColorName = "Orange";
-		this.tutorialAgent.agentHitboxScript.facialHairColorName = "Orange";
-		this.tutorialAgent.agentHitboxScript.skinColorName = "PaleSkin";
-		this.tutorialAgent.agentHitboxScript.GetColorFromString("Orange", "Hair");
-		this.tutorialAgent.agentHitboxScript.facialHairColor = this.tutorialAgent.agentHitboxScript.hairColor;
-		this.tutorialAgent.agentHitboxScript.GetColorFromString("PaleSkin", "Skin");
-		this.tutorialAgent.agentHitboxScript.MustRefresh();
-		this.tutorialAgent.agentHitboxScript.UpdateAnim();
-		this.tutorialAgent2.agentHitboxScript.canHaveFacialHair = true;
-		this.tutorialAgent2.agentHitboxScript.facialHair.gameObject.SetActive(true);
-		this.tutorialAgent2.agentHitboxScript.facialHairWB.gameObject.SetActive(true);
-		this.tutorialAgent2.agentHitboxScript.hairType = "Curtains";
-		this.tutorialAgent2.agentHitboxScript.facialHairType = "MustacheRedneck";
-		this.tutorialAgent2.agentHitboxScript.hairColorName = "Brown";
-		this.tutorialAgent2.agentHitboxScript.facialHairColorName = "Brown";
-		this.tutorialAgent2.agentHitboxScript.skinColorName = "WhiteSkin";
-		this.tutorialAgent2.agentHitboxScript.GetColorFromString("Brown", "Hair");
-		this.tutorialAgent2.agentHitboxScript.facialHairColor = this.tutorialAgent.agentHitboxScript.hairColor;
-		this.tutorialAgent2.agentHitboxScript.GetColorFromString("WhiteSkin", "Skin");
-		this.tutorialAgent2.agentHitboxScript.MustRefresh();
-		this.tutorialAgent2.agentHitboxScript.UpdateAnim();
-		yield return new WaitForSeconds(0.5f);
-		this.BlackScreenDialogue();
-		yield break;
-	}
-
-	private IEnumerator ResistanceLeaderFacePlayer()
-	{
-		for (;;)
-		{
-			if (this.tutorialAgent != null && !this.tutorialAgent.walking && !this.tutorialAgent.dead && !this.gc.cinematic)
-			{
-				this.tutorialAgent.movement.RotateToObject(this.gc.playerAgent);
-			}
-			yield return new WaitForSeconds(0.1f);
-		}
-		yield break;
-	}
-
-	public void BlackScreenDialogue()
-	{
-		this.gc.cinematics.cinematicPlayer = this.gc.playerAgent;
-		this.gc.cinematics.canSkip = false;
-		this.gc.cinematics.StartCinematic();
-		this.gc.cinematics.currentCinematic = "BlackScreenDialogue";
-		this.gc.cinematics.cinematicPlayer = this.gc.playerAgent;
-		base.StartCoroutine(this.BlackScreenDialogue2());
-	}
-
-	public IEnumerator BlackScreenDialogue2()
-	{
-		this.gc.cinematics.cameraFocus = this.gc.playerAgent.tr;
-		Text introText = this.gc.mainGUI.transform.Find("IntroText").GetComponent<Text>();
-		introText.gameObject.SetActive(true);
-		introText.text = this.gc.nameDB.GetName("TinyBuildPresents", "Interface");
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "Intro_Hit");
-		yield return new WaitForSeconds(1.7f);
-		introText.text = string.Empty;
-		yield return new WaitForSeconds(0.3f);
-		introText.text = this.gc.nameDB.GetName("AGameBy", "Interface");
-		Text text = introText;
-		text.text += "\nMatt Dabrowski";
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "Intro_Hit");
-		yield return new WaitForSeconds(1.7f);
-		introText.gameObject.SetActive(false);
-		yield return new WaitForSeconds(0.3f);
-		this.gc.audioHandler.MusicPlay();
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "Intro_Hit");
-		if (this.gc.playerAgent.controllerType == "Keyboard")
-		{
-			this.gc.SetCursorVisible(true);
-		}
-		this.gc.hideCursor = false;
 		this.gc.mainGUI.ShowDialogueBox();
-		this.gc.dialogueBox.GetComponent<Canvas>().overrideSorting = true;
-		this.gc.dialogueBox.GetComponent<Canvas>().sortingOrder = 8;
-		this.gc.dialogueBox.SetupInstructionText();
-		base.StartCoroutine(this.gc.dialogueBox.ShowText(null, this.gc.nameDB.GetName("Intro_1", "Dialogue")));
+		this.dialogueBoxCoroutine = base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("EndingDialog1", "Dialogue")));
 		while (!this.gc.dialogueBox.finished)
 		{
 			yield return null;
 		}
-		base.StartCoroutine(this.gc.dialogueBox.ShowText(null, this.gc.nameDB.GetName("Intro_2", "Dialogue")));
+		this.dialogueBoxCoroutine = base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("EndingDialog2", "Dialogue")));
 		while (!this.gc.dialogueBox.finished)
 		{
 			yield return null;
 		}
-		base.StartCoroutine(this.gc.dialogueBox.ShowText(null, this.gc.nameDB.GetName("Intro_3", "Dialogue")));
+		this.dialogueBoxCoroutine = base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("EndingDialog3", "Dialogue")));
 		while (!this.gc.dialogueBox.finished)
 		{
 			yield return null;
 		}
-		base.StartCoroutine(this.gc.dialogueBox.ShowText(null, this.gc.nameDB.GetName("Intro_4", "Dialogue")));
+		this.dialogueBoxCoroutine = base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("EndingDialog4", "Dialogue")));
 		while (!this.gc.dialogueBox.finished)
 		{
 			yield return null;
 		}
-		base.StartCoroutine(this.gc.dialogueBox.ShowText(null, this.gc.nameDB.GetName("Intro_5", "Dialogue")));
-		while (!this.gc.dialogueBox.finished)
-		{
-			yield return null;
-		}
-		base.StartCoroutine(this.gc.dialogueBox.ShowText(null, this.gc.nameDB.GetName("Intro_6", "Dialogue")));
-		while (!this.gc.dialogueBox.finished)
-		{
-			yield return null;
-		}
-		base.StartCoroutine(this.gc.dialogueBox.ShowText(null, this.gc.nameDB.GetName("Intro_7", "Dialogue")));
-		while (!this.gc.dialogueBox.finished)
-		{
-			yield return null;
-		}
-		base.StartCoroutine(this.gc.dialogueBox.ShowText(null, this.gc.nameDB.GetName("Intro_8", "Dialogue")));
-		while (!this.gc.dialogueBox.finished)
-		{
-			yield return null;
-		}
-		base.StartCoroutine(this.gc.dialogueBox.ShowText(null, this.gc.nameDB.GetName("Intro_9", "Dialogue")));
-		while (!this.gc.dialogueBox.finished)
-		{
-			yield return null;
-		}
-		base.StartCoroutine(this.gc.dialogueBox.ShowText(null, this.gc.nameDB.GetName("Intro_10", "Dialogue")));
-		while (!this.gc.dialogueBox.finished)
-		{
-			yield return null;
-		}
-		base.StartCoroutine(this.gc.dialogueBox.ShowText(null, this.gc.nameDB.GetName("Intro_11", "Dialogue")));
+		this.dialogueBoxCoroutine = base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("EndingDialog5", "Dialogue")));
 		while (!this.gc.dialogueBox.finished)
 		{
 			yield return null;
 		}
 		this.gc.mainGUI.HideDialogueBox();
-		this.gc.SetCursorVisible(false);
-		this.gc.hideCursor = true;
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "Intro_Whoosh");
-		yield return new WaitForSeconds(1.1f);
-		if (!this.gc.debugMode)
+		if (this.gc.musicOn)
 		{
-			this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Track_A_Tutorial_Start"];
-		}
-		this.gc.audioHandler.MusicPlay();
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "Intro_Hit");
-		this.gc.mainGUI.transform.Find("AnimatedLogo").gameObject.SetActive(true);
-		this.gc.mainGUI.transform.Find("AnimatedLogo").GetComponent<Animator>().Play("AnimatedLogo", 0, 0f);
-		yield break;
-	}
-
-	public void LogoFinished()
-	{
-		this.gc.mainGUI.transform.Find("AnimatedLogo").gameObject.SetActive(false);
-		base.StartCoroutine(this.LogoFinished2());
-	}
-
-	private IEnumerator LogoFinished2()
-	{
-		yield return new WaitForSeconds(0.5f);
-		this.tutorialPart = "LogoFinished";
-		this.gc.cinematics.HideInterface();
-		this.gc.playerAgent.statusEffects.Disappear();
-		yield return new WaitForSeconds(0.2f);
-		this.gc.versionText2.gameObject.SetActive(true);
-		yield return new WaitForSeconds(0.3f);
-		this.FirstDialogue();
-		yield break;
-	}
-
-	public void FirstDialogue()
-	{
-		this.gc.cinematics.currentCinematic = "FirstDialogue";
-		this.gc.cinematics.cinematicPlayer = this.gc.playerAgent;
-		this.gc.cinematics.canSkip = false;
-		this.gc.cinematics.StartCinematic();
-		base.StartCoroutine(this.FirstDialogue2());
-		this.tutorialPart = "FirstMove";
-	}
-
-	public IEnumerator FirstDialogue2()
-	{
-		yield return new WaitForSeconds(1f);
-		this.gc.playerAgent.SpawnParticleEffect("Spawn", this.gc.playerAgent.tr.position, false);
-		this.gc.audioHandler.Play(this.gc.playerAgent, "SpawnOnClients");
-		this.gc.playerAgent.statusEffects.Reappear();
-		yield return new WaitForSeconds(1f);
-		this.tutorialAgent.Networkinteractable = false;
-		this.tutorialAgent.SetFinalDestPosition(new Vector2(56.4f, 37.5f));
-		this.tutorialAgent.SetFinalDestObject(null);
-		this.tutorialAgent.pathing = 1;
-		this.gc.playerAgent.pathfindingAI.DoMustChangeDirection();
-		this.gc.playerAgent.SetFinalDestPosition(new Vector2(56.4f, 36.2f));
-		this.gc.playerAgent.SetFinalDestObject(null);
-		this.gc.playerAgent.pathing = 1;
-		yield return new WaitForSeconds(0.5f);
-		base.StartCoroutine(this.FirstDialogue2AgentWalkAfter());
-		while (this.tutorialAgent.walking)
-		{
-			yield return null;
-		}
-		this.tutorialAgent.movement.RotateToObject(this.gc.playerAgent.gameObject);
-		yield return new WaitForSeconds(0.5f);
-		this.gc.cinematics.cameraFocus = this.tutorialAgent.tr;
-		this.tutorialAgent.movement.RotateToObject(this.gc.playerAgent.gameObject);
-		this.gc.playerAgent.movement.RotateToObject(this.tutorialAgent.gameObject);
-		if (this.gc.playerAgent.controllerType == "Keyboard")
-		{
-			this.gc.SetCursorVisible(true);
-		}
-		this.gc.hideCursor = false;
-		this.gc.mainGUI.ShowDialogueBox();
-		base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_FirstDialogue_1", "Dialogue")));
-		while (!this.gc.dialogueBox.finished)
-		{
-			yield return null;
-		}
-		base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_FirstDialogue_2", "Dialogue")));
-		while (!this.gc.dialogueBox.finished)
-		{
-			yield return null;
-		}
-		base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_FirstDialogue_3", "Dialogue")));
-		while (!this.gc.dialogueBox.finished)
-		{
-			yield return null;
-		}
-		this.gc.mainGUI.HideDialogueBox();
-		this.gc.cinematics.EndCinematic();
-		this.tutorialAgent.StopInteraction();
-		yield return new WaitForSeconds(0.5f);
-		this.SetDialogueBox("Small");
-		this.gc.mainGUI.ShowDialogueBox();
-		if (this.gc.playerAgent.controllerType == "Keyboard")
-		{
-			base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, string.Concat(new string[]
+			this.gc.musicPlayer.loop = false;
+			while (this.gc.musicPlayer.isPlaying)
 			{
-				this.gc.nameDB.GetName("Tut_MoveAroundK_1", "Dialogue"),
-				" ",
-				this.gc.cinematics.upText,
-				", ",
-				this.gc.cinematics.downText,
-				", ",
-				this.gc.cinematics.leftText,
-				", ",
-				this.gc.cinematics.rightText,
-				" ! ",
-				this.gc.nameDB.GetName("Tut_MoveAround_2", "Dialogue")
-			})));
+				yield return null;
+			}
+			this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["SpeechEnding"];
+			this.gc.audioHandler.MusicPlay();
+			this.gc.musicPlayer.loop = false;
+			yield return new WaitForSeconds(1.5f);
+			this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Credits"];
+			this.gc.audioHandler.MusicPlay();
 		}
 		else
 		{
-			base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_MoveAroundJ_1", "Dialogue") + "  " + this.gc.nameDB.GetName("Tut_MoveAround_2", "Dialogue")));
+			yield return new WaitForSeconds(0.5f);
 		}
-		this.agentInitialPosition = this.gc.playerAgent.tr.position;
+		this.gc.mainGUI.ShowCreditsList();
+		this.endingState = 2;
 		yield break;
 	}
 
-	private IEnumerator FirstDialogue2AgentWalkAfter()
+	public void SetMayorTurnover(string myTurnover)
 	{
-		while (this.gc.playerAgent.walking)
+		Debug.LogError("TURNOVER: " + myTurnover);
+		if (this.gc.multiplayerMode && !this.gc.serverPlayer)
 		{
-			yield return null;
-		}
-		this.gc.playerAgent.movement.RotateToObject(this.tutorialAgent.gameObject);
-		yield break;
-	}
-
-	public void FirstMove()
-	{
-		if (this.tutorialPart == "FirstMove")
-		{
-			base.StartCoroutine(this.TutorialFirstMove());
-		}
-	}
-
-	public IEnumerator TutorialFirstMove()
-	{
-		this.tutorialPart = "InteractDoor";
-		yield return null;
-		this.gc.mainGUI.ShowDialogueBox();
-		if (this.gc.playerAgent.controllerType == "Keyboard")
-		{
-			base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_InteractDoor", "Dialogue") + " " + this.gc.cinematics.interactText));
+			if (myTurnover == "BoughtHat")
+			{
+				this.gc.playerAgent.objectMult.CallCmdSetMayorTurnover(myTurnover);
+			}
 		}
 		else
 		{
-			base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_InteractDoor", "Dialogue") + " " + this.gc.cinematics.interactText));
-		}
-		this.tutorialPart = "InteractDoor";
-		yield break;
-	}
-
-	public void StartCurrentPart()
-	{
-		string text = this.tutorialPart;
-		if (text != null)
-		{
-			if (!(text == "FirstMove"))
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
-				if (text == "InteractDoor")
-				{
-					base.StartCoroutine(this.TutorialFirstMove());
-				}
-			}
-			else
-			{
-				base.StartCoroutine(this.TutorialCinematic1());
-			}
-		}
-	}
-
-	private void Update()
-	{
-		if (this.agent == null)
-		{
-			return;
-		}
-		if (this.gc.levelType == "Tutorial")
-		{
-			string text = this.tutorialPart;
-			if (text != null)
-			{
-				if (text == "FirstMove")
-				{
-					if (Vector2.Distance(this.agent.tr.position, this.agentInitialPosition) > 2.56f && this.agentInitialPosition != Vector3.zero)
-					{
-						this.FirstMove();
-					}
-				}
+				this.gc.playerAgentList[i].objectMultExtraVars.NetworkmayorTurnover = myTurnover;
 			}
 		}
 	}

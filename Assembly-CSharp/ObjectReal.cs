@@ -1093,7 +1093,7 @@ public class ObjectReal : PlayfieldObject
 		if (causerAgent != null)
 		{
 			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
-			this.gc.ScreenShake(0.2f, 80f, Vector2.zero, causerAgent);
+			this.gc.ScreenShake(0.2f, 80f, this.tr.position, causerAgent);
 		}
 	}
 

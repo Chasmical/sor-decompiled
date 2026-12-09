@@ -124,6 +124,11 @@ public class Turntables : ObjectReal
 		}
 		else
 		{
+			if (this.interactingAgent.inventory.HasItem("MayorEvidence"))
+			{
+				this.buttons.Add("PlayMayorEvidence");
+				this.buttonsExtra.Add(string.Empty);
+			}
 			this.buttons.Add("SpinRecords");
 			this.buttonsExtra.Add(" (" + this.FindSpinRecordsPercentage(false) + "%)");
 		}
@@ -172,6 +177,12 @@ public class Turntables : ObjectReal
 				base.StopInteraction();
 				return;
 			}
+			if (buttonText == "PlayMayorEvidence")
+			{
+				this.PlayMayorEvidence();
+				base.StopInteraction();
+				return;
+			}
 		}
 		base.StopInteraction();
 	}
@@ -183,7 +194,14 @@ public class Turntables : ObjectReal
 		{
 			if (!(myAction == "PlayBadMusic"))
 			{
-				if (myAction == "PlayBadMusic2")
+				if (!(myAction == "PlayBadMusic2"))
+				{
+					if (myAction == "PlayMayorEvidence")
+					{
+						this.PlayMayorEvidence();
+					}
+				}
+				else
 				{
 					this.PlayBadMusic2();
 				}
@@ -383,6 +401,117 @@ public class Turntables : ObjectReal
 			}
 			this.gc.audioHandler.StopOnClients(this, "Boombox");
 			this.badMusicPlaying = false;
+		}
+		yield break;
+	}
+
+	public void PlayMayorEvidence()
+	{
+		if (!this.SpeakersFunctional())
+		{
+			this.interactingAgent.SayDialogue("SpeakersBusted");
+		}
+		else if (this.gc.serverPlayer)
+		{
+			base.StartCoroutine(this.PlayMayorEvidence2());
+		}
+		else
+		{
+			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "PlayMayorEvidence");
+		}
+	}
+
+	private IEnumerator PlayMayorEvidence2()
+	{
+		string myMayorEvidence = "MayorEvidence" + this.gc.Choose<int>(1, 2, new int[] { 3 });
+		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		{
+			if (this.gc.objectRealList[i].objectName == "Speaker")
+			{
+				Speaker speaker = (Speaker)this.gc.objectRealList[i];
+				if (speaker.startingChunk == this.startingChunk && speaker.functional && !speaker.destroyed)
+				{
+					speaker.TurnOffMusicNotes();
+					speaker.Say(myMayorEvidence);
+				}
+			}
+		}
+		yield return new WaitForSeconds(3f);
+		Agent mayorAgent = null;
+		for (int j = 0; j < this.gc.agentList.Count; j++)
+		{
+			if (this.gc.agentList[j].isMayor)
+			{
+				mayorAgent = this.gc.agentList[j];
+				break;
+			}
+		}
+		List<Agent> angeredAgents = new List<Agent>();
+		for (int k = 0; k < this.gc.agentList.Count; k++)
+		{
+			Agent agent = this.gc.agentList[k];
+			if (agent.startingChunk == this.startingChunk && agent.prisoner == 0 && agent.isPlayer == 0)
+			{
+				if (agent.isMayor)
+				{
+					agent.SetDefaultGoal("WanderFar");
+					for (int l = 0; l < this.gc.agentList.Count; l++)
+					{
+						Agent agent2 = this.gc.agentList[l];
+						if (agent2.enforcer)
+						{
+							Relationship relationship = agent.relationships.GetRelationship(agent2);
+							if (relationship.relTypeCode != relStatus.Hostile)
+							{
+								agent.relationships.SetRel(agent2, "Neutral");
+							}
+						}
+					}
+				}
+				else
+				{
+					if (!mayorAgent.dead)
+					{
+						if (agent.guardingMayor)
+						{
+							agent.guardingMayor = false;
+							agent.SetFollowing(null);
+						}
+						agent.relationships.SetRel(mayorAgent, "Hateful");
+						agent.relationships.AddRelHate(mayorAgent, 5);
+						agent.assignedAgent = mayorAgent;
+						agent.SetPreviousDefaultGoal(agent.defaultGoal);
+						agent.SetDefaultGoal("Investigate");
+						agent.investigation = 9;
+					}
+					string text = "AngerAtMayor" + this.gc.Choose<int>(1, 2, new int[] { 3 });
+					agent.SayDialogue(text);
+				}
+			}
+		}
+		for (int m = 0; m < angeredAgents.Count; m++)
+		{
+			Agent agent3 = angeredAgents[m];
+			for (int n = 0; n < angeredAgents.Count; n++)
+			{
+				Agent agent4 = angeredAgents[n];
+				Relationship relationship2 = agent3.relationships.GetRelationship(agent4);
+				if (relationship2.relTypeCode != relStatus.Aligned && relationship2.relTypeCode != relStatus.Loyal && relationship2.relTypeCode != relStatus.Hostile)
+				{
+					agent3.relationships.SetRel(agent4, "Loyal");
+				}
+			}
+		}
+		for (int num = 0; num < this.gc.objectRealList.Count; num++)
+		{
+			if (this.gc.objectRealList[num].objectName == "Speaker")
+			{
+				Speaker speaker2 = (Speaker)this.gc.objectRealList[num];
+				if (speaker2.startingChunk == this.startingChunk && speaker2.functional && !speaker2.destroyed)
+				{
+					speaker2.SpeakerPlay();
+				}
+			}
 		}
 		yield break;
 	}

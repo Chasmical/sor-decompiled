@@ -43,7 +43,7 @@ public class GoalFollow : Goal
 				this.brain.AddSubgoal(this, goalPathToObject);
 			}
 		}
-		if (this.agent.gang != 0 || this.agent.copBot)
+		if (this.agent.gang != 0 || this.agent.copBot || this.agent.guardingMayor)
 		{
 			this.agent.SetTraversable("NoDoors");
 		}

@@ -123,9 +123,15 @@ public class Movement : MonoBehaviour
 
 	public void SetPositionToMouse(tk2dCamera myCamera)
 	{
-		this.tr.position = myCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition);
-		Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y, -1f);
-		this.tr.position = vector;
+		try
+		{
+			this.tr.position = myCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition);
+			Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y, -1f);
+			this.tr.position = vector;
+		}
+		catch
+		{
+		}
 	}
 
 	public float GetDistance(GameObject object1, GameObject object2)

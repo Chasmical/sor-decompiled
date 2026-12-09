@@ -456,6 +456,11 @@ public class Minimap : MonoBehaviour
 				}
 			}
 		}
+		if (this.gc.levelTheme == 5)
+		{
+			this.endingChunk.gameObject.SetActive(false);
+			this.minimapBig.endingChunk.gameObject.SetActive(false);
+		}
 	}
 
 	public void UpdateMiniMapTileLight(int x, int y)

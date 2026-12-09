@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking.Match;
 using UnityEngine.Networking.Types;
@@ -71,6 +72,15 @@ public class ConsoleFunctions : MonoBehaviour
 	public void LoadDataFailed(string loadedFileName, string purposeName, bool secondTry, int extraNum, string extraString)
 	{
 		this.gc.saveLoad.ConsoleDataLoadFailed(loadedFileName, purposeName, secondTry, extraNum, extraString);
+	}
+
+	public void LoadAllCharacters()
+	{
+	}
+
+	public void LoadAllCharactersCompleted(List<object> objectList)
+	{
+		this.gc.mainGUI.characterCreationScript.ConsoleCharacterDirectoryLoadCompleted(objectList);
 	}
 
 	public void DeleteData(string deleteFileName)

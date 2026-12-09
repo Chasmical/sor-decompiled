@@ -331,7 +331,7 @@ public class LevelFeelings : MonoBehaviour
 				int num2 = 0;
 				do
 				{
-					vector = this.gc.tileInfo.FindRandLocationGeneral();
+					vector = this.gc.tileInfo.FindRandLocationGeneral(0.32f);
 				}
 				while ((vector == Vector2.zero || Vector2.Distance(vector, this.gc.playerAgent.tr.position) < 20f) && num2 < 200);
 				string text = "Zombie";
@@ -348,7 +348,7 @@ public class LevelFeelings : MonoBehaviour
 			int num4 = 40;
 			do
 			{
-				vector2 = this.gc.tileInfo.FindRandLocationGeneral();
+				vector2 = this.gc.tileInfo.FindRandLocationGeneral(0.32f);
 				num3++;
 				if (num3 > 100)
 				{
@@ -538,7 +538,7 @@ public class LevelFeelings : MonoBehaviour
 			int num2 = 0;
 			do
 			{
-				vector = this.gc.tileInfo.FindRandLocationGeneral();
+				vector = this.gc.tileInfo.FindRandLocationGeneral(0.32f);
 			}
 			while ((vector == Vector2.zero || Vector2.Distance(vector, this.gc.playerAgent.tr.position) < 20f) && num2 < 200);
 			string text = string.Empty;

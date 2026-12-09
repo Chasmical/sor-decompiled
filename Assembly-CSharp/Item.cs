@@ -731,7 +731,7 @@ public class Item : PlayfieldObject
 							this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", objectReal.tr.position, this.tr.eulerAngles.z);
 							if (this.thrower != null && this.thrower.isPlayer > 0 && this.thrower.localPlayer)
 							{
-								this.gc.ScreenShake(0.2f, 80f, Vector2.zero, this.thrower);
+								this.gc.ScreenShake(0.2f, 80f, objectReal.tr.position, this.thrower);
 								this.gc.FreezeFrames(1);
 							}
 						}
@@ -804,12 +804,12 @@ public class Item : PlayfieldObject
 					{
 						if (component2.justDied && ((component2.isPlayer > 0 && component2.localPlayer) || (this.owner.isPlayer > 0 && this.owner.localPlayer)))
 						{
-							this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.thrower);
+							this.gc.ScreenShake(0.25f, 160f, component2.tr.position, this.thrower);
 							this.gc.FreezeFrames(2);
 						}
 						else if ((component2.isPlayer > 0 && component2.localPlayer) || (this.owner.isPlayer > 0 && this.owner.localPlayer))
 						{
-							this.gc.ScreenShake(0.2f, 80f, Vector2.zero, this.thrower);
+							this.gc.ScreenShake(0.2f, 80f, component2.tr.position, this.thrower);
 							this.gc.FreezeFrames(1);
 						}
 					}
@@ -1732,15 +1732,25 @@ public class Item : PlayfieldObject
 		this.SetupDestroyStuff(false);
 		this.animator.enabled = true;
 		this.animator.Play("ItemFall", 0, 0f);
-		if (this.itemObject != null && this.gc.serverPlayer && this.itemObject.objectInvDatabase != null)
+		if (this.itemObject != null && this.gc.serverPlayer)
 		{
-			for (int i = 0; i < this.itemObject.objectInvDatabase.InvItemList.Count; i++)
+			if (this.itemObject.objectInvDatabase != null)
 			{
-				InvItem invItem = this.itemObject.objectInvDatabase.InvItemList[i];
-				if (invItem.invItemName == "Key" || invItem.invItemName == "KeyCard" || invItem.invItemName == "SafeCombination" || invItem.questItem)
+				for (int i = 0; i < this.itemObject.objectInvDatabase.InvItemList.Count; i++)
 				{
-					this.gc.spawnerMain.SpillItem(this.tr.position, invItem);
+					InvItem invItem = this.itemObject.objectInvDatabase.InvItemList[i];
+					if (invItem.invItemName == "Key" || invItem.invItemName == "KeyCard" || invItem.invItemName == "SafeCombination" || invItem.questItem)
+					{
+						this.gc.spawnerMain.SpillItem(this.tr.position, invItem);
+					}
 				}
+			}
+			try
+			{
+				this.itemObject.MakeNonFunctional(null);
+			}
+			catch
+			{
 			}
 		}
 		if (this.cantPickUp)

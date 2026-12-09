@@ -149,7 +149,7 @@ public class BarbedWire : ObjectReal
 			{
 				return;
 			}
-			if (!agent.objectAgent && !agent.disappeared && !agent.ghost && !agent.dead && (agent.isPlayer != 0 || agent.bouncy))
+			if (!agent.objectAgent && !agent.disappeared && !agent.ghost && !agent.dead && !agent.hologram && (agent.isPlayer != 0 || agent.bouncy))
 			{
 				agent.Damage(this);
 				if (!agent.bouncy)

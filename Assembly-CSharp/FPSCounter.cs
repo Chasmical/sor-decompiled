@@ -26,6 +26,10 @@ public class FPSCounter : MonoBehaviour
 		{
 			this.gc.showFPS = true;
 		}
+		if (this.gc.version.Contains("special"))
+		{
+			this.gc.showFPS = false;
+		}
 		if (!this.gc.showFPS)
 		{
 			this.myText.text = string.Empty;

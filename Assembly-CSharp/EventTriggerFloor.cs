@@ -92,6 +92,29 @@ public class EventTriggerFloor : ObjectReal
 			this.triggerType = "ConfiscationCenter";
 			base.MinimapDisplay();
 		}
+		else if (this.startingChunkRealDescription == "DanceClub")
+		{
+			this.triggerType = "MayorDancePosition";
+		}
+		else if (this.startingChunkRealDescription == "Bathhouse")
+		{
+			this.triggerType = "MayorSwimPosition";
+		}
+		else if (this.startingChunkRealDescription == "MayorOffice")
+		{
+			this.triggerType = "MayorOfficePosition";
+		}
+		else if (this.startingChunkRealDescription == "PodiumPark")
+		{
+			if (this.extraVar == 0)
+			{
+				this.triggerType = "MayorElectionResultsPosition";
+			}
+			else if (this.extraVar == 1)
+			{
+				this.triggerType = "ClerkElectionResultsPosition";
+			}
+		}
 	}
 
 	private void OnTriggerEnter2D(Collider2D other)

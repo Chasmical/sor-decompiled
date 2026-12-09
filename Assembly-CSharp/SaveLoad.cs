@@ -155,7 +155,7 @@ public class SaveLoad : MonoBehaviour
 			return;
 		}
 		string text = Application.persistentDataPath;
-		if (!this.gc.consoleVersion)
+		if (!this.gc.consoleVersion || this.gc.fakeConsole)
 		{
 			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
@@ -240,7 +240,7 @@ public class SaveLoad : MonoBehaviour
 			settingsSaveData.earlyProTips = this.gc.sessionDataBig.earlyProTips;
 			settingsSaveData.finishedEarlyProTips = this.gc.sessionDataBig.finishedEarlyProTips;
 			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
-			if (this.gc.consoleVersion)
+			if (this.gc.consoleVersion && !this.gc.fakeConsole)
 			{
 				this.gc.consoleFunctions.SaveData(settingsSaveData, saveSlotText + "GameSettings");
 			}
@@ -295,7 +295,7 @@ public class SaveLoad : MonoBehaviour
 			techSettingsSaveData.player2Gamepad = this.gc.sessionDataBig.player2Gamepad;
 			techSettingsSaveData.currentVersion = this.gc.version;
 			techSettingsSaveData.saveSlot = this.gc.sessionDataBig.saveSlot;
-			if (this.gc.consoleVersion)
+			if (this.gc.consoleVersion && !this.gc.fakeConsole)
 			{
 				this.gc.consoleFunctions.SaveData(techSettingsSaveData, techSettingsSaveData + "TechSettings");
 			}
@@ -332,7 +332,7 @@ public class SaveLoad : MonoBehaviour
 		{
 			text = "/BackupData/" + saveSlotText + "BackupGameSettings.dat";
 		}
-		if (this.gc.consoleVersion)
+		if (this.gc.consoleVersion && !this.gc.fakeConsole)
 		{
 			this.gc.consoleFunctions.LoadData(saveSlotText + "GameSettings", "LoadSettings", secondTry);
 		}
@@ -369,7 +369,7 @@ public class SaveLoad : MonoBehaviour
 			try
 			{
 				SettingsSaveData settingsSaveData;
-				if (this.gc.consoleVersion)
+				if (this.gc.consoleVersion && !this.gc.fakeConsole)
 				{
 					settingsSaveData = (SettingsSaveData)mySaveObject;
 				}
@@ -479,7 +479,7 @@ public class SaveLoad : MonoBehaviour
 		{
 			text = "/BackupData/BackupTechSettings.dat";
 		}
-		if (this.gc.consoleVersion)
+		if (this.gc.consoleVersion && !this.gc.fakeConsole)
 		{
 			this.gc.consoleFunctions.LoadData("TechSettings", "LoadTechSettings", secondTry);
 		}
@@ -515,7 +515,7 @@ public class SaveLoad : MonoBehaviour
 			try
 			{
 				TechSettingsSaveData techSettingsSaveData = null;
-				if (this.gc.consoleVersion)
+				if (this.gc.consoleVersion && !this.gc.fakeConsole)
 				{
 					techSettingsSaveData = (TechSettingsSaveData)mySaveObject;
 				}
@@ -703,7 +703,7 @@ public class SaveLoad : MonoBehaviour
 		this.gc = GameController.gameController;
 		Debug.Log("CreateSettings -5");
 		string text = Application.persistentDataPath;
-		if (!this.gc.consoleVersion)
+		if (!this.gc.consoleVersion || this.gc.fakeConsole)
 		{
 			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
@@ -794,7 +794,7 @@ public class SaveLoad : MonoBehaviour
 			settingsSaveData.joystickAssignments.Add(2);
 			settingsSaveData.joystickAssignments.Add(3);
 			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
-			if (this.gc.consoleVersion)
+			if (this.gc.consoleVersion && !this.gc.fakeConsole)
 			{
 				this.gc.consoleFunctions.SaveData(settingsSaveData, saveSlotText + "GameSettings");
 			}
@@ -840,7 +840,7 @@ public class SaveLoad : MonoBehaviour
 			}
 			techSettingsSaveData.currentVersion = this.gc.version;
 			techSettingsSaveData.saveSlot = 1;
-			if (this.gc.consoleVersion)
+			if (this.gc.consoleVersion && !this.gc.fakeConsole)
 			{
 				this.gc.consoleFunctions.SaveData(techSettingsSaveData, "TechSettings");
 			}

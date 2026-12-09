@@ -34,6 +34,7 @@ public class GoalCannibalizeReal : Goal
 				this.agent.statusEffects.StartCannibalizing(this.agent.cannibalizingTarget);
 				this.agent.StartCoroutine(this.agent.statusEffects.Cannibalize(this.agent.cannibalizingTarget));
 				this.currentlyCannibalizing = true;
+				this.agent.currentlyCannibalizing = true;
 				this.agent.movement.PathStop();
 			}
 		}
@@ -48,5 +49,6 @@ public class GoalCannibalizeReal : Goal
 	public override void Terminate()
 	{
 		base.Terminate();
+		this.agent.currentlyCannibalizing = false;
 	}
 }

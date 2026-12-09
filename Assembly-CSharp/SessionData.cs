@@ -1546,7 +1546,14 @@ public class SessionData : MonoBehaviour
 		this.levelTheme = -1;
 		this.stockPrice = 1f;
 		this.currentStockPrice = 1f;
-		gameController.levelTheme = 0;
+		if (gameController.debugMode)
+		{
+			gameController.levelTheme = gameController.originalLevelTheme;
+		}
+		else
+		{
+			gameController.levelTheme = 0;
+		}
 		gameController.levelType = "Normal";
 		this.gameCode = string.Empty;
 	}

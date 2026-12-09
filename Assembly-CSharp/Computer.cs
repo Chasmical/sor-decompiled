@@ -22,6 +22,9 @@ public class Computer : ObjectReal
 	[SyncVar]
 	public bool canPoison;
 
+	[SyncVar]
+	public bool electionHacked;
+
 	public bool doAnimate;
 
 	public int animateSpriteID;
@@ -66,6 +69,7 @@ public class Computer : ObjectReal
 		this.justInstalledMalware = false;
 		this.openedTutorialDoor = false;
 		this.NetworkcanPoison = false;
+		this.NetworkelectionHacked = false;
 		this.doAnimate = false;
 		this.animateSpriteID = 0;
 		this.animateSpriteID2 = 0;
@@ -186,6 +190,10 @@ public class Computer : ObjectReal
 		if (this.gc.levelType == "Tutorial" && this.openedTutorialDoor)
 		{
 			flag = false;
+		}
+		if (this.startingChunkRealDescription == "MayorOffice" && !this.electionHacked && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
+		{
+			this.buttons.Add("HackElection");
 		}
 		if (flag)
 		{
@@ -394,6 +402,10 @@ public class Computer : ObjectReal
 			return;
 		case "InstallMalware":
 			this.InstallMalware(this.interactingAgent);
+			base.RefreshButtons();
+			return;
+		case "HackElection":
+			this.HackElection(this.interactingAgent);
 			base.RefreshButtons();
 			return;
 		}
@@ -729,6 +741,19 @@ public class Computer : ObjectReal
 		}
 	}
 
+	public void HackElection(Agent causerAgent)
+	{
+		if (this.gc.serverPlayer)
+		{
+			this.NetworkelectionHacked = true;
+		}
+		else
+		{
+			this.NetworkelectionHacked = true;
+			causerAgent.objectMult.ObjectAction(this.objectNetID, "HackElection");
+		}
+	}
+
 	private IEnumerator JustDidAction()
 	{
 		yield return new WaitForSeconds(0.1f);
@@ -747,7 +772,7 @@ public class Computer : ObjectReal
 		{
 			if (Computer.<>f__switch$map55 == null)
 			{
-				Computer.<>f__switch$map55 = new Dictionary<string, int>(13)
+				Computer.<>f__switch$map55 = new Dictionary<string, int>(14)
 				{
 					{ "OpenDoors", 0 },
 					{ "CloseDoors", 1 },
@@ -761,7 +786,8 @@ public class Computer : ObjectReal
 					{ "TurnOffSecuritySystem", 9 },
 					{ "TurnOnSecuritySystem", 10 },
 					{ "UnlockSafe", 11 },
-					{ "InstallMalware", 12 }
+					{ "InstallMalware", 12 },
+					{ "HackElection", 13 }
 				};
 			}
 			int num;
@@ -807,6 +833,9 @@ public class Computer : ObjectReal
 					break;
 				case 12:
 					this.InstallMalware(causerAgent);
+					break;
+				case 13:
+					this.HackElection(causerAgent);
 					break;
 				}
 			}
@@ -923,12 +952,26 @@ public class Computer : ObjectReal
 		}
 	}
 
+	public bool NetworkelectionHacked
+	{
+		get
+		{
+			return this.electionHacked;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.electionHacked, 2097152U);
+		}
+	}
+
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
 		bool flag = base.OnSerialize(writer, forceAll);
 		if (forceAll)
 		{
 			writer.Write(this.canPoison);
+			writer.Write(this.electionHacked);
 			return true;
 		}
 		bool flag2 = false;
@@ -940,6 +983,15 @@ public class Computer : ObjectReal
 				flag2 = true;
 			}
 			writer.Write(this.canPoison);
+		}
+		if ((base.syncVarDirtyBits & 2097152U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.electionHacked);
 		}
 		if (!flag2)
 		{
@@ -954,12 +1006,17 @@ public class Computer : ObjectReal
 		if (initialState)
 		{
 			this.canPoison = reader.ReadBoolean();
+			this.electionHacked = reader.ReadBoolean();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
 		if ((num & 1048576) != 0)
 		{
 			this.canPoison = reader.ReadBoolean();
+		}
+		if ((num & 2097152) != 0)
+		{
+			this.electionHacked = reader.ReadBoolean();
 		}
 	}
 }

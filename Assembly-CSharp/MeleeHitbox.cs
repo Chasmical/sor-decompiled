@@ -318,7 +318,7 @@ public class MeleeHitbox : MonoBehaviour
 			this.gc.audioHandler.Play(this.myMelee.agent, "BulletHitWall");
 			if (this.myMelee.agent.isPlayer > 0 && this.myMelee.agent.localPlayer)
 			{
-				this.gc.ScreenShake(0.1f, 80f, Vector2.zero, this.myMelee.agent);
+				this.gc.ScreenShake(0.1f, 80f, this.myMelee.agent.tr.position, this.myMelee.agent);
 				this.gc.FreezeFrames(0);
 			}
 		}
@@ -445,7 +445,7 @@ public class MeleeHitbox : MonoBehaviour
 				{
 					otherAgent.statusEffects.ChangeHealth(-200f);
 				}
-				this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.myMelee.agent);
+				this.gc.ScreenShake(0.25f, 160f, this.myMelee.agent.tr.position, this.myMelee.agent);
 				this.gc.playerControl.Vibrate(this.myMelee.agent.isPlayer, 0.15f, 0.2f);
 				this.gc.playerControl.Vibrate(otherAgent.isPlayer, 0.15f, 0.2f);
 				if (this.myMelee.agent.localPlayer)
@@ -506,6 +506,10 @@ public class MeleeHitbox : MonoBehaviour
 						if (invItem.isArmorHead && invItem.equipped)
 						{
 							otherAgent.inventory.UnequipArmorHead();
+						}
+						if (invItem.invItemName == "MayorHat" && otherAgent.isMayor)
+						{
+							this.gc.ending.SetMayorTurnover("StoleHat");
 						}
 						InvItem invItem2 = new InvItem();
 						if (otherAgent.isPlayer == 0)
@@ -726,13 +730,13 @@ public class MeleeHitbox : MonoBehaviour
 						{
 							if (this.myMelee.agent.isPlayer > 0 && this.myMelee.agent.localPlayer && !objectReal2.noDestroyEffects)
 							{
-								this.gc.ScreenShake(0.2f, 80f, Vector2.zero, this.myMelee.agent);
+								this.gc.ScreenShake(0.2f, 80f, this.myMelee.agent.tr.position, this.myMelee.agent);
 								this.gc.FreezeFrames(1);
 							}
 						}
 						else if (this.myMelee.agent.isPlayer > 0 && this.myMelee.agent.localPlayer)
 						{
-							this.gc.ScreenShake(0.1f, 80f, Vector2.zero, this.myMelee.agent);
+							this.gc.ScreenShake(0.1f, 80f, this.myMelee.agent.tr.position, this.myMelee.agent);
 							this.gc.FreezeFrames(0);
 						}
 						this.gc.alienFX.HitObject(this.myMelee.agent);
@@ -1123,7 +1127,7 @@ public class MeleeHitbox : MonoBehaviour
 					this.MeleeHitEffect(hitObject);
 					if ((this.myMelee.agent.isPlayer > 0 && this.myMelee.agent.localPlayer) || (melee.agent.isPlayer > 0 && melee.agent.localPlayer))
 					{
-						this.gc.ScreenShake(0.2f, 80f, Vector2.zero, this.myMelee.agent);
+						this.gc.ScreenShake(0.2f, 80f, this.myMelee.agent.tr.position, this.myMelee.agent);
 						this.gc.FreezeFrames(1);
 					}
 					this.gc.alienFX.BlockAttack(this.myMelee.agent);
@@ -1242,7 +1246,7 @@ public class MeleeHitbox : MonoBehaviour
 							{
 								this.gc.stats.AddToStat(this.myMelee.agent, "Destruction", 1);
 							}
-							this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.myMelee.agent);
+							this.gc.ScreenShake(0.25f, 160f, this.myMelee.agent.tr.position, this.myMelee.agent);
 							if (this.hitWall2 == 1)
 							{
 								this.gc.FreezeFrames(3);

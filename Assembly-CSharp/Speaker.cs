@@ -60,10 +60,15 @@ public class Speaker : ObjectReal
 		if (this.functional)
 		{
 			base.Networkfunctional = false;
-			if (this.stateIndicator != null)
-			{
-				this.stateIndicator.StateIndicatorOff();
-			}
+			this.TurnOffMusicNotes();
+		}
+	}
+
+	public void TurnOffMusicNotes()
+	{
+		if (this.stateIndicator != null)
+		{
+			this.stateIndicator.StateIndicatorOff();
 		}
 	}
 

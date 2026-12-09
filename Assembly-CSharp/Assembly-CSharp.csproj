@@ -255,9 +255,9 @@
     <Compile Include="EndStats.cs" />
     <Compile Include="EquippedItemSlot.cs" />
     <Compile Include="EventTriggerFloor.cs" />
+    <Compile Include="ExampleMatchUp.cs" />
     <Compile Include="ExampleMigrationManager.cs" />
     <Compile Include="ExampleNetworkManager.cs" />
-    <Compile Include="ExamplePlayer.cs" />
     <Compile Include="ExitPoint.cs" />
     <Compile Include="ExplodingBarrel.cs" />
     <Compile Include="Explosion.cs" />
@@ -314,6 +314,7 @@
     <Compile Include="GoalFlee.cs" />
     <Compile Include="GoalFleeDanger.cs" />
     <Compile Include="GoalFollow.cs" />
+    <Compile Include="GoalGetElectionResults.cs" />
     <Compile Include="GoalGoGet.cs" />
     <Compile Include="GoalGuard.cs" />
     <Compile Include="GoalHackSomething.cs" />
@@ -384,6 +385,7 @@
     <Compile Include="Google2u\UnlockNameDB.cs" />
     <Compile Include="Google2u\UnlockNameDBRow.cs" />
     <Compile Include="Gravestone.cs" />
+    <Compile Include="GUILabelFromText.cs" />
     <Compile Include="Gun.cs" />
     <Compile Include="GunContainer.cs" />
     <Compile Include="HealthBar.cs" />
@@ -458,6 +460,7 @@
     <Compile Include="LoadLevel.cs" />
     <Compile Include="LoadoutMachine.cs" />
     <Compile Include="LockdownWall.cs" />
+    <Compile Include="LogoMenu.cs" />
     <Compile Include="MailChimpCore.cs" />
     <Compile Include="MailChimpUI.cs" />
     <Compile Include="MailingList.cs" />
@@ -490,6 +493,7 @@
     <Compile Include="MyInputModule.cs" />
     <Compile Include="NameDB.cs" />
     <Compile Include="NATHelperTester.cs" />
+    <Compile Include="NATTraversal\ExamplePlayer.cs" />
     <Compile Include="NavAgent.cs" />
     <Compile Include="NetworkManagerExtra.cs" />
     <Compile Include="NetworkVisibility.cs" />
@@ -722,11 +726,14 @@
     <Compile Include="Rewired\Demos\CustomControllerDemo.cs" />
     <Compile Include="Rewired\Demos\CustomControllerDemo_Player.cs" />
     <Compile Include="Rewired\Demos\CustomControllersTiltDemo.cs" />
+    <Compile Include="Rewired\Demos\DualShock4SpecialFeaturesExample.cs" />
     <Compile Include="Rewired\Demos\EightPlayersExample_Player.cs" />
     <Compile Include="Rewired\Demos\FallbackJoystickIdentificationDemo.cs" />
     <Compile Include="Rewired\Demos\GamepadTemplateUI\ControllerUIEffect.cs" />
     <Compile Include="Rewired\Demos\GamepadTemplateUI\ControllerUIElement.cs" />
     <Compile Include="Rewired\Demos\GamepadTemplateUI\GamepadTemplateUI.cs" />
+    <Compile Include="Rewired\Demos\PlayerMouseSpriteExample.cs" />
+    <Compile Include="Rewired\Demos\PlayerPointerEventHandlerExample.cs" />
     <Compile Include="Rewired\Demos\PressAnyButtonToJoinExample_Assigner.cs" />
     <Compile Include="Rewired\Demos\PressAnyButtonToJoinExample_GamePlayer.cs" />
     <Compile Include="Rewired\Demos\PressStartToJoinExample_Assigner.cs" />
@@ -734,6 +741,7 @@
     <Compile Include="Rewired\Demos\SimpleControlRemapping.cs" />
     <Compile Include="Rewired\Demos\TouchButtonExample.cs" />
     <Compile Include="Rewired\Demos\TouchJoystickExample.cs" />
+    <Compile Include="Rewired\Demos\UIPointer.cs" />
     <Compile Include="Rewired\FlightPedalsTemplate.cs" />
     <Compile Include="Rewired\FlightYokeTemplate.cs" />
     <Compile Include="Rewired\GamepadTemplate.cs" />
@@ -743,6 +751,9 @@
     <Compile Include="Rewired\IGamepadTemplate.cs" />
     <Compile Include="Rewired\IHOTASTemplate.cs" />
     <Compile Include="Rewired\InputManager.cs" />
+    <Compile Include="Rewired\Integration\UnityUI\PlayerPointerEventData.cs" />
+    <Compile Include="Rewired\Integration\UnityUI\PointerEventType.cs" />
+    <Compile Include="Rewired\Integration\UnityUI\RewiredPointerInputModule.cs" />
     <Compile Include="Rewired\Integration\UnityUI\RewiredStandaloneInputModule.cs" />
     <Compile Include="Rewired\Internal\ControllerTemplateFactory.cs" />
     <Compile Include="Rewired\IRacingWheelTemplate.cs" />

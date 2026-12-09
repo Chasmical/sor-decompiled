@@ -176,12 +176,12 @@ public class WallDestroyDetector : MonoBehaviour
 							if (this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward)
 							{
 								this.gc.OwnCheck(this.agent, gameObject, "Normal", 0);
-								this.gc.ScreenShake(0.25f, 80f, Vector2.zero, this.agent);
+								this.gc.ScreenShake(0.25f, 80f, this.agent.tr.position, this.agent);
 							}
 							else
 							{
 								this.gc.OwnCheck(this.agent, gameObject, "AgentBody", 1);
-								this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.agent);
+								this.gc.ScreenShake(0.25f, 160f, this.agent.tr.position, this.agent);
 								if (this.agent.knockedByObject != null && this.agent.knockedByObject.playfieldObjectType == "Agent" && this.agent.lastHitByAgent != null && this.agent.lastHitByAgent.isPlayer > 0)
 								{
 									this.gc.stats.AddToStat(this.agent.lastHitByAgent, "Destruction", 1);
@@ -223,7 +223,7 @@ public class WallDestroyDetector : MonoBehaviour
 								}
 								this.gc.audioHandler.Play(this.agent, "ChargeIntoSolidWall");
 								this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 1f, null, null, this.agent);
-								this.gc.ScreenShake(0.25f, 120f, Vector2.zero, this.agent);
+								this.gc.ScreenShake(0.25f, 120f, this.agent.tr.position, this.agent);
 							}
 						}
 					}
@@ -305,11 +305,11 @@ public class WallDestroyDetector : MonoBehaviour
 						{
 							if (this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward)
 							{
-								this.gc.ScreenShake(0.25f, 80f, Vector2.zero, this.agent);
+								this.gc.ScreenShake(0.25f, 80f, this.agent.tr.position, this.agent);
 							}
 							else
 							{
-								this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.agent);
+								this.gc.ScreenShake(0.25f, 160f, this.agent.tr.position, this.agent);
 							}
 						}
 						if (this.gc.serverPlayer && !objectReal.noDamageNoise)
@@ -347,7 +347,7 @@ public class WallDestroyDetector : MonoBehaviour
 						}
 						this.gc.audioHandler.Play(this.agent, "ChargeIntoSolidWall");
 						this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 1f, null, null, this.agent);
-						this.gc.ScreenShake(0.25f, 120f, Vector2.zero, this.agent);
+						this.gc.ScreenShake(0.25f, 120f, this.agent.tr.position, this.agent);
 					}
 				}
 			}

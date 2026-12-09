@@ -103,60 +103,77 @@ public class LaserEmitter : ObjectReal
 		{
 			yield return null;
 		}
-		if (this.gc.serverPlayer)
+		bool canSetup = true;
+		if (this.gc.serverPlayer && this.startingChunkReal != null && this.gc.levelTheme == 5 && this.extraVar == 1 && this.startingChunkReal.shape != 21)
 		{
-			if (!this.isOtherEmitter)
+			base.RemoveMe();
+			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
-				this.SetupLaserEmitter();
-			}
-			else if (this.gc.multiplayerMode)
-			{
-				this.NetworkotherLaserEmitterID = this.objectNetID;
-				this.NetworkoriginalLaserEmitterID = this.originalLaserEmitter.GetComponent<NetworkIdentity>().netId;
-				this.originalLaserEmitter.NetworkotherLaserEmitterID = this.otherLaserEmitterID;
-				this.originalLaserEmitter.NetworkoriginalLaserEmitterID = this.originalLaserEmitterID;
-			}
-			this.SetupPos();
-		}
-		else
-		{
-			GameObject gameObject;
-			if (!this.isOtherEmitter)
-			{
-				this.originalLaserEmitter = this;
-				gameObject = ClientScene.FindLocalObject(this.otherLaserEmitterID);
-				if (gameObject != null)
+				Agent agent = this.gc.agentList[i];
+				if (agent.startingChunk == this.startingChunk && agent.agentName == "Bouncer")
 				{
-					this.otherLaserEmitter = gameObject.GetComponent<LaserEmitter>();
-					this.otherLaserEmitter.originalLaserEmitter = this;
+					agent.DestroyMe();
 				}
+			}
+			canSetup = false;
+		}
+		if (canSetup)
+		{
+			if (this.gc.serverPlayer)
+			{
+				if (!this.isOtherEmitter)
+				{
+					this.SetupLaserEmitter();
+				}
+				else if (this.gc.multiplayerMode)
+				{
+					this.NetworkotherLaserEmitterID = this.objectNetID;
+					this.NetworkoriginalLaserEmitterID = this.originalLaserEmitter.GetComponent<NetworkIdentity>().netId;
+					this.originalLaserEmitter.NetworkotherLaserEmitterID = this.otherLaserEmitterID;
+					this.originalLaserEmitter.NetworkoriginalLaserEmitterID = this.originalLaserEmitterID;
+				}
+				this.SetupPos();
 			}
 			else
 			{
-				this.otherLaserEmitter = this;
-				gameObject = ClientScene.FindLocalObject(this.originalLaserEmitterID);
-				if (gameObject != null)
-				{
-					this.originalLaserEmitter = gameObject.GetComponent<LaserEmitter>();
-					this.originalLaserEmitter.otherLaserEmitter = this;
-				}
-			}
-			gameObject = ClientScene.FindLocalObject(this.laserID);
-			if (gameObject != null)
-			{
-				this.laser = gameObject.GetComponent<Laser>();
+				GameObject gameObject;
 				if (!this.isOtherEmitter)
 				{
-					this.laser.laserEmitter = this;
+					this.originalLaserEmitter = this;
+					gameObject = ClientScene.FindLocalObject(this.otherLaserEmitterID);
+					if (gameObject != null)
+					{
+						this.otherLaserEmitter = gameObject.GetComponent<LaserEmitter>();
+						this.otherLaserEmitter.originalLaserEmitter = this;
+					}
 				}
 				else
 				{
-					this.laser.laserEmitter2 = this;
+					this.otherLaserEmitter = this;
+					gameObject = ClientScene.FindLocalObject(this.originalLaserEmitterID);
+					if (gameObject != null)
+					{
+						this.originalLaserEmitter = gameObject.GetComponent<LaserEmitter>();
+						this.originalLaserEmitter.otherLaserEmitter = this;
+					}
 				}
-			}
-			if (this.startingObjectSprite == string.Empty || this.startingObjectSprite == null)
-			{
-				base.StartCoroutine(this.SetupPosDelay());
+				gameObject = ClientScene.FindLocalObject(this.laserID);
+				if (gameObject != null)
+				{
+					this.laser = gameObject.GetComponent<Laser>();
+					if (!this.isOtherEmitter)
+					{
+						this.laser.laserEmitter = this;
+					}
+					else
+					{
+						this.laser.laserEmitter2 = this;
+					}
+				}
+				if (this.startingObjectSprite == string.Empty || this.startingObjectSprite == null)
+				{
+					base.StartCoroutine(this.SetupPosDelay());
+				}
 			}
 		}
 		yield break;
@@ -637,6 +654,11 @@ public class LaserEmitter : ObjectReal
 									}
 								}
 								this.gc.spawnerMain.SpawnEnforcer(myAgent, null, objectReal, "MayorTrigger", this.tr.position);
+								base.Say("CopBotsReleased");
+								if (!this.otherLaserEmitter.destroyed)
+								{
+									this.otherLaserEmitter.Say("CopBotsReleased");
+								}
 							}
 						}
 					}

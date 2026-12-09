@@ -1559,6 +1559,10 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 							this.agent.usingVoucher = false;
 						}
 					}
+					if (this.item.invItemName == "MayorHat")
+					{
+						this.gc.ending.SetMayorTurnover("BoughtHat");
+					}
 					if (flag2)
 					{
 						this.agent.objectMult.TakeItemFromShop(this.agent.interactionHelper.interactionObject.transform.parent.transform.parent.GetComponent<Agent>(), this.item.invItemName, flag);

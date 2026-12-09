@@ -209,6 +209,10 @@ public class StatusEffects : MonoBehaviour
 		{
 			return;
 		}
+		if (this.gc.cinematic && this.gc.levelTheme == 5)
+		{
+			return;
+		}
 		float num = healthNum;
 		bool flag = false;
 		bool flag2 = false;
@@ -1118,6 +1122,10 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.agent.SetEmployerNullLate();
 			}
+			if (this.agent.isMayor)
+			{
+				this.gc.ending.SetMayorTurnover("Dead");
+			}
 			this.agent.SetTraversable(string.Empty);
 			this.agent.agentHitboxScript.eyesWBGO.SetActive(true);
 			if (this.agent.isPlayer > 0)
@@ -1664,7 +1672,7 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.gc.deadAgentList.Add(this.agent);
 			}
-			if (this.gc.percentChance(1) && this.gc.serverPlayer && this.agent.isPlayer == 0 && !this.agent.objectMultExtraVars.secretWerewolf && !this.agent.inhuman && !this.agent.ghost && !this.agent.objectAgent && !this.agent.warZoneAgent && this.agent.agentName != "ShapeShifter" && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
+			if (this.gc.percentChance(1) && this.gc.serverPlayer && this.agent.isPlayer == 0 && !this.agent.objectMultExtraVars.secretWerewolf && !this.agent.inhuman && !this.agent.ghost && !this.agent.objectAgent && !this.agent.warZoneAgent && this.agent.agentName != "ShapeShifter" && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase" && !this.agent.wasPossessed)
 			{
 				Agent agent = this.gc.spawnerMain.SpawnAgent(this.agent.tr.position, this.agent, "ShapeShifter", "SecretShapeshifter", this.agent);
 			}
@@ -1963,20 +1971,51 @@ public class StatusEffects : MonoBehaviour
 			}
 			this.agent.objectMult.SetGangMuggingOff();
 		}
+		if (this.agent.isMayor)
+		{
+			for (int n = 0; n < this.gc.agentList.Count; n++)
+			{
+				if (this.gc.agentList[n].guardingMayor)
+				{
+					this.gc.agentList[n].guardingMayor = false;
+					this.gc.agentList[n].SetFollowing(null);
+				}
+			}
+			if (!this.agent.resurrect)
+			{
+				if (this.agent.knockedOut)
+				{
+					this.gc.ending.SetMayorTurnover("KnockedOut");
+				}
+				else
+				{
+					this.gc.ending.SetMayorTurnover("Dead");
+				}
+			}
+			if (this.agent.zombified)
+			{
+				this.gc.ending.SetMayorTurnover("Zombified");
+			}
+			else if (this.agent.resurrect)
+			{
+				this.gc.ending.SetMayorTurnover("DeadWithResurrect");
+			}
+		}
+		this.agent.guardingMayor = false;
 		if (this.agent.objectMultExtraVars.assassinTarget && this.gc.serverPlayer)
 		{
 			List<Agent> list2 = new List<Agent>();
-			for (int n = 0; n < this.agent.gangMembers.Count; n++)
+			for (int num2 = 0; num2 < this.agent.gangMembers.Count; num2++)
 			{
-				list2.Add(this.agent.gangMembers[n]);
+				list2.Add(this.agent.gangMembers[num2]);
 			}
 			if (this.agent.justHitByAgent2 != null && (this.agent.justHitByAgent2.isPlayer != 0 || this.agent.justHitByAgent2.employer != null))
 			{
 				Agent justHitByAgent = this.agent.justHitByAgent2;
 				List<Agent> activeBrainAgentList = this.gc.activeBrainAgentList;
-				for (int num2 = 0; num2 < activeBrainAgentList.Count; num2++)
+				for (int num3 = 0; num3 < activeBrainAgentList.Count; num3++)
 				{
-					Agent agent4 = activeBrainAgentList[num2];
+					Agent agent4 = activeBrainAgentList[num3];
 					if (agent4 != justHitByAgent && !agent4.dead)
 					{
 						Relationship relationship = agent4.relationships.RelDic[justHitByAgent.UID];
@@ -1998,9 +2037,9 @@ public class StatusEffects : MonoBehaviour
 					}
 				}
 			}
-			for (int num3 = 0; num3 < list2.Count; num3++)
+			for (int num4 = 0; num4 < list2.Count; num4++)
 			{
-				Agent agent5 = list2[num3];
+				Agent agent5 = list2[num4];
 				agent5.gang = 0;
 				agent5.gangLeader = false;
 				agent5.gangMembers.Clear();
@@ -2298,7 +2337,7 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.gc.audioHandler.Play(this.agent, "PlayerDeath");
 			}
-			this.gc.ScreenShake(0.25f, 250f, Vector2.zero, this.agent);
+			this.gc.ScreenShake(0.25f, 250f, this.agent.tr.position, this.agent);
 		}
 	}
 
@@ -3154,7 +3193,7 @@ public class StatusEffects : MonoBehaviour
 			}
 			else
 			{
-				num2 = 20;
+				num2 = 15;
 			}
 			goto IL_061D;
 		case "HearingBlocked":
@@ -6391,6 +6430,10 @@ public class StatusEffects : MonoBehaviour
 		if (chosenAgent.inventory.equippedWeapon.invItemName != "Fist")
 		{
 		}
+		if (chosenAgent.defaultSwimming)
+		{
+			this.agent.defaultSwimming = true;
+		}
 		this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
 		this.gc.spawnerMain.SpawnParticleEffect("Hack2", chosenAgent.tr.position, 0f);
 		this.agent.tr.position = chosenAgent.tr.position;
@@ -6644,10 +6687,18 @@ public class StatusEffects : MonoBehaviour
 		if (agent != null)
 		{
 			agent.wasPossessed = true;
-		}
-		if (agent != null)
-		{
 			this.gc.spawnerMain.SpawnParticleEffect("Hack2", agent.tr.position, 0f);
+			if (this.agent.defaultSwimming)
+			{
+				agent.defaultSwimming = true;
+				agent.SetDefaultGoal("Swim");
+				agent.agentHitboxScript.SetupBodyStrings();
+			}
+		}
+		if (this.agent.defaultSwimming)
+		{
+			this.agent.defaultSwimming = false;
+			this.agent.agentHitboxScript.SetupBodyStrings();
 		}
 		this.gc.audioHandler.Play(this.agent, "Depossess");
 		if (this.agent.localPlayer)

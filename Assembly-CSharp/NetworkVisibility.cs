@@ -20,7 +20,7 @@ public class NetworkVisibility : NetworkBehaviour
 		this.networkIdentity = base.GetComponent<NetworkIdentity>();
 		if (base.tag == "Item" && this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
-			foreach (NetworkConnection networkConnection in this.gc.networkManagerExtra.networkConnectionList)
+			foreach (NetworkConnection networkConnection in NetworkServer.connections)
 			{
 				if (networkConnection != null)
 				{

@@ -300,7 +300,7 @@ public class PathfindingAI : MonoBehaviour
 							this.rb.AddForce(this.dir * this.agent.GetCurSpeed());
 						}
 					}
-					else if (!this.agent.alwaysRun && !this.agent.enraged && !flag && ((mostRecentGoalCode == goalType.Patrol && !this.agent.runBackToPosition) || (mostRecentGoalCode == goalType.CuriousObject && (!this.agent.runBackToPosition || this.agent.ownerID <= 0)) || (mostRecentGoalCode == goalType.Wander && !this.agent.runBackToPosition) || (mostRecentGoalCode == goalType.WanderFar && !this.agent.warZoneAgent) || mostRecentGoalCode == goalType.WanderInOwnedProperty))
+					else if (!this.agent.alwaysRun && !this.agent.enraged && !flag && ((mostRecentGoalCode == goalType.Patrol && !this.agent.runBackToPosition) || (mostRecentGoalCode == goalType.CuriousObject && (!this.agent.runBackToPosition || (this.agent.ownerID <= 0 && !this.agent.guardingMayor))) || (mostRecentGoalCode == goalType.Wander && !this.agent.runBackToPosition) || (mostRecentGoalCode == goalType.WanderFar && !this.agent.warZoneAgent) || mostRecentGoalCode == goalType.WanderInOwnedProperty || mostRecentGoalCode == goalType.GetElectionResults))
 					{
 						this.rb.AddForce(this.dir * (this.agent.GetCurSpeed() / 2f));
 					}

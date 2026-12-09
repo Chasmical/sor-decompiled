@@ -30,7 +30,7 @@ public class ChunkLoadBasic : MonoBehaviour
 
 	public void SaveAllChunks()
 	{
-		GameObject.Find("ChunkLoad").GetComponent<ReadChunks>().SaveAllChunksInPrefab();
+		base.GetComponent<ReadChunks>().SaveAllChunksInPrefab();
 		Debug.LogError("SAVE ALL");
 	}
 

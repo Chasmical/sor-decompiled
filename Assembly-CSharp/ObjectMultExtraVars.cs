@@ -47,6 +47,15 @@ public class ObjectMultExtraVars : NetworkBehaviour
 	[SyncVar]
 	public bool cantDoMoreTasks;
 
+	[SyncVar]
+	public bool dancingEndingAgent;
+
+	[SyncVar]
+	public string mayorTurnover;
+
+	[SyncVar]
+	public goalType defaultGoalCode;
+
 	public void RevertAllVars()
 	{
 		this.NetworkgameCode = string.Empty;
@@ -63,6 +72,9 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		this.NetworkassassinTargetExtra = false;
 		this.NetworkofferedOfficeDrone = false;
 		this.NetworkcantDoMoreTasks = false;
+		this.NetworkdancingEndingAgent = false;
+		this.NetworkmayorTurnover = string.Empty;
+		this.NetworkdefaultGoalCode = goalType.None;
 	}
 
 	private void UNetVersion()
@@ -251,6 +263,45 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		}
 	}
 
+	public bool NetworkdancingEndingAgent
+	{
+		get
+		{
+			return this.dancingEndingAgent;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.dancingEndingAgent, 16384U);
+		}
+	}
+
+	public string NetworkmayorTurnover
+	{
+		get
+		{
+			return this.mayorTurnover;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.mayorTurnover, 32768U);
+		}
+	}
+
+	public goalType NetworkdefaultGoalCode
+	{
+		get
+		{
+			return this.defaultGoalCode;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<goalType>(value, ref this.defaultGoalCode, 65536U);
+		}
+	}
+
 	public override int GetNetworkChannel()
 	{
 		return 4;
@@ -274,6 +325,9 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			writer.Write(this.assassinTargetExtra);
 			writer.Write(this.offeredOfficeDrone);
 			writer.Write(this.cantDoMoreTasks);
+			writer.Write(this.dancingEndingAgent);
+			writer.Write(this.mayorTurnover);
+			writer.Write((int)this.defaultGoalCode);
 			return true;
 		}
 		bool flag = false;
@@ -403,6 +457,33 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			}
 			writer.Write(this.cantDoMoreTasks);
 		}
+		if ((base.syncVarDirtyBits & 16384U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.dancingEndingAgent);
+		}
+		if ((base.syncVarDirtyBits & 32768U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.mayorTurnover);
+		}
+		if ((base.syncVarDirtyBits & 65536U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write((int)this.defaultGoalCode);
+		}
 		if (!flag)
 		{
 			writer.WritePackedUInt32(base.syncVarDirtyBits);
@@ -428,6 +509,9 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			this.assassinTargetExtra = reader.ReadBoolean();
 			this.offeredOfficeDrone = reader.ReadBoolean();
 			this.cantDoMoreTasks = reader.ReadBoolean();
+			this.dancingEndingAgent = reader.ReadBoolean();
+			this.mayorTurnover = reader.ReadString();
+			this.defaultGoalCode = (goalType)reader.ReadInt32();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
@@ -486,6 +570,18 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		if ((num & 8192) != 0)
 		{
 			this.cantDoMoreTasks = reader.ReadBoolean();
+		}
+		if ((num & 16384) != 0)
+		{
+			this.dancingEndingAgent = reader.ReadBoolean();
+		}
+		if ((num & 32768) != 0)
+		{
+			this.mayorTurnover = reader.ReadString();
+		}
+		if ((num & 65536) != 0)
+		{
+			this.defaultGoalCode = (goalType)reader.ReadInt32();
 		}
 	}
 }

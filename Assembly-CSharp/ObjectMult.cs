@@ -826,6 +826,10 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kRpcRpcStartEndingCinematic;
 
+	private static int kRpcRpcStartEndingCinematic2;
+
+	private static int kCmdCmdSetMayorTurnover;
+
 	public void RevertAllVars()
 	{
 		this.NetworkhostPlayer = false;
@@ -7337,9 +7341,9 @@ public class ObjectMult : NetworkBehaviour
 			{
 				agent.clientBeingKicked = true;
 			}
-			for (int j = 0; j < this.gc.networkManagerExtra.agentList.Count; j++)
+			for (int j = 0; j < this.gc.networkManagerExtra.agentListSolid.Count; j++)
 			{
-				if (this.gc.networkManagerExtra.agentList[j] == agent)
+				if (this.gc.networkManagerExtra.agentListSolid[j] == agent)
 				{
 					this.gc.networkManagerExtra.DisconnectReal(j);
 					break;
@@ -7375,9 +7379,9 @@ public class ObjectMult : NetworkBehaviour
 			{
 				agent.clientBeingKicked = true;
 			}
-			for (int j = 0; j < this.gc.networkManagerExtra.agentList.Count; j++)
+			for (int j = 0; j < this.gc.networkManagerExtra.agentListSolid.Count; j++)
 			{
-				if (this.gc.networkManagerExtra.agentList[j] == agent)
+				if (this.gc.networkManagerExtra.agentListSolid[j] == agent)
 				{
 					this.gc.networkManagerExtra.DisconnectReal(j);
 					break;
@@ -9308,7 +9312,7 @@ public class ObjectMult : NetworkBehaviour
 
 	private IEnumerator FinishLevelAll2()
 	{
-		while (this.gc.ending.endingState == 1)
+		while (this.gc.ending.endingState == 1 || this.gc.ending.endingState == 2)
 		{
 			yield return null;
 		}
@@ -9814,6 +9818,7 @@ public class ObjectMult : NetworkBehaviour
 	{
 		if (!this.gc.serverPlayer)
 		{
+			Debug.Log("RpcLevelTransition");
 			this.gc.levelTransition.ChangeLevel();
 		}
 	}
@@ -10154,9 +10159,9 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.playerUniqueID
 		}));
 		this.agent.clientQuitting = true;
-		for (int i = 0; i < this.gc.networkManagerExtra.agentList.Count; i++)
+		for (int i = 0; i < this.gc.networkManagerExtra.agentListSolid.Count; i++)
 		{
-			if (this.gc.networkManagerExtra.agentList[i] == this.agent)
+			if (this.gc.networkManagerExtra.agentListSolid[i] == this.agent)
 			{
 				this.gc.networkManagerExtra.DisconnectReal(i);
 				break;
@@ -10707,9 +10712,9 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.agent.clientQuitting = true;
 			}
-			for (int j = 0; j < this.gc.networkManagerExtra.agentList.Count; j++)
+			for (int j = 0; j < this.gc.networkManagerExtra.agentListSolid.Count; j++)
 			{
-				if (this.agent == this.gc.networkManagerExtra.agentList[j])
+				if (this.agent == this.gc.networkManagerExtra.agentListSolid[j])
 				{
 					this.gc.networkManagerExtra.DisconnectReal(j);
 				}
@@ -10758,6 +10763,22 @@ public class ObjectMult : NetworkBehaviour
 			this.gc.ending.enabled = true;
 			this.gc.ending.StartCinematics(this.agent);
 		}
+	}
+
+	[ClientRpc]
+	public void RpcStartEndingCinematic2()
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.ending.enabled = true;
+			this.gc.ending.StartCinematics2(this.agent);
+		}
+	}
+
+	[Command]
+	public void CmdSetMayorTurnover(string myTurnover)
+	{
+		this.gc.ending.SetMayorTurnover(myTurnover);
 	}
 
 	public void UpdateObjectMult()
@@ -13291,6 +13312,16 @@ public class ObjectMult : NetworkBehaviour
 			return;
 		}
 		((ObjectMult)obj).CmdPingServer();
+	}
+
+	protected static void InvokeCmdCmdSetMayorTurnover(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSetMayorTurnover called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSetMayorTurnover(reader.ReadString());
 	}
 
 	public void CallCmdProvideWalkingToServer(bool isWalking)
@@ -16665,6 +16696,27 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdPingServer");
 	}
 
+	public void CallCmdSetMayorTurnover(string myTurnover)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSetMayorTurnover called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSetMayorTurnover(myTurnover);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSetMayorTurnover);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myTurnover);
+		base.SendCommandInternal(networkWriter, 0, "CmdSetMayorTurnover");
+	}
+
 	protected static void InvokeRpcRpcAttackMeleeObject(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -18033,6 +18085,16 @@ public class ObjectMult : NetworkBehaviour
 			return;
 		}
 		((ObjectMult)obj).RpcStartEndingCinematic();
+	}
+
+	protected static void InvokeRpcRpcStartEndingCinematic2(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcStartEndingCinematic2 called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcStartEndingCinematic2();
 	}
 
 	protected static void InvokeRpcTargetRetrieveAllSlaveOwners(NetworkBehaviour obj, NetworkReader reader)
@@ -20423,6 +20485,21 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcStartEndingCinematic");
 	}
 
+	public void CallRpcStartEndingCinematic2()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcStartEndingCinematic2 called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcStartEndingCinematic2);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcStartEndingCinematic2");
+	}
+
 	public void CallTargetRetrieveAllSlaveOwners(NetworkConnection targetConnection, NetworkInstanceId myAgentID, NetworkInstanceId[] slaveOwnerArray)
 	{
 		if (!NetworkServer.active)
@@ -20954,6 +21031,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDontDisconnectMe, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDontDisconnectMe));
 		ObjectMult.kCmdCmdPingServer = -638957532;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdPingServer, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdPingServer));
+		ObjectMult.kCmdCmdSetMayorTurnover = 600905030;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSetMayorTurnover, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSetMayorTurnover));
 		ObjectMult.kRpcRpcAttackMeleeObject = -1601751642;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAttackMeleeObject, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAttackMeleeObject));
 		ObjectMult.kRpcRpcAttackMeleePos = 1874301261;
@@ -21228,6 +21307,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcServerQuit, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcServerQuit));
 		ObjectMult.kRpcRpcStartEndingCinematic = 2099072185;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStartEndingCinematic, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStartEndingCinematic));
+		ObjectMult.kRpcRpcStartEndingCinematic2 = 646728345;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStartEndingCinematic2, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStartEndingCinematic2));
 		ObjectMult.kTargetRpcTargetRetrieveAllSlaveOwners = -212937004;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kTargetRpcTargetRetrieveAllSlaveOwners, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcTargetRetrieveAllSlaveOwners));
 		ObjectMult.kTargetRpcTargetRetrieveTraits = -802987901;

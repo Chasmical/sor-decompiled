@@ -2112,7 +2112,7 @@ public class Door : ObjectReal
 				if ((agent.isPlayer == 0 || agent.outOfControl) && this.doorCooldown <= 0f && !this.open && !this.locked)
 				{
 					bool flag = true;
-					if (this.doorType == "DoorNoEntry" && this.startingChunk != agent.startingChunk && agent.brain.Goals[0].goalName != "DoJob" && !this.noEntryCleared && !agent.enraged && !agent.objectMult.rioter && !agent.zombified)
+					if (this.doorType == "DoorNoEntry" && this.startingChunk != agent.startingChunk && agent.brain.Goals[0].goalName != "DoJob" && agent.brain.Goals[0].goalName != "GetElectionResults" && !this.noEntryCleared && !agent.enraged && !agent.objectMult.rioter && !agent.zombified)
 					{
 						flag = false;
 						if (this.DoorIsInFrontOfAgent(agent))

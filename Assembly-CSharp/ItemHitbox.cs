@@ -116,7 +116,7 @@ public class ItemHitbox : MonoBehaviour
 							this.item.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", objectReal.tr.position, this.item.tr.eulerAngles.z);
 							if (this.item.thrower != null && this.item.thrower.isPlayer > 0 && this.item.thrower.localPlayer)
 							{
-								this.item.gc.ScreenShake(0.2f, 80f, Vector2.zero, this.item.thrower);
+								this.item.gc.ScreenShake(0.2f, 80f, this.item.tr.position, this.item.thrower);
 								this.item.gc.FreezeFrames(1);
 							}
 						}

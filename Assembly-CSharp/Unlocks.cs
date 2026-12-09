@@ -300,7 +300,7 @@ public class Unlocks : MonoBehaviour
 		try
 		{
 			string text = Application.persistentDataPath;
-			if (!this.gc.consoleVersion)
+			if (!this.gc.consoleVersion || this.gc.fakeConsole)
 			{
 				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 				{
@@ -341,7 +341,7 @@ public class Unlocks : MonoBehaviour
 			unlockSaveData.currentVersion = this.gc.version;
 			Debug.Log("SAVE UNLOCK DATA");
 			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
-			if (this.gc.consoleVersion)
+			if (this.gc.consoleVersion && !this.gc.fakeConsole)
 			{
 				this.gc.consoleFunctions.SaveData(unlockSaveData, saveSlotText + "GameUnlocks");
 			}
@@ -429,7 +429,7 @@ public class Unlocks : MonoBehaviour
 		{
 			text = "/BackupData/" + saveSlotText + "BackupGameUnlocks.dat";
 		}
-		if (this.gc.consoleVersion)
+		if (this.gc.consoleVersion && !this.gc.fakeConsole)
 		{
 			this.gc.consoleFunctions.LoadData(saveSlotText + "GameUnlocks", "LoadUnlockData", secondTry);
 		}
@@ -466,7 +466,7 @@ public class Unlocks : MonoBehaviour
 			try
 			{
 				UnlockSaveData unlockSaveData = null;
-				if (this.gc.consoleVersion)
+				if (this.gc.consoleVersion && !this.gc.fakeConsole)
 				{
 					unlockSaveData = (UnlockSaveData)mySaveObject;
 				}
@@ -567,7 +567,7 @@ public class Unlocks : MonoBehaviour
 				unlockSaveData2.finishedTutorial = this.gc.sessionDataBig.finishedTutorial;
 				unlockSaveData2.viewedReadThis = this.gc.sessionDataBig.viewedReadThis;
 				unlockSaveData2.currentVersion = this.gc.version;
-				if (this.gc.consoleVersion)
+				if (this.gc.consoleVersion && !this.gc.fakeConsole)
 				{
 					this.gc.consoleFunctions.SaveData(unlockSaveData2, saveSlotText + "GameUnlocks");
 				}
@@ -596,7 +596,7 @@ public class Unlocks : MonoBehaviour
 	public void DeleteUnlockData()
 	{
 		string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
-		if (this.gc.consoleVersion)
+		if (this.gc.consoleVersion && !this.gc.fakeConsole)
 		{
 			this.gc.consoleFunctions.DeleteData(saveSlotText + "GameUnlocks");
 		}
@@ -954,6 +954,7 @@ public class Unlocks : MonoBehaviour
 		unlock4.prerequisites.Add("Comedian");
 		unlock3 = new Unlock("Laptop", "Ability", true, 0, 0, num14);
 		unlock4 = this.AddUnlock(unlock3);
+		unlock4.cancellations.Add("NoTechSkill");
 		unlock3 = new Unlock("Lunge", "Ability", false, 0, 0, num13);
 		unlock4 = this.AddUnlock(unlock3);
 		unlock4.prerequisites.Add("Gorilla");
@@ -1132,6 +1133,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Athlete");
 		unlock6.cancellations.Add("TechExpert");
+		unlock6.cancellations.Add("Laptop");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("Loud", "Trait", false, 0, 0, num19);
 		unlock6 = this.AddUnlock(unlock5);
@@ -1658,7 +1660,7 @@ public class Unlocks : MonoBehaviour
 		{
 			flag = true;
 		}
-		else if (SteamManager.Initialized)
+		else if (!this.gc.debugMode && SteamManager.Initialized)
 		{
 			flag = true;
 		}

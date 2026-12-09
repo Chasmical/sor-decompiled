@@ -203,7 +203,7 @@ public class BulletHitbox : MonoBehaviour
 						this.gc.tileInfo.DirtyWalls();
 					}
 				}
-				this.gc.ScreenShake(0.2f, 80f, Vector2.zero, agent);
+				this.gc.ScreenShake(0.2f, 80f, this.myBullet.tr.position, agent);
 				if ((agent.isPlayer > 0 && agent.localPlayer) || (bulletPlayerNum > 0 && bulletLocalPlayer))
 				{
 					this.gc.FreezeFrames(1);
@@ -234,7 +234,7 @@ public class BulletHitbox : MonoBehaviour
 						noise3.transform.Translate(Vector3.up * -0.32f, Space.Self);
 					}
 				}
-				this.gc.ScreenShake(0.2f, 80f, Vector2.zero, agent);
+				this.gc.ScreenShake(0.2f, 80f, this.myBullet.tr.position, agent);
 				if ((agent.isPlayer > 0 && agent.localPlayer) || (bulletPlayerNum > 0 && bulletLocalPlayer))
 				{
 					this.gc.FreezeFrames(1);
@@ -275,7 +275,7 @@ public class BulletHitbox : MonoBehaviour
 						this.gc.tileInfo.DirtyWalls();
 					}
 				}
-				this.gc.ScreenShake(0.2f, 80f, Vector2.zero, agent);
+				this.gc.ScreenShake(0.2f, 80f, this.myBullet.tr.position, agent);
 				if (agent.isPlayer > 0 && agent.localPlayer)
 				{
 					this.gc.FreezeFrames(1);
@@ -310,7 +310,7 @@ public class BulletHitbox : MonoBehaviour
 						noise5.transform.Translate(Vector3.up * -0.32f, Space.Self);
 					}
 				}
-				this.gc.ScreenShake(0.2f, 80f, Vector2.zero, agent);
+				this.gc.ScreenShake(0.2f, 80f, this.myBullet.tr.position, agent);
 				if ((agent.isPlayer > 0 && agent.localPlayer) || (bulletPlayerNum > 0 && bulletLocalPlayer))
 				{
 					this.gc.FreezeFrames(1);
@@ -341,7 +341,7 @@ public class BulletHitbox : MonoBehaviour
 						noise6.transform.Translate(Vector3.up * -0.32f, Space.Self);
 					}
 				}
-				this.gc.ScreenShake(0.2f, 80f, Vector2.zero, agent);
+				this.gc.ScreenShake(0.2f, 80f, this.myBullet.tr.position, agent);
 				if ((agent.isPlayer > 0 && agent.localPlayer) || (bulletPlayerNum > 0 && bulletLocalPlayer))
 				{
 					this.gc.FreezeFrames(1);
@@ -372,7 +372,7 @@ public class BulletHitbox : MonoBehaviour
 						this.gc.tileInfo.DirtyWalls();
 					}
 				}
-				this.gc.ScreenShake(0.2f, 80f, Vector2.zero, agent);
+				this.gc.ScreenShake(0.2f, 80f, this.myBullet.tr.position, agent);
 				if ((agent.isPlayer > 0 && agent.localPlayer) || (bulletPlayerNum > 0 && bulletLocalPlayer))
 				{
 					this.gc.FreezeFrames(1);
@@ -451,7 +451,7 @@ public class BulletHitbox : MonoBehaviour
 						noise9.transform.Translate(Vector3.up * -0.32f, Space.Self);
 					}
 				}
-				this.gc.ScreenShake(0.2f, 80f, Vector2.zero, agent);
+				this.gc.ScreenShake(0.2f, 80f, this.myBullet.tr.position, agent);
 				if ((agent.isPlayer > 0 && agent.localPlayer) || (bulletPlayerNum > 0 && bulletLocalPlayer))
 				{
 					this.gc.FreezeFrames(1);
@@ -494,7 +494,7 @@ public class BulletHitbox : MonoBehaviour
 				}
 				if (flag2)
 				{
-					this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.myBullet.agent);
+					this.gc.ScreenShake(0.25f, 160f, this.myBullet.tr.position, this.myBullet.agent);
 					this.gc.FreezeFrames(1);
 				}
 			}
@@ -505,12 +505,12 @@ public class BulletHitbox : MonoBehaviour
 			}
 			if (agent.justDied && ((agent.isPlayer > 0 && agent.localPlayer) || flag3) && agent.tickEndDamage == 0)
 			{
-				this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.myBullet.agent);
+				this.gc.ScreenShake(0.25f, 160f, this.myBullet.tr.position, this.myBullet.agent);
 				this.gc.FreezeFrames(1);
 			}
 			else if (agent.isPlayer > 0 && agent.localPlayer && agent.tickEndDamage == 0)
 			{
-				this.gc.ScreenShake(0.2f, 80f, Vector2.zero, agent);
+				this.gc.ScreenShake(0.2f, 80f, this.myBullet.tr.position, agent);
 				if (this.myBullet.bulletType != bulletStatus.Fire && this.myBullet.bulletType != bulletStatus.Water && this.myBullet.bulletType != bulletStatus.FireExtinguisher)
 				{
 					this.gc.FreezeFrames(1);
@@ -518,7 +518,7 @@ public class BulletHitbox : MonoBehaviour
 			}
 			else if (this.myBullet.agent != null && bulletPlayerNum > 0 && agent.localPlayer && agent.tickEndDamage == 0)
 			{
-				this.gc.ScreenShake(0.1f, 80f, Vector2.zero, agent);
+				this.gc.ScreenShake(0.1f, 80f, this.myBullet.tr.position, agent);
 				if (this.myBullet.bulletType != bulletStatus.Fire && this.myBullet.bulletType != bulletStatus.Water && this.myBullet.bulletType != bulletStatus.FireExtinguisher)
 				{
 					this.gc.FreezeFrames(0);
@@ -806,7 +806,7 @@ public class BulletHitbox : MonoBehaviour
 									}
 									if ((objectReal.destroying || objectReal.justDamaged) && this.myBullet.agent != null && num > 0 && flag)
 									{
-										this.gc.ScreenShake(0.2f, 80f, Vector2.zero, this.myBullet.agent);
+										this.gc.ScreenShake(0.2f, 80f, this.myBullet.tr.position, this.myBullet.agent);
 										if (objectReal.destroying && !objectReal.noDestroyEffects)
 										{
 											this.gc.FreezeFrames(1);

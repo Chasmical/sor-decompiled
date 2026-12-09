@@ -1101,7 +1101,7 @@ public class ItemFunctions
 						playfieldObjectAgent.job = "Follow";
 						playfieldObjectAgent.jobCode = jobType.Follow;
 						playfieldObjectAgent.SetFollowing(agent);
-						playfieldObjectAgent.relationships.StartCoroutine(playfieldObjectAgent.relationships.StopFollowing("Hack"));
+						playfieldObjectAgent.relationships.StartCoroutine(playfieldObjectAgent.relationships.StopFollowing("Hack", agent));
 						if (playfieldObjectAgent.brain.Goals[0].goalCode != goalType.Battle && playfieldObjectAgent.brain.Goals[0].goalCode != goalType.Flee)
 						{
 							this.gc.spawnerMain.SpawnStateIndicator(playfieldObjectAgent, "Search");
@@ -1135,7 +1135,7 @@ public class ItemFunctions
 						playfieldObjectAgent2.job = "Follow";
 						playfieldObjectAgent2.jobCode = jobType.Follow;
 						playfieldObjectAgent2.SetFollowing(agent);
-						playfieldObjectAgent2.relationships.StartCoroutine(playfieldObjectAgent2.relationships.StopFollowing("Hack"));
+						playfieldObjectAgent2.relationships.StartCoroutine(playfieldObjectAgent2.relationships.StopFollowing("Hack", agent));
 						if (playfieldObjectAgent2.brain.Goals[0].goalCode != goalType.Battle && playfieldObjectAgent2.brain.Goals[0].goalCode != goalType.Flee)
 						{
 							this.gc.spawnerMain.SpawnStateIndicator(playfieldObjectAgent2, "Search");

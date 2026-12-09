@@ -778,9 +778,9 @@ namespace Rewired.Data
 
 		private void SaveControllerMap(Player player, ControllerMapSaveData saveData)
 		{
-			string text = this.GetControllerMapPlayerPrefsKey(player, saveData.controller, saveData.categoryId, saveData.layoutId);
+			string text = this.GetControllerMapPlayerPrefsKey(player, saveData.controller, saveData.categoryId, saveData.layoutId, true);
 			PlayerPrefs.SetString(text, saveData.map.ToXmlString());
-			text = this.GetControllerMapKnownActionIdsPlayerPrefsKey(player, saveData.controller, saveData.categoryId, saveData.layoutId);
+			text = this.GetControllerMapKnownActionIdsPlayerPrefsKey(player, saveData.controller, saveData.categoryId, saveData.layoutId, true);
 			PlayerPrefs.SetString(text, this.GetAllActionIdsString());
 		}
 
@@ -874,7 +874,7 @@ namespace Rewired.Data
 			return text + "|playerName=" + player.name;
 		}
 
-		private string GetControllerMapPlayerPrefsKey(Player player, Controller controller, int categoryId, int layoutId)
+		private string GetControllerMapPlayerPrefsKey(Player player, Controller controller, int categoryId, int layoutId, bool includeDuplicateIndex)
 		{
 			string text = this.GetBasePlayerPrefsKey(player);
 			text += "|dataType=ControllerMap";
@@ -885,11 +885,15 @@ namespace Rewired.Data
 			if (controller.type == ControllerType.Joystick)
 			{
 				text = text + "|hardwareGuid=" + ((Joystick)controller).hardwareTypeGuid.ToString();
+				if (includeDuplicateIndex)
+				{
+					text = text + "|duplicate=" + UserDataStore_PlayerPrefs.GetDuplicateIndex(player, controller).ToString();
+				}
 			}
 			return text;
 		}
 
-		private string GetControllerMapKnownActionIdsPlayerPrefsKey(Player player, Controller controller, int categoryId, int layoutId)
+		private string GetControllerMapKnownActionIdsPlayerPrefsKey(Player player, Controller controller, int categoryId, int layoutId, bool includeDuplicateIndex)
 		{
 			string text = this.GetBasePlayerPrefsKey(player);
 			text += "|dataType=ControllerMap_KnownActionIds";
@@ -900,6 +904,10 @@ namespace Rewired.Data
 			if (controller.type == ControllerType.Joystick)
 			{
 				text = text + "|hardwareGuid=" + ((Joystick)controller).hardwareTypeGuid.ToString();
+				if (includeDuplicateIndex)
+				{
+					text = text + "|duplicate=" + UserDataStore_PlayerPrefs.GetDuplicateIndex(player, controller).ToString();
+				}
 			}
 			return text;
 		}
@@ -922,23 +930,39 @@ namespace Rewired.Data
 
 		private string GetControllerMapXml(Player player, Controller controller, int categoryId, int layoutId)
 		{
-			string controllerMapPlayerPrefsKey = this.GetControllerMapPlayerPrefsKey(player, controller, categoryId, layoutId);
-			if (!PlayerPrefs.HasKey(controllerMapPlayerPrefsKey))
+			string text = this.GetControllerMapPlayerPrefsKey(player, controller, categoryId, layoutId, true);
+			if (!PlayerPrefs.HasKey(text))
 			{
-				return string.Empty;
+				if (controller.type != ControllerType.Joystick)
+				{
+					return string.Empty;
+				}
+				text = this.GetControllerMapPlayerPrefsKey(player, controller, categoryId, layoutId, false);
+				if (!PlayerPrefs.HasKey(text))
+				{
+					return string.Empty;
+				}
 			}
-			return PlayerPrefs.GetString(controllerMapPlayerPrefsKey);
+			return PlayerPrefs.GetString(text);
 		}
 
 		private List<int> GetControllerMapKnownActionIds(Player player, Controller controller, int categoryId, int layoutId)
 		{
 			List<int> list = new List<int>();
-			string controllerMapKnownActionIdsPlayerPrefsKey = this.GetControllerMapKnownActionIdsPlayerPrefsKey(player, controller, categoryId, layoutId);
-			if (!PlayerPrefs.HasKey(controllerMapKnownActionIdsPlayerPrefsKey))
+			string text = this.GetControllerMapKnownActionIdsPlayerPrefsKey(player, controller, categoryId, layoutId, true);
+			if (!PlayerPrefs.HasKey(text))
 			{
-				return list;
+				if (controller.type != ControllerType.Joystick)
+				{
+					return list;
+				}
+				text = this.GetControllerMapKnownActionIdsPlayerPrefsKey(player, controller, categoryId, layoutId, false);
+				if (!PlayerPrefs.HasKey(text))
+				{
+					return list;
+				}
 			}
-			string @string = PlayerPrefs.GetString(controllerMapKnownActionIdsPlayerPrefsKey);
+			string @string = PlayerPrefs.GetString(text);
 			if (string.IsNullOrEmpty(@string))
 			{
 				return list;
@@ -1127,6 +1151,38 @@ namespace Rewired.Data
 				}
 			}
 			return matches != null;
+		}
+
+		private static int GetDuplicateIndex(Player player, Controller controller)
+		{
+			int num = 0;
+			foreach (Controller controller2 in player.controllers.Controllers)
+			{
+				if (controller2.type == controller.type)
+				{
+					bool flag = false;
+					if (controller.type == ControllerType.Joystick)
+					{
+						if ((controller2 as Joystick).hardwareTypeGuid != (controller as Joystick).hardwareTypeGuid)
+						{
+							continue;
+						}
+						if ((controller as Joystick).hardwareTypeGuid != Guid.Empty)
+						{
+							flag = true;
+						}
+					}
+					if (flag || !(controller2.hardwareIdentifier != controller.hardwareIdentifier))
+					{
+						if (controller2 == controller)
+						{
+							return num;
+						}
+						num++;
+					}
+				}
+			}
+			return num;
 		}
 
 		private class SavedControllerMapData

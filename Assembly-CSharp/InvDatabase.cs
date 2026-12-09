@@ -384,7 +384,7 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("FriendPhone", 1000);
 				this.AddItem("ItemTeleporter", 1);
 				this.AddItem("MayorBadge", 1);
-				this.AddItem("Syringe", 1);
+				this.AddItem("MayorEvidence", 1);
 			}
 			if (this.agent.isPlayer == 0)
 			{
@@ -679,15 +679,23 @@ public class InvDatabase : MonoBehaviour
 			component.GetComponent<Crate>().AddSupplies();
 			return;
 		}
+		if (component.startingChunkRealDescription == "MayorOffice" && (component.objectName == "Safe" || component.objectName == "ChestBasic"))
+		{
+			InvItem invItem4 = new InvItem();
+			invItem4.invItemName = "MayorEvidence";
+			invItem4.SetupDetails(false);
+			this.AddItem(invItem4);
+			return;
+		}
 		if (this.gc.levelType == "Tutorial")
 		{
 			if (component.objectName == "ChestBasic")
 			{
-				InvItem invItem4 = new InvItem();
-				invItem4.invItemName = "Lockpick";
-				invItem4.invItemCount = 1;
-				invItem4.SetupDetails(false);
-				this.AddItem(invItem4);
+				InvItem invItem5 = new InvItem();
+				invItem5.invItemName = "Lockpick";
+				invItem5.invItemCount = 1;
+				invItem5.SetupDetails(false);
+				this.AddItem(invItem5);
 			}
 		}
 		else
@@ -770,16 +778,16 @@ public class InvDatabase : MonoBehaviour
 				int num4 = this.FindMoneyAmt(afterQuestAssigned);
 				if (num4 != 0)
 				{
-					InvItem invItem5 = this.AddItem("Money", num4);
-					invItem5.startingChunk = component.startingChunk;
-					invItem5.ownerID = component.owner;
+					InvItem invItem6 = this.AddItem("Money", num4);
+					invItem6.startingChunk = component.startingChunk;
+					invItem6.ownerID = component.owner;
 					if (component.owner > 0)
 					{
-						invItem5.stealable = true;
+						invItem6.stealable = true;
 					}
 					if (component.chestType == "Treasure")
 					{
-						invItem5.treasureVal = num3;
+						invItem6.treasureVal = num3;
 					}
 				}
 			}
@@ -2531,19 +2539,27 @@ public class InvDatabase : MonoBehaviour
 		bool flag = false;
 		bool flag2 = false;
 		bool flag3 = false;
+		bool flag4 = false;
 		foreach (InvItem invItem2 in this.InvItemList)
 		{
 			if (!(invItem2.invItemName == "WaterPistol"))
 			{
 				if (!invItem2.isWeapon || (this.agent.isPlayer != 0 && !invItem2.equipped))
 				{
-					if ((!invItem2.isArmor && !(invItem2.invItemName == "SlaveHelmet")) || (this.agent.isPlayer != 0 && !invItem2.equipped))
+					if ((!invItem2.isArmor && !(invItem2.invItemName == "SlaveHelmet")) || (this.agent.isPlayer != 0 && !invItem2.equipped) || !(invItem2.invItemName != "MayorBadge"))
 					{
 						if (!invItem2.CharacterExclusiveSpecificCharacter(this.agent) && !invItem2.CantDrop(this.agent))
 						{
 							if (this.agent.isPlayer == 0 || stealingAgent.isPlayer != 0 || !invItem2.thiefCantSteal)
 							{
-								if (invItem2.questItem)
+								if (invItem2.invItemName == "MayorBadge")
+								{
+									if (stealingAgent.isPlayer != 0)
+									{
+										flag4 = true;
+									}
+								}
+								else if (invItem2.questItem)
 								{
 									if (stealingAgent.isPlayer != 0)
 									{
@@ -2584,6 +2600,10 @@ public class InvDatabase : MonoBehaviour
 		if (text != null)
 		{
 			invItem = this.FindItem(text);
+		}
+		else if (flag4)
+		{
+			invItem = this.FindItem("MayorBadge");
 		}
 		else if (flag)
 		{
@@ -4170,7 +4190,7 @@ public class InvDatabase : MonoBehaviour
 			List<InvItem> list = new List<InvItem>();
 			foreach (InvItem invItem in this.InvItemList)
 			{
-				if ((!this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth") || !invItem.Categories.Contains("Food")) && (invItem.itemType == "Food" || invItem.Categories.Contains("Health")))
+				if ((!this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth") || !invItem.Categories.Contains("Food")) && (!this.agent.statusEffects.hasTrait("CantInteract") || !(invItem.itemType != "Food")) && (invItem.itemType == "Food" || invItem.Categories.Contains("Health")))
 				{
 					list.Add(invItem);
 				}

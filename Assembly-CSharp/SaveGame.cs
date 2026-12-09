@@ -397,7 +397,7 @@ public class SaveGame : MonoBehaviour
 				}
 				string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
 				string text2 = Application.persistentDataPath;
-				if (!this.gc.consoleVersion)
+				if (!this.gc.consoleVersion || this.gc.fakeConsole)
 				{
 					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 					{
@@ -419,7 +419,7 @@ public class SaveGame : MonoBehaviour
 				}
 				SaveGameData saveGameData = new SaveGameData();
 				saveGameData.invalidate = true;
-				if (this.gc.consoleVersion)
+				if (this.gc.consoleVersion && !this.gc.fakeConsole)
 				{
 					this.gc.consoleFunctions.SaveData(saveGameData, saveSlotText + text);
 				}
@@ -443,7 +443,7 @@ public class SaveGame : MonoBehaviour
 		try
 		{
 			string text = Application.persistentDataPath;
-			if (!this.gc.consoleVersion)
+			if (!this.gc.consoleVersion || this.gc.fakeConsole)
 			{
 				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 				{
@@ -466,7 +466,7 @@ public class SaveGame : MonoBehaviour
 			SaveGameData saveGameData = new SaveGameData();
 			saveGameData.invalidate = true;
 			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
-			if (this.gc.consoleVersion)
+			if (this.gc.consoleVersion && !this.gc.fakeConsole)
 			{
 				this.gc.consoleFunctions.SaveData(saveGameData, saveSlotText + "SavedGameClient");
 			}
@@ -500,7 +500,7 @@ public class SaveGame : MonoBehaviour
 			}
 		}
 		string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
-		if (this.gc.consoleVersion)
+		if (this.gc.consoleVersion && !this.gc.fakeConsole)
 		{
 			this.gc.consoleFunctions.LoadData(saveSlotText + text, "IsValid", false);
 		}
@@ -542,7 +542,7 @@ public class SaveGame : MonoBehaviour
 				}
 				string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
 				SaveGameData saveGameData;
-				if (this.gc.consoleVersion)
+				if (this.gc.consoleVersion && !this.gc.fakeConsole)
 				{
 					saveGameData = (SaveGameData)mySaveObject;
 				}
@@ -634,7 +634,7 @@ public class SaveGame : MonoBehaviour
 			text = "SavedGameHost";
 		}
 		string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
-		if (this.gc.consoleVersion)
+		if (this.gc.consoleVersion && !this.gc.fakeConsole)
 		{
 			this.gc.consoleFunctions.LoadData(saveSlotText + text, "DepleteContinue", false);
 		}
@@ -667,7 +667,7 @@ public class SaveGame : MonoBehaviour
 			}
 			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
 			SaveGameData saveGameData;
-			if (this.gc.consoleVersion)
+			if (this.gc.consoleVersion && !this.gc.fakeConsole)
 			{
 				saveGameData = (SaveGameData)mySaveObject;
 			}
@@ -688,7 +688,7 @@ public class SaveGame : MonoBehaviour
 			{
 				this.Invalidate(this.gc.multiplayerMode);
 			}
-			else if (this.gc.consoleVersion)
+			else if (this.gc.consoleVersion && !this.gc.fakeConsole)
 			{
 				this.gc.consoleFunctions.SaveData(saveGameData, saveSlotText + text);
 			}
@@ -727,7 +727,7 @@ public class SaveGame : MonoBehaviour
 		try
 		{
 			string text = Application.persistentDataPath;
-			if (!this.gc.consoleVersion)
+			if (!this.gc.consoleVersion || this.gc.fakeConsole)
 			{
 				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 				{
@@ -976,7 +976,7 @@ public class SaveGame : MonoBehaviour
 				}
 			}
 			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
-			if (this.gc.consoleVersion)
+			if (this.gc.consoleVersion && !this.gc.fakeConsole)
 			{
 				this.gc.consoleFunctions.SaveData(saveGameData, saveSlotText + text2);
 			}
@@ -1013,7 +1013,7 @@ public class SaveGame : MonoBehaviour
 		{
 			text2 = string.Concat(new string[] { "/BackupData/", saveSlotText, "Backup", text, ".dat" });
 		}
-		if (this.gc.consoleVersion)
+		if (this.gc.consoleVersion && !this.gc.fakeConsole)
 		{
 			this.gc.consoleFunctions.LoadData(saveSlotText + text, "Load", secondTry);
 		}
@@ -1054,7 +1054,7 @@ public class SaveGame : MonoBehaviour
 			try
 			{
 				SaveGameData saveGameData = null;
-				if (this.gc.consoleVersion)
+				if (this.gc.consoleVersion && !this.gc.fakeConsole)
 				{
 					saveGameData = (SaveGameData)mySaveObject;
 				}
@@ -1356,7 +1356,7 @@ public class SaveGame : MonoBehaviour
 		{
 			text = "/BackupData/" + saveSlotText + "BackupSavedGameClient.dat";
 		}
-		if (this.gc.consoleVersion)
+		if (this.gc.consoleVersion && !this.gc.fakeConsole)
 		{
 			this.gc.consoleFunctions.LoadData(saveSlotText + "SavedGameClient", "LoadClient", secondTry);
 		}
@@ -1392,7 +1392,7 @@ public class SaveGame : MonoBehaviour
 			try
 			{
 				SaveGameData saveGameData = null;
-				if (this.gc.consoleVersion)
+				if (this.gc.consoleVersion && !this.gc.fakeConsole)
 				{
 					saveGameData = (SaveGameData)mySaveObject;
 				}

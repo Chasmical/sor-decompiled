@@ -222,13 +222,13 @@ public class ReadChunks : MonoBehaviour
 
 	public void SaveAllChunksInPrefab()
 	{
-		ChunkLoadBasic component = base.GetComponent<ChunkLoadBasic>();
-		foreach (ChunkData chunkData in component.chunkListBasic)
+		ChunkLoad component = GameObject.Find("ChunkLoad").GetComponent<ChunkLoad>();
+		foreach (GameObject gameObject in component.chunkList)
 		{
-			GameObject gameObject = GameObject.Find(chunkData.chunkName);
-			if (gameObject != null)
+			GameObject gameObject2 = GameObject.Find(gameObject.name);
+			if (gameObject2 != null)
 			{
-				Chunk component2 = gameObject.GetComponent<Chunk>();
+				Chunk component2 = gameObject2.GetComponent<Chunk>();
 				if (component2 != null)
 				{
 					this.ReadChunk(component2);

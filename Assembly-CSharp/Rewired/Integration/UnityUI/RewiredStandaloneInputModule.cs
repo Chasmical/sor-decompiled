@@ -1,5 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using Rewired.Components;
+using Rewired.UI;
+using Rewired.Utils;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Serialization;
@@ -7,7 +10,7 @@ using UnityEngine.Serialization;
 namespace Rewired.Integration.UnityUI
 {
 	[AddComponentMenu("Event/Rewired Standalone Input Module")]
-	public class RewiredStandaloneInputModule : PointerInputModule
+	public sealed class RewiredStandaloneInputModule : RewiredPointerInputModule
 	{
 		private const string DEFAULT_ACTION_MOVE_HORIZONTAL = "UIHorizontal";
 
@@ -17,11 +20,9 @@ namespace Rewired.Integration.UnityUI
 
 		private const string DEFAULT_ACTION_CANCEL = "UICancel";
 
-		private int[] playerIds;
-
-		private bool recompiling;
-
-		private bool isTouchSupported;
+		[SerializeField]
+		[Tooltip("(Optional) Link the Rewired Input Manager here for easier access to Player ids, etc.")]
+		private InputManager_Base rewiredInputManager;
 
 		[SerializeField]
 		[Tooltip("Use all Rewired game Players to control the UI. This does not include the System Player. If enabled, this setting overrides individual Player Ids set in Rewired Player Ids.")]
@@ -40,22 +41,35 @@ namespace Rewired.Integration.UnityUI
 		private bool usePlayingPlayersOnly;
 
 		[SerializeField]
+		[Tooltip("Player Mice allowed to interact with the UI. Each Player that owns a Player Mouse must also be allowed to control the UI or the Player Mouse will not function.")]
+		private List<PlayerMouse> playerMice = new List<PlayerMouse>();
+
+		[SerializeField]
 		[Tooltip("Makes an axis press always move only one UI selection. Enable if you do not want to allow scrolling through UI elements by holding an axis direction.")]
 		private bool moveOneElementPerAxisPress;
 
-		private float m_PrevActionTime;
-
-		private Vector2 m_LastMoveVector;
-
-		private int m_ConsecutiveMoveCount;
-
-		private Vector2 m_LastMousePosition;
-
-		private Vector2 m_MousePosition;
-
-		private bool m_HasFocus = true;
+		[SerializeField]
+		[Tooltip("If enabled, Action Ids will be used to set the Actions. If disabled, string names will be used to set the Actions.")]
+		private bool setActionsById;
 
 		[SerializeField]
+		[Tooltip("Id of the horizontal Action for movement (if axis events are used).")]
+		private int horizontalActionId = -1;
+
+		[SerializeField]
+		[Tooltip("Id of the vertical Action for movement (if axis events are used).")]
+		private int verticalActionId = -1;
+
+		[SerializeField]
+		[Tooltip("Id of the Action used to submit.")]
+		private int submitActionId = -1;
+
+		[SerializeField]
+		[Tooltip("Id of the Action used to cancel.")]
+		private int cancelActionId = -1;
+
+		[SerializeField]
+		[Tooltip("Name of the horizontal axis for movement (if axis events are used).")]
 		private string m_HorizontalAxis = "UIHorizontal";
 
 		[SerializeField]
@@ -95,8 +109,40 @@ namespace Rewired.Integration.UnityUI
 		[Tooltip("Forces the module to always be active.")]
 		private bool m_ForceModuleActive;
 
-		protected RewiredStandaloneInputModule()
+		[NonSerialized]
+		private int[] playerIds;
+
+		private bool recompiling;
+
+		[NonSerialized]
+		private bool isTouchSupported;
+
+		[NonSerialized]
+		private float m_PrevActionTime;
+
+		[NonSerialized]
+		private Vector2 m_LastMoveVector;
+
+		[NonSerialized]
+		private int m_ConsecutiveMoveCount;
+
+		[NonSerialized]
+		private bool m_HasFocus = true;
+
+		private RewiredStandaloneInputModule()
 		{
+		}
+
+		public InputManager_Base RewiredInputManager
+		{
+			get
+			{
+				return this.rewiredInputManager;
+			}
+			set
+			{
+				this.rewiredInputManager = value;
+			}
 		}
 
 		public bool UseAllRewiredGamePlayers
@@ -158,6 +204,25 @@ namespace Rewired.Integration.UnityUI
 			}
 		}
 
+		public List<PlayerMouse> PlayerMice
+		{
+			get
+			{
+				return new List<PlayerMouse>(this.playerMice);
+			}
+			set
+			{
+				if (value == null)
+				{
+					this.playerMice = new List<PlayerMouse>();
+					this.SetupRewiredVars();
+					return;
+				}
+				this.playerMice = new List<PlayerMouse>(value);
+				this.SetupRewiredVars();
+			}
+		}
+
 		public bool MoveOneElementPerAxisPress
 		{
 			get
@@ -206,11 +271,108 @@ namespace Rewired.Integration.UnityUI
 			}
 		}
 
-		private bool isMouseSupported
+		public bool SetActionsById
 		{
 			get
 			{
-				return Input.mousePresent && this.m_allowMouseInput && (!this.isTouchSupported || this.m_allowMouseInputIfTouchSupported);
+				return this.setActionsById;
+			}
+			set
+			{
+				if (this.setActionsById == value)
+				{
+					return;
+				}
+				this.setActionsById = value;
+				this.SetupRewiredVars();
+			}
+		}
+
+		public int HorizontalActionId
+		{
+			get
+			{
+				return this.horizontalActionId;
+			}
+			set
+			{
+				if (value == this.horizontalActionId)
+				{
+					return;
+				}
+				this.horizontalActionId = value;
+				if (ReInput.isReady)
+				{
+					this.m_HorizontalAxis = ((ReInput.mapping.GetAction(value) == null) ? string.Empty : ReInput.mapping.GetAction(value).name);
+				}
+			}
+		}
+
+		public int VerticalActionId
+		{
+			get
+			{
+				return this.verticalActionId;
+			}
+			set
+			{
+				if (value == this.verticalActionId)
+				{
+					return;
+				}
+				this.verticalActionId = value;
+				if (ReInput.isReady)
+				{
+					this.m_VerticalAxis = ((ReInput.mapping.GetAction(value) == null) ? string.Empty : ReInput.mapping.GetAction(value).name);
+				}
+			}
+		}
+
+		public int SubmitActionId
+		{
+			get
+			{
+				return this.submitActionId;
+			}
+			set
+			{
+				if (value == this.submitActionId)
+				{
+					return;
+				}
+				this.submitActionId = value;
+				if (ReInput.isReady)
+				{
+					this.m_SubmitButton = ((ReInput.mapping.GetAction(value) == null) ? string.Empty : ReInput.mapping.GetAction(value).name);
+				}
+			}
+		}
+
+		public int CancelActionId
+		{
+			get
+			{
+				return this.cancelActionId;
+			}
+			set
+			{
+				if (value == this.cancelActionId)
+				{
+					return;
+				}
+				this.cancelActionId = value;
+				if (ReInput.isReady)
+				{
+					this.m_CancelButton = ((ReInput.mapping.GetAction(value) == null) ? string.Empty : ReInput.mapping.GetAction(value).name);
+				}
+			}
+		}
+
+		protected override bool isMouseSupported
+		{
+			get
+			{
+				return base.isMouseSupported && this.m_allowMouseInput && (!this.isTouchSupported || this.m_allowMouseInputIfTouchSupported);
 			}
 		}
 
@@ -279,7 +441,15 @@ namespace Rewired.Integration.UnityUI
 			}
 			set
 			{
+				if (this.m_HorizontalAxis == value)
+				{
+					return;
+				}
 				this.m_HorizontalAxis = value;
+				if (ReInput.isReady)
+				{
+					this.horizontalActionId = ReInput.mapping.GetActionId(value);
+				}
 			}
 		}
 
@@ -291,7 +461,15 @@ namespace Rewired.Integration.UnityUI
 			}
 			set
 			{
+				if (this.m_VerticalAxis == value)
+				{
+					return;
+				}
 				this.m_VerticalAxis = value;
+				if (ReInput.isReady)
+				{
+					this.verticalActionId = ReInput.mapping.GetActionId(value);
+				}
 			}
 		}
 
@@ -303,7 +481,15 @@ namespace Rewired.Integration.UnityUI
 			}
 			set
 			{
+				if (this.m_SubmitButton == value)
+				{
+					return;
+				}
 				this.m_SubmitButton = value;
+				if (ReInput.isReady)
+				{
+					this.submitActionId = ReInput.mapping.GetActionId(value);
+				}
 			}
 		}
 
@@ -315,19 +501,28 @@ namespace Rewired.Integration.UnityUI
 			}
 			set
 			{
+				if (this.m_CancelButton == value)
+				{
+					return;
+				}
 				this.m_CancelButton = value;
+				if (ReInput.isReady)
+				{
+					this.cancelActionId = ReInput.mapping.GetActionId(value);
+				}
 			}
 		}
 
 		protected override void Awake()
 		{
 			base.Awake();
-			this.isTouchSupported = Input.touchSupported;
+			this.isTouchSupported = base.defaultTouchInputSource.touchSupported;
 			TouchInputModule component = base.GetComponent<TouchInputModule>();
 			if (component != null)
 			{
 				component.enabled = false;
 			}
+			ReInput.InitializedEvent += this.OnRewiredInitialized;
 			this.InitializeRewired();
 		}
 
@@ -345,11 +540,6 @@ namespace Rewired.Integration.UnityUI
 			if (!this.m_HasFocus && this.ShouldIgnoreEventsOnNoFocus())
 			{
 				return;
-			}
-			if (this.isMouseSupported)
-			{
-				this.m_LastMousePosition = this.m_MousePosition;
-				this.m_MousePosition = Input.mousePosition;
 			}
 		}
 
@@ -380,31 +570,31 @@ namespace Rewired.Integration.UnityUI
 				{
 					if (!this.usePlayingPlayersOnly || player.isPlaying)
 					{
-						flag |= player.GetButtonDown(this.m_SubmitButton);
-						flag |= player.GetButtonDown(this.m_CancelButton);
+						flag |= this.GetButtonDown(player, this.submitActionId);
+						flag |= this.GetButtonDown(player, this.cancelActionId);
 						if (this.moveOneElementPerAxisPress)
 						{
-							flag |= player.GetButtonDown(this.m_HorizontalAxis) || player.GetNegativeButtonDown(this.m_HorizontalAxis);
-							flag |= player.GetButtonDown(this.m_VerticalAxis) || player.GetNegativeButtonDown(this.m_VerticalAxis);
+							flag |= this.GetButtonDown(player, this.horizontalActionId) || this.GetNegativeButtonDown(player, this.horizontalActionId);
+							flag |= this.GetButtonDown(player, this.verticalActionId) || this.GetNegativeButtonDown(player, this.verticalActionId);
 						}
 						else
 						{
-							flag |= !Mathf.Approximately(player.GetAxisRaw(this.m_HorizontalAxis), 0f);
-							flag |= !Mathf.Approximately(player.GetAxisRaw(this.m_VerticalAxis), 0f);
+							flag |= !Mathf.Approximately(this.GetAxis(player, this.horizontalActionId), 0f);
+							flag |= !Mathf.Approximately(this.GetAxis(player, this.verticalActionId), 0f);
 						}
 					}
 				}
 			}
 			if (this.isMouseSupported)
 			{
-				flag |= (this.m_MousePosition - this.m_LastMousePosition).sqrMagnitude > 0f;
-				flag |= Input.GetMouseButtonDown(0);
+				flag |= this.DidAnyMouseMove();
+				flag |= this.GetMouseButtonDownOnAnyMouse(0);
 			}
 			if (this.isTouchAllowed)
 			{
-				for (int j = 0; j < Input.touchCount; j++)
+				for (int j = 0; j < base.defaultTouchInputSource.touchCount; j++)
 				{
-					Touch touch = Input.GetTouch(j);
+					Touch touch = base.defaultTouchInputSource.GetTouch(j);
 					flag |= touch.phase == TouchPhase.Began || touch.phase == TouchPhase.Moved || touch.phase == TouchPhase.Stationary;
 				}
 			}
@@ -418,12 +608,6 @@ namespace Rewired.Integration.UnityUI
 				return;
 			}
 			base.ActivateModule();
-			if (this.isMouseSupported)
-			{
-				Vector2 vector = Input.mousePosition;
-				this.m_MousePosition = vector;
-				this.m_LastMousePosition = vector;
-			}
 			GameObject gameObject = base.eventSystem.currentSelectedGameObject;
 			if (gameObject == null)
 			{
@@ -462,7 +646,7 @@ namespace Rewired.Integration.UnityUI
 			}
 			if (!this.ProcessTouchEvents() && this.isMouseSupported)
 			{
-				this.ProcessMouseEvent();
+				this.ProcessMouseEvents();
 			}
 		}
 
@@ -472,14 +656,14 @@ namespace Rewired.Integration.UnityUI
 			{
 				return false;
 			}
-			for (int i = 0; i < Input.touchCount; i++)
+			for (int i = 0; i < base.defaultTouchInputSource.touchCount; i++)
 			{
-				Touch touch = Input.GetTouch(i);
+				Touch touch = base.defaultTouchInputSource.GetTouch(i);
 				if (touch.type != TouchType.Indirect)
 				{
 					bool flag;
 					bool flag2;
-					PointerEventData touchPointerEventData = base.GetTouchPointerEventData(touch, out flag, out flag2);
+					PlayerPointerEventData touchPointerEventData = base.GetTouchPointerEventData(0, 0, touch, out flag, out flag2);
 					this.ProcessTouchPress(touchPointerEventData, flag, flag2);
 					if (!flag2)
 					{
@@ -492,7 +676,7 @@ namespace Rewired.Integration.UnityUI
 					}
 				}
 			}
-			return Input.touchCount > 0;
+			return base.defaultTouchInputSource.touchCount > 0;
 		}
 
 		private void ProcessTouchPress(PointerEventData pointerEvent, bool pressed, bool released)
@@ -575,7 +759,7 @@ namespace Rewired.Integration.UnityUI
 			}
 		}
 
-		protected bool SendSubmitEventToSelectedObject()
+		private bool SendSubmitEventToSelectedObject()
 		{
 			if (base.eventSystem.currentSelectedGameObject == null)
 			{
@@ -593,12 +777,12 @@ namespace Rewired.Integration.UnityUI
 				{
 					if (!this.usePlayingPlayersOnly || player.isPlaying)
 					{
-						if (player.GetButtonDown(this.m_SubmitButton))
+						if (this.GetButtonDown(player, this.submitActionId))
 						{
 							ExecuteEvents.Execute<ISubmitHandler>(base.eventSystem.currentSelectedGameObject, baseEventData, ExecuteEvents.submitHandler);
 							break;
 						}
-						if (player.GetButtonDown(this.m_CancelButton))
+						if (this.GetButtonDown(player, this.cancelActionId))
 						{
 							ExecuteEvents.Execute<ICancelHandler>(base.eventSystem.currentSelectedGameObject, baseEventData, ExecuteEvents.cancelHandler);
 							break;
@@ -628,20 +812,20 @@ namespace Rewired.Integration.UnityUI
 						if (this.moveOneElementPerAxisPress)
 						{
 							float num = 0f;
-							if (player.GetButtonDown(this.m_HorizontalAxis))
+							if (this.GetButtonDown(player, this.horizontalActionId))
 							{
 								num = 1f;
 							}
-							else if (player.GetNegativeButtonDown(this.m_HorizontalAxis))
+							else if (this.GetNegativeButtonDown(player, this.horizontalActionId))
 							{
 								num = -1f;
 							}
 							float num2 = 0f;
-							if (player.GetButtonDown(this.m_VerticalAxis))
+							if (this.GetButtonDown(player, this.verticalActionId))
 							{
 								num2 = 1f;
 							}
-							else if (player.GetNegativeButtonDown(this.m_VerticalAxis))
+							else if (this.GetNegativeButtonDown(player, this.verticalActionId))
 							{
 								num2 = -1f;
 							}
@@ -650,11 +834,11 @@ namespace Rewired.Integration.UnityUI
 						}
 						else
 						{
-							zero.x += player.GetAxisRaw(this.m_HorizontalAxis);
-							zero.y += player.GetAxisRaw(this.m_VerticalAxis);
+							zero.x += this.GetAxis(player, this.horizontalActionId);
+							zero.y += this.GetAxis(player, this.verticalActionId);
 						}
-						flag |= player.GetButtonDown(this.m_HorizontalAxis) || player.GetNegativeButtonDown(this.m_HorizontalAxis);
-						flag2 |= player.GetButtonDown(this.m_VerticalAxis) || player.GetNegativeButtonDown(this.m_VerticalAxis);
+						flag |= this.GetButtonDown(player, this.horizontalActionId) || this.GetNegativeButtonDown(player, this.horizontalActionId);
+						flag2 |= this.GetButtonDown(player, this.verticalActionId) || this.GetNegativeButtonDown(player, this.verticalActionId);
 					}
 				}
 			}
@@ -683,7 +867,7 @@ namespace Rewired.Integration.UnityUI
 			return zero;
 		}
 
-		protected bool SendMoveEventToSelectedObject()
+		private bool SendMoveEventToSelectedObject()
 		{
 			if (this.recompiling)
 			{
@@ -697,49 +881,68 @@ namespace Rewired.Integration.UnityUI
 				return false;
 			}
 			bool flag = Vector2.Dot(rawMoveVector, this.m_LastMoveVector) > 0f;
-			bool flag2 = this.CheckButtonOrKeyMovement(unscaledTime);
-			bool flag3 = flag2;
-			if (!flag3)
+			bool flag2;
+			bool flag3;
+			this.CheckButtonOrKeyMovement(unscaledTime, out flag2, out flag3);
+			AxisEventData axisEventData = null;
+			bool flag4 = flag2 || flag3;
+			if (flag4)
+			{
+				axisEventData = this.GetAxisEventData(rawMoveVector.x, rawMoveVector.y, 0.6f);
+				MoveDirection moveDir = axisEventData.moveDir;
+				flag4 = ((moveDir == MoveDirection.Up || moveDir == MoveDirection.Down) && flag3) || ((moveDir == MoveDirection.Left || moveDir == MoveDirection.Right) && flag2);
+			}
+			if (!flag4)
 			{
 				if (this.m_RepeatDelay > 0f)
 				{
 					if (flag && this.m_ConsecutiveMoveCount == 1)
 					{
-						flag3 = unscaledTime > this.m_PrevActionTime + this.m_RepeatDelay;
+						flag4 = unscaledTime > this.m_PrevActionTime + this.m_RepeatDelay;
 					}
 					else
 					{
-						flag3 = unscaledTime > this.m_PrevActionTime + 1f / this.m_InputActionsPerSecond;
+						flag4 = unscaledTime > this.m_PrevActionTime + 1f / this.m_InputActionsPerSecond;
 					}
 				}
 				else
 				{
-					flag3 = unscaledTime > this.m_PrevActionTime + 1f / this.m_InputActionsPerSecond;
+					flag4 = unscaledTime > this.m_PrevActionTime + 1f / this.m_InputActionsPerSecond;
 				}
 			}
-			if (!flag3)
+			if (!flag4)
 			{
 				return false;
 			}
-			AxisEventData axisEventData = this.GetAxisEventData(rawMoveVector.x, rawMoveVector.y, 0.6f);
-			if (axisEventData.moveDir == MoveDirection.None)
+			if (axisEventData == null)
 			{
-				return false;
+				axisEventData = this.GetAxisEventData(rawMoveVector.x, rawMoveVector.y, 0.6f);
 			}
-			ExecuteEvents.Execute<IMoveHandler>(base.eventSystem.currentSelectedGameObject, axisEventData, ExecuteEvents.moveHandler);
-			if (!flag)
+			if (axisEventData.moveDir != MoveDirection.None)
+			{
+				ExecuteEvents.Execute<IMoveHandler>(base.eventSystem.currentSelectedGameObject, axisEventData, ExecuteEvents.moveHandler);
+				if (!flag)
+				{
+					this.m_ConsecutiveMoveCount = 0;
+				}
+				if (this.m_ConsecutiveMoveCount == 0 || (!flag2 && !flag3))
+				{
+					this.m_ConsecutiveMoveCount++;
+				}
+				this.m_PrevActionTime = unscaledTime;
+				this.m_LastMoveVector = rawMoveVector;
+			}
+			else
 			{
 				this.m_ConsecutiveMoveCount = 0;
 			}
-			this.m_ConsecutiveMoveCount++;
-			this.m_PrevActionTime = unscaledTime;
-			this.m_LastMoveVector = rawMoveVector;
 			return axisEventData.used;
 		}
 
-		private bool CheckButtonOrKeyMovement(float time)
+		private void CheckButtonOrKeyMovement(float time, out bool downHorizontal, out bool downVertical)
 		{
-			bool flag = false;
+			downHorizontal = false;
+			downVertical = false;
 			for (int i = 0; i < this.playerIds.Length; i++)
 			{
 				Player player = ReInput.players.GetPlayer(this.playerIds[i]);
@@ -747,30 +950,53 @@ namespace Rewired.Integration.UnityUI
 				{
 					if (!this.usePlayingPlayersOnly || player.isPlaying)
 					{
-						flag |= player.GetButtonDown(this.m_HorizontalAxis) || player.GetNegativeButtonDown(this.m_HorizontalAxis);
-						flag |= player.GetButtonDown(this.m_VerticalAxis) || player.GetNegativeButtonDown(this.m_VerticalAxis);
+						downHorizontal |= this.GetButtonDown(player, this.horizontalActionId) || this.GetNegativeButtonDown(player, this.horizontalActionId);
+						downVertical |= this.GetButtonDown(player, this.verticalActionId) || this.GetNegativeButtonDown(player, this.verticalActionId);
 					}
 				}
 			}
-			return flag;
 		}
 
-		protected void ProcessMouseEvent()
+		private void ProcessMouseEvents()
 		{
-			this.ProcessMouseEvent(0);
+			for (int i = 0; i < this.playerIds.Length; i++)
+			{
+				Player player = ReInput.players.GetPlayer(this.playerIds[i]);
+				if (player != null)
+				{
+					if (!this.usePlayingPlayersOnly || player.isPlaying)
+					{
+						int mouseInputSourceCount = base.GetMouseInputSourceCount(this.playerIds[i]);
+						for (int j = 0; j < mouseInputSourceCount; j++)
+						{
+							this.ProcessMouseEvent(this.playerIds[i], j);
+						}
+					}
+				}
+			}
 		}
 
-		protected void ProcessMouseEvent(int id)
+		private void ProcessMouseEvent(int playerId, int pointerIndex)
 		{
-			PointerInputModule.MouseState mousePointerEventData = this.GetMousePointerEventData();
-			PointerInputModule.MouseButtonEventData eventData = mousePointerEventData.GetButtonState(PointerEventData.InputButton.Left).eventData;
+			RewiredPointerInputModule.MouseState mousePointerEventData = this.GetMousePointerEventData(playerId, pointerIndex);
+			if (mousePointerEventData == null)
+			{
+				return;
+			}
+			RewiredPointerInputModule.MouseButtonEventData eventData = mousePointerEventData.GetButtonState(0).eventData;
 			this.ProcessMousePress(eventData);
 			this.ProcessMove(eventData.buttonData);
 			this.ProcessDrag(eventData.buttonData);
-			this.ProcessMousePress(mousePointerEventData.GetButtonState(PointerEventData.InputButton.Right).eventData);
-			this.ProcessDrag(mousePointerEventData.GetButtonState(PointerEventData.InputButton.Right).eventData.buttonData);
-			this.ProcessMousePress(mousePointerEventData.GetButtonState(PointerEventData.InputButton.Middle).eventData);
-			this.ProcessDrag(mousePointerEventData.GetButtonState(PointerEventData.InputButton.Middle).eventData.buttonData);
+			this.ProcessMousePress(mousePointerEventData.GetButtonState(1).eventData);
+			this.ProcessDrag(mousePointerEventData.GetButtonState(1).eventData.buttonData);
+			this.ProcessMousePress(mousePointerEventData.GetButtonState(2).eventData);
+			this.ProcessDrag(mousePointerEventData.GetButtonState(2).eventData.buttonData);
+			IMouseInputSource mouseInputSource = base.GetMouseInputSource(playerId, pointerIndex);
+			for (int i = 3; i < mouseInputSource.buttonCount; i++)
+			{
+				this.ProcessMousePress(mousePointerEventData.GetButtonState(i).eventData);
+				this.ProcessDrag(mousePointerEventData.GetButtonState(i).eventData.buttonData);
+			}
 			if (!Mathf.Approximately(eventData.buttonData.scrollDelta.sqrMagnitude, 0f))
 			{
 				GameObject eventHandler = ExecuteEvents.GetEventHandler<IScrollHandler>(eventData.buttonData.pointerCurrentRaycast.gameObject);
@@ -778,7 +1004,7 @@ namespace Rewired.Integration.UnityUI
 			}
 		}
 
-		protected bool SendUpdateEventToSelectedObject()
+		private bool SendUpdateEventToSelectedObject()
 		{
 			if (base.eventSystem.currentSelectedGameObject == null)
 			{
@@ -789,9 +1015,9 @@ namespace Rewired.Integration.UnityUI
 			return baseEventData.used;
 		}
 
-		protected void ProcessMousePress(PointerInputModule.MouseButtonEventData data)
+		private void ProcessMousePress(RewiredPointerInputModule.MouseButtonEventData data)
 		{
-			PointerEventData buttonData = data.buttonData;
+			PlayerPointerEventData buttonData = data.buttonData;
 			GameObject gameObject = buttonData.pointerCurrentRaycast.gameObject;
 			if (data.PressedThisFrame())
 			{
@@ -863,7 +1089,7 @@ namespace Rewired.Integration.UnityUI
 			}
 		}
 
-		protected virtual void OnApplicationFocus(bool hasFocus)
+		private void OnApplicationFocus(bool hasFocus)
 		{
 			this.m_HasFocus = hasFocus;
 		}
@@ -873,6 +1099,42 @@ namespace Rewired.Integration.UnityUI
 			return !ReInput.isReady || ReInput.configuration.ignoreInputWhenAppNotInFocus;
 		}
 
+		protected override void OnDestroy()
+		{
+			base.OnDestroy();
+			ReInput.InitializedEvent -= this.OnRewiredInitialized;
+		}
+
+		protected override bool IsDefaultPlayer(int playerId)
+		{
+			if (this.playerIds == null)
+			{
+				return false;
+			}
+			if (!ReInput.isReady)
+			{
+				return false;
+			}
+			for (int i = 0; i < 3; i++)
+			{
+				for (int j = 0; j < this.playerIds.Length; j++)
+				{
+					Player player = ReInput.players.GetPlayer(this.playerIds[j]);
+					if (player != null)
+					{
+						if (i >= 1 || !this.usePlayingPlayersOnly || player.isPlaying)
+						{
+							if (i >= 2 || player.controllers.hasMouse)
+							{
+								return this.playerIds[j] == playerId;
+							}
+						}
+					}
+				}
+			}
+			return false;
+		}
+
 		private void InitializeRewired()
 		{
 			if (!ReInput.isReady)
@@ -880,12 +1142,20 @@ namespace Rewired.Integration.UnityUI
 				Debug.LogError("Rewired is not initialized! Are you missing a Rewired Input Manager in your scene?");
 				return;
 			}
+			ReInput.ShutDownEvent -= this.OnRewiredShutDown;
+			ReInput.ShutDownEvent += this.OnRewiredShutDown;
+			ReInput.EditorRecompileEvent -= this.OnEditorRecompile;
 			ReInput.EditorRecompileEvent += this.OnEditorRecompile;
 			this.SetupRewiredVars();
 		}
 
 		private void SetupRewiredVars()
 		{
+			if (!ReInput.isReady)
+			{
+				return;
+			}
+			this.SetUpRewiredActions();
 			if (this.useAllRewiredGamePlayers)
 			{
 				IList<Player> list = ((!this.useRewiredSystemPlayer) ? ReInput.players.Players : ReInput.players.AllPlayers);
@@ -897,17 +1167,108 @@ namespace Rewired.Integration.UnityUI
 			}
 			else
 			{
-				int num = this.rewiredPlayerIds.Length + ((!this.useRewiredSystemPlayer) ? 0 : 1);
-				this.playerIds = new int[num];
+				bool flag = false;
+				List<int> list2 = new List<int>(this.rewiredPlayerIds.Length + 1);
 				for (int j = 0; j < this.rewiredPlayerIds.Length; j++)
 				{
-					this.playerIds[j] = ReInput.players.GetPlayer(this.rewiredPlayerIds[j]).id;
+					Player player = ReInput.players.GetPlayer(this.rewiredPlayerIds[j]);
+					if (player != null)
+					{
+						if (!list2.Contains(player.id))
+						{
+							list2.Add(player.id);
+							if (player.id == 9999999)
+							{
+								flag = true;
+							}
+						}
+					}
 				}
-				if (this.useRewiredSystemPlayer)
+				if (this.useRewiredSystemPlayer && !flag)
 				{
-					this.playerIds[num - 1] = ReInput.players.GetSystemPlayer().id;
+					list2.Insert(0, ReInput.players.GetSystemPlayer().id);
+				}
+				this.playerIds = list2.ToArray();
+			}
+			this.SetUpRewiredPlayerMice();
+		}
+
+		private void SetUpRewiredPlayerMice()
+		{
+			if (!ReInput.isReady)
+			{
+				return;
+			}
+			base.ClearMouseInputSources();
+			for (int i = 0; i < this.playerMice.Count; i++)
+			{
+				PlayerMouse playerMouse = this.playerMice[i];
+				if (!UnityTools.IsNullOrDestroyed<PlayerMouse>(playerMouse))
+				{
+					base.AddMouseInputSource(playerMouse);
 				}
 			}
+		}
+
+		private void SetUpRewiredActions()
+		{
+			if (!ReInput.isReady)
+			{
+				return;
+			}
+			if (!this.setActionsById)
+			{
+				this.horizontalActionId = ReInput.mapping.GetActionId(this.m_HorizontalAxis);
+				this.verticalActionId = ReInput.mapping.GetActionId(this.m_VerticalAxis);
+				this.submitActionId = ReInput.mapping.GetActionId(this.m_SubmitButton);
+				this.cancelActionId = ReInput.mapping.GetActionId(this.m_CancelButton);
+			}
+			else
+			{
+				InputAction inputAction = ReInput.mapping.GetAction(this.horizontalActionId);
+				this.m_HorizontalAxis = ((inputAction == null) ? string.Empty : inputAction.name);
+				if (inputAction == null)
+				{
+					this.horizontalActionId = -1;
+				}
+				inputAction = ReInput.mapping.GetAction(this.verticalActionId);
+				this.m_VerticalAxis = ((inputAction == null) ? string.Empty : inputAction.name);
+				if (inputAction == null)
+				{
+					this.verticalActionId = -1;
+				}
+				inputAction = ReInput.mapping.GetAction(this.submitActionId);
+				this.m_SubmitButton = ((inputAction == null) ? string.Empty : inputAction.name);
+				if (inputAction == null)
+				{
+					this.submitActionId = -1;
+				}
+				inputAction = ReInput.mapping.GetAction(this.cancelActionId);
+				this.m_CancelButton = ((inputAction == null) ? string.Empty : inputAction.name);
+				if (inputAction == null)
+				{
+					this.cancelActionId = -1;
+				}
+			}
+		}
+
+		private bool GetButtonDown(Player player, int actionId)
+		{
+			return actionId >= 0 && player.GetButtonDown(actionId);
+		}
+
+		private bool GetNegativeButtonDown(Player player, int actionId)
+		{
+			return actionId >= 0 && player.GetNegativeButtonDown(actionId);
+		}
+
+		private float GetAxis(Player player, int actionId)
+		{
+			if (actionId < 0)
+			{
+				return 0f;
+			}
+			return player.GetAxis(actionId);
 		}
 
 		private void CheckEditorRecompile()
@@ -933,6 +1294,107 @@ namespace Rewired.Integration.UnityUI
 		private void ClearRewiredVars()
 		{
 			Array.Clear(this.playerIds, 0, this.playerIds.Length);
+			base.ClearMouseInputSources();
+		}
+
+		private bool DidAnyMouseMove()
+		{
+			for (int i = 0; i < this.playerIds.Length; i++)
+			{
+				int num = this.playerIds[i];
+				Player player = ReInput.players.GetPlayer(num);
+				if (player != null)
+				{
+					if (!this.usePlayingPlayersOnly || player.isPlaying)
+					{
+						int mouseInputSourceCount = base.GetMouseInputSourceCount(num);
+						for (int j = 0; j < mouseInputSourceCount; j++)
+						{
+							IMouseInputSource mouseInputSource = base.GetMouseInputSource(num, j);
+							if (mouseInputSource != null)
+							{
+								if (mouseInputSource.screenPositionDelta.sqrMagnitude > 0f)
+								{
+									return true;
+								}
+							}
+						}
+					}
+				}
+			}
+			return false;
+		}
+
+		private bool GetMouseButtonDownOnAnyMouse(int buttonIndex)
+		{
+			for (int i = 0; i < this.playerIds.Length; i++)
+			{
+				int num = this.playerIds[i];
+				Player player = ReInput.players.GetPlayer(num);
+				if (player != null)
+				{
+					if (!this.usePlayingPlayersOnly || player.isPlaying)
+					{
+						int mouseInputSourceCount = base.GetMouseInputSourceCount(num);
+						for (int j = 0; j < mouseInputSourceCount; j++)
+						{
+							IMouseInputSource mouseInputSource = base.GetMouseInputSource(num, j);
+							if (mouseInputSource != null)
+							{
+								if (mouseInputSource.GetButtonDown(buttonIndex))
+								{
+									return true;
+								}
+							}
+						}
+					}
+				}
+			}
+			return false;
+		}
+
+		private void OnRewiredInitialized()
+		{
+			this.InitializeRewired();
+		}
+
+		private void OnRewiredShutDown()
+		{
+			this.ClearRewiredVars();
+		}
+
+		[Serializable]
+		public class PlayerSetting
+		{
+			public int playerId;
+
+			public List<PlayerMouse> playerMice = new List<PlayerMouse>();
+
+			public PlayerSetting()
+			{
+			}
+
+			private PlayerSetting(RewiredStandaloneInputModule.PlayerSetting other)
+			{
+				if (other == null)
+				{
+					throw new ArgumentNullException("other");
+				}
+				this.playerId = other.playerId;
+				this.playerMice = new List<PlayerMouse>();
+				if (other.playerMice != null)
+				{
+					foreach (PlayerMouse playerMouse in other.playerMice)
+					{
+						this.playerMice.Add(playerMouse);
+					}
+				}
+			}
+
+			public RewiredStandaloneInputModule.PlayerSetting Clone()
+			{
+				return new RewiredStandaloneInputModule.PlayerSetting(this);
+			}
 		}
 	}
 }

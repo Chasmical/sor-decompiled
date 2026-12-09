@@ -34,6 +34,8 @@ public class GameController : MonoBehaviour
 
 	public bool consoleVersion;
 
+	public bool fakeConsole;
+
 	public bool switchVersion;
 
 	public bool xboxVersion;
@@ -123,6 +125,8 @@ public class GameController : MonoBehaviour
 	public bool activePooling;
 
 	public bool usingMyDocuments;
+
+	public int originalLevelTheme;
 
 	public MainGUI mainGUIPrefab;
 
@@ -936,6 +940,10 @@ public class GameController : MonoBehaviour
 		{
 			this.player1Joy = true;
 		}
+		if (this.debugMode)
+		{
+			this.originalLevelTheme = this.levelTheme;
+		}
 		this.rnd = this.scriptObject.GetComponent<RandomSelection>();
 		this.loadLevel = this.scriptObject.GetComponent<LoadLevel>();
 		this.saveLoad = this.scriptObject.GetComponent<SaveLoad>();
@@ -1077,7 +1085,7 @@ public class GameController : MonoBehaviour
 		this.ChangeFontProtip();
 		if (!this.sessionDataBig.loaded && !this.debugMode)
 		{
-			if (this.usingMyDocuments && !this.consoleVersion)
+			if (this.usingMyDocuments && (!this.consoleVersion || this.fakeConsole))
 			{
 				string text2 = "/Streets of Rogue/";
 				string text3 = Application.persistentDataPath;
@@ -1219,7 +1227,7 @@ public class GameController : MonoBehaviour
 						{
 							if (!this.linuxVersion)
 							{
-								goto IL_11F8;
+								goto IL_121A;
 							}
 						}
 						try
@@ -1234,7 +1242,7 @@ public class GameController : MonoBehaviour
 						catch
 						{
 						}
-						IL_11F8:;
+						IL_121A:;
 					}
 					catch
 					{

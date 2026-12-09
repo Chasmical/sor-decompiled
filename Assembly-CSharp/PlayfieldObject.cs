@@ -254,6 +254,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public bool hiredHackerHacking;
 
+	public bool justStoppedOperating;
+
 	public int hasStatusText;
 
 	public bool nonLethal;
@@ -467,6 +469,7 @@ public class PlayfieldObject : NetworkBehaviour
 		this.hasTalkText = false;
 		this.hackingToolUsed = false;
 		this.hiredHackerHacking = false;
+		this.justStoppedOperating = false;
 		this.hasStatusText = 0;
 		this.nonLethal = false;
 		this.buttonsHaveTooltips = false;
@@ -2418,6 +2421,9 @@ public class PlayfieldObject : NetworkBehaviour
 				{
 					agent.statusEffects.StopInteractionsDead();
 				}
+				if (!this.gc.serverPlayer || agent.localPlayer || agent.isPlayer != 0)
+				{
+				}
 				if (this.gc.serverPlayer && !agent.localPlayer && agent.playerUniqueID != string.Empty && agent.playerUniqueID != null && !this.gc.loadLevel.switchingLevel && !this.gc.loadLevel.restartingGame)
 				{
 					if (agent.clientBeingKicked)
@@ -2663,7 +2669,7 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		try
 		{
-			if (this.spr.GetSpriteIdByName(this.objectName + "Broken") != 0 && this.objectName != "Window" && !component.noBrokenSprite)
+			if (this.spr.GetSpriteIdByName(this.objectName + "Broken") != 0 && this.objectName != "Window" && !component.noBrokenSprite && !this.gc.tileInfo.GetTileData(component.tr.position).water)
 			{
 				this.spr.SetSprite(this.objectName + "Broken");
 			}
@@ -3008,6 +3014,10 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			num *= (float)myItem.invItemCount;
 		}
+		if (this.interactingAgent != null && transactionType == "ArtOfTheDealSale" && this.interactingAgent.bigQuest == "Shopkeeper" && this.interactingAgent.objectMultExtraVars.bigQuestTarget1 == myItem.invItemName)
+		{
+			num /= 2f;
+		}
 		return this.determineMoneyCost((int)num, transactionType);
 	}
 
@@ -3188,6 +3198,9 @@ public class PlayfieldObject : NetworkBehaviour
 			num = 20f;
 			break;
 		case "PlayBadMusic":
+			num = 70f;
+			break;
+		case "PlayMayorEvidence":
 			num = 70f;
 			break;
 		case "BecomeUpperCruster":
@@ -3438,6 +3451,13 @@ public class PlayfieldObject : NetworkBehaviour
 				num5 = 10f;
 				num6 = 8f;
 				break;
+			case "FindAskMayorHatPercentage":
+				num2 = 20f;
+				num3 = 20f;
+				num4 = 10f;
+				num5 = 10f;
+				num6 = 8f;
+				break;
 			case "Joke":
 				num2 = 40f;
 				num3 = 20f;
@@ -3658,6 +3678,7 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 				else
 				{
+					this.justStoppedOperating = true;
 					this.firstTicks = 50;
 					this.StopInteraction();
 					myAgent.StopInteraction();
@@ -3687,6 +3708,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				try
 				{
+					this.justStoppedOperating = true;
 					Debug.LogError("Operating Bar Error 2");
 					this.firstTicks = 50;
 					this.StopInteraction();
@@ -3714,6 +3736,7 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 				catch
 				{
+					this.justStoppedOperating = true;
 					Debug.LogError("Error in Operating Bar 3");
 					this.gc.audioHandler.StopOnClients(myAgent, "Operating");
 					this.gc.audioHandler.StopOnClients(myAgent, "OperatingArrest");
@@ -3725,9 +3748,14 @@ public class PlayfieldObject : NetworkBehaviour
 					myAgent.mainGUI.StartCoroutine(myAgent.mainGUI.HideInterfaceAnim("OperatingBar"));
 					this.firstTicks = 0;
 					this.StopInteraction();
+					if (myAgent.interactingAgent == null)
+					{
+						myAgent.interactingAgent = this.playfieldObjectAgent;
+					}
 					myAgent.StopInteraction();
 				}
 			}
+			this.justStoppedOperating = false;
 		}
 		yield break;
 	}
@@ -3962,7 +3990,7 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public void StopInteraction(bool dontSend)
 	{
-		if (this.interactingAgent != null && this.interactingAgent.isOperating && this.interactingAgent.localPlayer && this.timeOperating <= 0.8f)
+		if (this.interactingAgent != null && this.interactingAgent.isOperating && this.interactingAgent.localPlayer && !this.justStoppedOperating && this.timeOperating <= 0.8f)
 		{
 			return;
 		}
@@ -4119,12 +4147,12 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				if (myDamage >= 10)
 				{
-					this.gc.ScreenShake(0.2f, 80f, Vector2.zero, agent);
+					this.gc.ScreenShake(0.2f, 80f, myAgent.tr.position, agent);
 					this.gc.FreezeFrames(1);
 				}
 				else if (myAgent.isPlayer > 0 && myAgent.localPlayer)
 				{
-					this.gc.ScreenShake(0.2f, 80f, Vector2.zero, agent);
+					this.gc.ScreenShake(0.2f, 80f, myAgent.tr.position, agent);
 					this.gc.FreezeFrames(1);
 				}
 			}
@@ -4137,7 +4165,7 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			if (myAgent.localPlayer || bulletAgent.localPlayer)
 			{
-				this.gc.ScreenShake(0.25f, 160f, Vector2.zero, bulletAgent);
+				this.gc.ScreenShake(0.25f, 160f, myAgent.tr.position, bulletAgent);
 				this.gc.FreezeFrames(2);
 			}
 			myAgent.rb.velocity = Vector2.zero;
@@ -4264,7 +4292,7 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 				if (objectReal3.damageTotal >= (float)objectReal3.damageThreshold && !objectReal3.dontDestroyImmediateOnClient)
 				{
-					this.gc.ScreenShake(0.2f, 80f, Vector2.zero, this.tickEndBullet.agent);
+					this.gc.ScreenShake(0.2f, 80f, this.tickEndBullet.agent.tr.position, this.tickEndBullet.agent);
 					this.gc.FreezeFrames(1);
 					this.DestroyMe();
 				}
@@ -4277,7 +4305,7 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 				if ((float)this.damageThisTick + objectReal3.damageTotal >= (float)objectReal3.damageThreshold && !objectReal3.dontDestroyImmediateOnClient)
 				{
-					this.gc.ScreenShake(0.2f, 80f, Vector2.zero, this.tickEndBullet.agent);
+					this.gc.ScreenShake(0.2f, 80f, this.tickEndBullet.agent.tr.position, this.tickEndBullet.agent);
 					this.gc.FreezeFrames(1);
 					this.DestroyMe();
 				}

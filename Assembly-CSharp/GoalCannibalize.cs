@@ -6,6 +6,8 @@ public class GoalCannibalize : Goal
 {
 	public Agent cannibalizingTarget;
 
+	public float attemptedCannibalizeTime;
+
 	public GoalCannibalize()
 	{
 		this.goalName = "Cannibalize";
@@ -47,6 +49,14 @@ public class GoalCannibalize : Goal
 				this.brain.TerminateSubgoalType(this, "PathToAgent");
 				this.brain.RemoveSubgoalType(this, "PathToAgent");
 				this.agent.movement.RotateToAgent(this.cannibalizingTarget);
+			}
+		}
+		if (!this.agent.currentlyCannibalizing)
+		{
+			this.attemptedCannibalizeTime += 1f;
+			if (this.attemptedCannibalizeTime >= 50f)
+			{
+				this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
 			}
 		}
 	}

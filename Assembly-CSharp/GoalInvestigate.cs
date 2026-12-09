@@ -46,6 +46,12 @@ public class GoalInvestigate : Goal
 			goalPathTo3.pathToPosition = this.agent.startingPosition;
 			this.brain.AddSubgoal(this, goalPathTo3);
 		}
+		else if (this.agent.investigation == 9)
+		{
+			GoalPathToAgent goalPathToAgent = new GoalPathToAgent();
+			goalPathToAgent.pathToAgent = this.agent.assignedAgent;
+			this.brain.AddSubgoal(this, goalPathToAgent);
+		}
 		this.agent.SetTraversable("AttackFlee");
 	}
 
@@ -140,6 +146,10 @@ public class GoalInvestigate : Goal
 			}
 			this.agent.fakeDead = true;
 			this.agent.DestroyLate();
+		}
+		if (this.agent.investigation == 9 && this.agent.assignedAgent.dead)
+		{
+			this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
 		}
 	}
 

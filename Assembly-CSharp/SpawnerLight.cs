@@ -13,6 +13,8 @@ public class SpawnerLight : Spawner
 
 	private Color32 homeColor;
 
+	private Color32 homeColorMayorVillage;
+
 	private Color32 whiteColor;
 
 	private Color32 redColor;
@@ -33,13 +35,25 @@ public class SpawnerLight : Spawner
 
 	private Color32 poolColor;
 
+	private Color32 poolColorLighter;
+
 	private Color32 zooColor;
 
 	private Color32 lightBlueColor;
 
+	private Color32 lightBlueColorMayorVillage;
+
 	private Color32 homeColorUptown;
 
 	private Color32 fireStationColor;
+
+	private Color32 arenaRingColor;
+
+	private Color32 lakeColor;
+
+	private Color32 privateClubColor;
+
+	private Color32 mallColor;
 
 	protected override void Awake()
 	{
@@ -63,10 +77,18 @@ public class SpawnerLight : Spawner
 		this.greenColor = new Color32(0, 159, 60, 200);
 		this.cyanGreenColor = new Color32(0, 180, 143, 200);
 		this.poolColor = new Color32(0, 213, byte.MaxValue, 85);
+		this.poolColorLighter = new Color32(144, 237, byte.MaxValue, 85);
 		this.zooColor = new Color32(0, byte.MaxValue, 181, 85);
 		this.lightBlueColor = new Color32(124, 151, 189, 180);
+		this.lightBlueColorMayorVillage = new Color32(44, 106, 193, 180);
 		this.homeColorUptown = new Color32(205, 173, 219, 85);
+		this.homeColorMayorVillage = new Color32(212, 122, 244, 160);
 		this.fireStationColor = new Color32(125, 87, 248, 111);
+		this.arenaRingColor = new Color32(69, 93, 116, 200);
+		this.arenaRingColor = new Color32(167, 76, 134, 200);
+		this.lakeColor = new Color32(0, 213, byte.MaxValue, 85);
+		this.privateClubColor = new Color32(163, 178, 110, 160);
+		this.mallColor = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 80);
 		if (!this.gc.serverPlayer)
 		{
 			this.spawned = true;
@@ -142,9 +164,13 @@ public class SpawnerLight : Spawner
 					component.lightReal2Color = this.labColor;
 					break;
 				case "HomeLight":
-					if (this.gc.levelTheme == 4 || this.gc.levelTheme == 5)
+					if (this.gc.levelTheme == 4)
 					{
 						component.lightReal2Color = this.homeColorUptown;
+					}
+					else if (this.gc.levelTheme == 5)
+					{
+						component.lightReal2Color = this.homeColorMayorVillage;
 					}
 					else
 					{
@@ -158,7 +184,14 @@ public class SpawnerLight : Spawner
 					component.lightReal2Color = this.whiteColor;
 					break;
 				case "HospitalLight":
-					component.lightReal2Color = this.whiteColor;
+					if (this.gc.levelTheme == 5)
+					{
+						component.lightReal2Color = this.homeColorMayorVillage;
+					}
+					else
+					{
+						component.lightReal2Color = this.whiteColor;
+					}
 					break;
 				case "BankLight":
 					component.lightReal2Color = this.whiteColor;
@@ -171,19 +204,45 @@ public class SpawnerLight : Spawner
 					component.fancyLight.Sprite = component.pointLightSpecial;
 					break;
 				case "PoolLight":
-					component.lightReal2Color = this.poolColor;
+					if (this.gc.levelTheme == 5)
+					{
+						component.lightReal2Color = this.poolColorLighter;
+					}
+					else
+					{
+						component.lightReal2Color = this.poolColor;
+					}
 					break;
 				case "ZooLight":
 					component.lightReal2Color = this.zooColor;
 					break;
 				case "PrivateClubLight":
-					component.lightReal2Color = this.homeColor;
+					component.lightReal2Color = this.privateClubColor;
 					break;
 				case "LightBlueLight":
-					component.lightReal2Color = this.lightBlueColor;
+					if (this.gc.levelTheme == 5)
+					{
+						component.lightReal2Color = this.lightBlueColorMayorVillage;
+					}
+					else
+					{
+						component.lightReal2Color = this.lightBlueColor;
+					}
 					break;
 				case "FireStationLight":
 					component.lightReal2Color = this.fireStationColor;
+					break;
+				case "ArenaRingLight":
+					component.lightReal2Color = this.arenaRingColor;
+					break;
+				case "LakeLight":
+					component.lightReal2Color = this.lakeColor;
+					break;
+				case "MallLight":
+					component.lightReal2Color = this.mallColor;
+					break;
+				case "TVStationLight":
+					component.lightReal2Color = this.mallColor;
 					break;
 				}
 			}

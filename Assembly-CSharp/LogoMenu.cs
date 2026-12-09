@@ -1,0 +1,189 @@
+﻿using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class LogoMenu : MonoBehaviour
+{
+	private GameController gc;
+
+	private Transform tr;
+
+	private Transform creditsTr;
+
+	private Transform tinyBuildLogoTr;
+
+	private Transform followButtonsTr;
+
+	private Transform copyrightTr;
+
+	private Transform versionNumberTr;
+
+	private Transform instructionTextTr;
+
+	private Image mainButtonsCover;
+
+	private void Start()
+	{
+		this.gc = GameController.gameController;
+		this.tr = base.GetComponent<RectTransform>();
+		this.creditsTr = this.gc.menuGUI.transform.Find("Credits").transform;
+		this.tinyBuildLogoTr = this.gc.menuGUI.transform.Find("tinyBuildLogo").transform;
+		this.followButtonsTr = this.gc.menuGUI.transform.Find("FollowButtons").transform;
+		this.copyrightTr = this.gc.menuGUI.transform.Find("CopyrightText").transform;
+		this.versionNumberTr = this.gc.versionText2.transform;
+		this.instructionTextTr = this.gc.menuGUI.transform.Find("InstructionText").transform;
+		this.mainButtonsCover = this.gc.menuGUI.transform.Find("MainButtonsCover").GetComponent<Image>();
+	}
+
+	public void LogoAnimation()
+	{
+		base.StartCoroutine(this.LogoAnimation2());
+	}
+
+	private IEnumerator LogoAnimation2()
+	{
+		for (;;)
+		{
+			yield return new WaitForSeconds(5f);
+			this.tr.localScale = new Vector3(3f, 3f, 1f);
+			this.tr.localPosition = new Vector3(0f, 180f, 0f);
+			this.creditsTr.localPosition = new Vector3(540f, -50f, 0f);
+			this.tinyBuildLogoTr.localPosition = new Vector3(1174f, -362f, 0f);
+			this.followButtonsTr.localPosition = new Vector3(-1296f, -99f, 0f);
+			this.copyrightTr.localPosition = new Vector3(1270f, -523f, 0f);
+			this.versionNumberTr.localPosition = new Vector3(-552f, -545f, 0f);
+			this.instructionTextTr.localPosition = new Vector3(-1020f, -480f, 0f);
+			this.mainButtonsCover.color = new Color32(0, 0, 0, byte.MaxValue);
+			float scaleTime = 0.5f;
+			while (scaleTime > 0f)
+			{
+				this.tr.localScale = new Vector3(1f + scaleTime * 4f, 1f + scaleTime * 4f, 1f);
+				scaleTime -= Time.deltaTime;
+				yield return null;
+			}
+			this.tr.localScale = new Vector3(1f, 1f, 1f);
+			float shakeTime = 0.75f;
+			float decreaseFactor = 1f;
+			while (shakeTime > 0f)
+			{
+				if (Time.timeScale != 0f)
+				{
+					this.tr.localPosition = new Vector3(global::UnityEngine.Random.Range(0f, shakeTime * 30f), 180f + global::UnityEngine.Random.Range(0f, shakeTime * 20f), 0f);
+					shakeTime -= Time.deltaTime * decreaseFactor;
+				}
+				yield return null;
+			}
+			this.tr.localPosition = new Vector3(0f, 180f, 0f);
+			yield return new WaitForSeconds(0.5f);
+			base.StartCoroutine(this.MoveMainMenu());
+			base.StartCoroutine(this.MoveCredits());
+			base.StartCoroutine(this.MoveTinyBuildLogo());
+			base.StartCoroutine(this.MoveFollowButtons());
+			base.StartCoroutine(this.MoveCopyright());
+			base.StartCoroutine(this.MoveVersionNumber());
+			base.StartCoroutine(this.MoveInstructionText());
+			base.StartCoroutine(this.RevealMainButtons());
+			while (this.tr.localPosition.y < 359f)
+			{
+				float newPos = Mathf.Lerp(this.tr.localPosition.y, 360f, 0.2f);
+				this.tr.localPosition = new Vector3(0f, newPos, 0f);
+				yield return null;
+			}
+			this.tr.localPosition = new Vector3(0f, 360f, 0f);
+			yield return new WaitForSeconds(1f);
+		}
+		yield break;
+	}
+
+	private IEnumerator MoveMainMenu()
+	{
+		yield return null;
+		yield break;
+	}
+
+	private IEnumerator MoveCredits()
+	{
+		while (this.creditsTr.localPosition.x > 1f)
+		{
+			float newPos = Mathf.Lerp(this.creditsTr.localPosition.x, 0f, 0.2f);
+			this.creditsTr.localPosition = new Vector3(newPos, -50f, 0f);
+			yield return null;
+		}
+		this.creditsTr.localPosition = new Vector3(0f, -50f, 0f);
+		yield break;
+	}
+
+	private IEnumerator MoveTinyBuildLogo()
+	{
+		while (this.tinyBuildLogoTr.localPosition.x > 635f)
+		{
+			float newPos = Mathf.Lerp(this.tinyBuildLogoTr.localPosition.x, 634f, 0.2f);
+			this.tinyBuildLogoTr.localPosition = new Vector3(newPos, -362f, 0f);
+			yield return null;
+		}
+		this.tinyBuildLogoTr.localPosition = new Vector3(634f, -362f, 0f);
+		yield break;
+	}
+
+	private IEnumerator MoveFollowButtons()
+	{
+		while (this.followButtonsTr.localPosition.x < -657f)
+		{
+			float newPos = Mathf.Lerp(this.followButtonsTr.localPosition.x, -656f, 0.2f);
+			this.followButtonsTr.localPosition = new Vector3(newPos, -99f, 0f);
+			yield return null;
+		}
+		this.followButtonsTr.localPosition = new Vector3(-656f, -99f, 0f);
+		yield break;
+	}
+
+	private IEnumerator MoveVersionNumber()
+	{
+		while (this.versionNumberTr.localPosition.x < -13f)
+		{
+			float newPos = Mathf.Lerp(this.versionNumberTr.localPosition.x, -12f, 0.2f);
+			this.versionNumberTr.localPosition = new Vector3(newPos, -545f, 0f);
+			yield return null;
+		}
+		this.versionNumberTr.localPosition = new Vector3(-12f, -545f, 0f);
+		yield break;
+	}
+
+	private IEnumerator MoveInstructionText()
+	{
+		while (this.instructionTextTr.localPosition.x < -631f)
+		{
+			float newPos = Mathf.Lerp(this.instructionTextTr.localPosition.x, -630f, 0.2f);
+			this.instructionTextTr.localPosition = new Vector3(newPos, -480f, 0f);
+			yield return null;
+		}
+		this.instructionTextTr.localPosition = new Vector3(-630f, -480f, 0f);
+		yield break;
+	}
+
+	private IEnumerator MoveCopyright()
+	{
+		while (this.copyrightTr.localPosition.x > 929f)
+		{
+			float newPos = Mathf.Lerp(this.copyrightTr.localPosition.x, 928f, 0.2f);
+			this.copyrightTr.localPosition = new Vector3(newPos, -523f, 0f);
+			yield return null;
+		}
+		this.copyrightTr.localPosition = new Vector3(928f, -523f, 0f);
+		yield break;
+	}
+
+	private IEnumerator RevealMainButtons()
+	{
+		float myColor = 255f;
+		while (myColor > 1f)
+		{
+			myColor = Mathf.Lerp(myColor, 0f, 0.2f);
+			this.mainButtonsCover.color = new Color32(0, 0, 0, (byte)myColor);
+			yield return null;
+		}
+		this.mainButtonsCover.color = new Color32(0, 0, 0, 0);
+		yield break;
+	}
+}

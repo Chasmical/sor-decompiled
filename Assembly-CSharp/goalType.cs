@@ -38,5 +38,6 @@ public enum goalType
 	RobotClean,
 	Bite,
 	Cannibalize,
-	GoGet
+	GoGet,
+	GetElectionResults
 }

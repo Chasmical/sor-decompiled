@@ -2328,7 +2328,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	{
 		this.gc.menuGUI.blackScreenCanvasGroup.blocksRaycasts = true;
 		this.gc.mainGUI.noInterfaceControl = true;
-		if (this.gc.consoleVersion)
+		if (this.gc.consoleVersion && !this.gc.fakeConsole)
 		{
 			while (!this.characterCreationScript.loadedCharacter)
 			{
@@ -2969,7 +2969,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				}
 			}
 		}
-		else
+		else if (interfaceType != "CreditsList")
 		{
 			if (!this.gc.loadCompleteEarly)
 			{

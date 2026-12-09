@@ -388,7 +388,7 @@ public class Spawner : MonoBehaviour
 				}
 			}
 		}
-		else if ((this.gc.levelTheme == 4 || this.gc.levelTheme == 5) && base.name == "Bartender")
+		else if (this.gc.levelTheme == 4 && base.name == "Bartender")
 		{
 			this.type = "Clerk";
 		}

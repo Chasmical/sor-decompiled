@@ -47,6 +47,16 @@ public class GoalFlee : Goal
 				this.brain.AddSubgoal(this, goalTattle);
 			}
 		}
+		if (this.agent.isMayor)
+		{
+			for (int j = 0; j < this.gc.agentList.Count; j++)
+			{
+				if (this.gc.agentList[j].guardingMayor)
+				{
+					this.gc.agentList[j].SetFollowing(this.agent);
+				}
+			}
+		}
 		if (!flag && !flag2 && !flag3)
 		{
 			GoalPathTo goalPathTo = new GoalPathTo();

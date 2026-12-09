@@ -25,6 +25,8 @@ public class Relationships : MonoBehaviour
 
 	public bool resettingAllRelationships;
 
+	private Agent cantAddStrikesAgent;
+
 	public bool joiningParty;
 
 	public bool lastSawGoalSpecial;
@@ -1019,6 +1021,7 @@ public class Relationships : MonoBehaviour
 		this.agent.objectMult.NetworkmustBeGuilty = otherAgent.objectMult.mustBeGuilty;
 		this.agent.objectMult.NetworkmustBeInnocent = otherAgent.objectMult.mustBeInnocent;
 		this.agent.objectMult.Networkrioter = otherAgent.objectMult.rioter;
+		this.agent.swimWaterID = otherAgent.swimWaterID;
 		this.CopyLooks(otherAgent);
 		this.agent.agentHitboxScript.hasSetup = true;
 		if (changeHealth)
@@ -1375,7 +1378,7 @@ public class Relationships : MonoBehaviour
 
 	public void AddStrikes(Agent otherAgent, int numStrikes)
 	{
-		if (!this.agent.dead)
+		if (!this.agent.dead && this.cantAddStrikesAgent != otherAgent)
 		{
 			Relationship relationship = this.RelList2[otherAgent.agentID];
 			int num = numStrikes;
@@ -1388,7 +1391,16 @@ public class Relationships : MonoBehaviour
 				relationship.relStrikes += num;
 			}
 			this.DetermineRel(otherAgent, relationship);
+			base.StartCoroutine(this.CantAddStrikes(otherAgent));
 		}
+	}
+
+	private IEnumerator CantAddStrikes(Agent myAgent)
+	{
+		this.cantAddStrikesAgent = myAgent;
+		yield return null;
+		this.cantAddStrikesAgent = null;
+		yield break;
 	}
 
 	public float GetRelHate(Agent otherAgent)
@@ -2637,7 +2649,7 @@ public class Relationships : MonoBehaviour
 					this.ProtectOwnedLight(otherAgent, relationship);
 				}
 			}
-			else if (this.agent.objectMult.modProtectsProperty == 0 && !otherAgent.dead && !otherAgent.invisible && !otherAgent.ghost && relationship.relTypeCode == relStatus.Annoyed && relationship.relStrikes > 1)
+			else if (this.agent.objectMult.modProtectsProperty == 0 && !otherAgent.dead && !otherAgent.invisible && !otherAgent.ghost && relationship.relTypeCode == relStatus.Annoyed && relationship.relStrikes > 1 && !this.agent.isMayor && !this.agent.guardingMayor)
 			{
 				if (flag || this.agent.brain.Goals[0].goalCode == goalType.Follow || this.agent.answeringDoor)
 				{
@@ -2741,7 +2753,7 @@ public class Relationships : MonoBehaviour
 							{
 								relStatus relTypeCode3 = agent.relationships.RelList2[otherAgent.agentID].relTypeCode;
 								relStatus relTypeCode4 = otherAgent.relationships.RelList2[agent.agentID].relTypeCode;
-								if ((relTypeCode4 == relStatus.Hostile || relTypeCode3 == relStatus.Hostile || (relTypeCode4 == relStatus.Submissive && otherAgent.enslavedByPlayer)) && relationship2.distance <= this.agent.LOSRange / agent.hardToSeeFromDistance && this.agent.movement.InVisionBoundsAgent(agent) && !agent.invisible && !agent.ghost && (otherAgent.challengedToFightAgentID != agent.UID || otherAgent.challengedToFight != 2) && (agent.challengedToFightAgentID != otherAgent.UID || agent.challengedToFight != 2) && agent.deadTime < 8f && (relTypeCode != relStatus.Loyal || (!agent.aboveTheLaw && !agent.upperCrusty) || !this.agent.enforcer) && (!this.agent.enforcer || otherAgent.statusEffects.IsInnocent(this.agent)) && this.agent.movement.HasLOSObject360(agent))
+								if ((relTypeCode4 == relStatus.Hostile || relTypeCode3 == relStatus.Hostile || (relTypeCode4 == relStatus.Submissive && otherAgent.enslavedByPlayer)) && relationship2.distance <= this.agent.LOSRange / agent.hardToSeeFromDistance && this.agent.movement.InVisionBoundsAgent(agent) && !agent.invisible && !agent.ghost && (otherAgent.challengedToFightAgentID != agent.UID || otherAgent.challengedToFight != 2) && (agent.challengedToFightAgentID != otherAgent.UID || agent.challengedToFight != 2) && agent.deadTime < 8f && (relTypeCode != relStatus.Loyal || (!agent.aboveTheLaw && !agent.upperCrusty) || !this.agent.enforcer) && (!this.agent.enforcer || otherAgent.statusEffects.IsInnocent(this.agent) || otherAgent.isMayor) && this.agent.movement.HasLOSObject360(agent))
 								{
 									this.SetRelHate(agent, 5);
 								}
@@ -2981,6 +2993,28 @@ public class Relationships : MonoBehaviour
 		return otherAgent.DetermineLuck(num2, "FindAskPercentage", doingCalculation);
 	}
 
+	public int FindAskMayorHatPercentage(Agent otherAgent, bool doingCalculation)
+	{
+		float num = 0f;
+		switch (this.GetRelCode(otherAgent))
+		{
+		case relStatus.Aligned:
+			num = 30f;
+			break;
+		case relStatus.Loyal:
+			num = 20f;
+			break;
+		case relStatus.Friendly:
+			num = 10f;
+			break;
+		case relStatus.Submissive:
+			num = 100f;
+			break;
+		}
+		int num2 = (int)num;
+		return otherAgent.DetermineLuck(num2, "FindAskMayorHatPercentage", doingCalculation);
+	}
+
 	public void ProtectOwned(Agent otherAgent, Relationship myRelationship)
 	{
 		relStatus relTypeCode = myRelationship.relTypeCode;
@@ -3014,7 +3048,7 @@ public class Relationships : MonoBehaviour
 				return;
 			}
 		}
-		if ((relTypeCode == relStatus.Neutral || (relTypeCode == relStatus.Annoyed && !this.agent.hasMugged)) && ((this.agent.ownerID != 0 && (((curTileData.owner == this.agent.ownerID || (this.agent.ownerID == 99 && curTileData.owner != 0)) && curTileData.chunkID == this.agent.startingChunk) || this.gc.levelShape == 2)) || (this.agent.gangLeader && otherAgent.isPlayer != 0 && (curTileData.owner == 0 || otherAgent.gangMugging == this.agent.gang)) || this.agent.copBot || this.agent.guardingMayor) && !this.agent.hasEmployer && !otherAgent.objectAgent && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (this.agent.brain.Goals[0].goalCode == goalType.Follow || myRelationship.distance > 0f))
+		if ((relTypeCode == relStatus.Neutral || (relTypeCode == relStatus.Annoyed && !this.agent.hasMugged)) && ((this.agent.ownerID != 0 && (((curTileData.owner == this.agent.ownerID || (this.agent.ownerID == 99 && curTileData.owner != 0)) && curTileData.chunkID == this.agent.startingChunk) || this.gc.levelShape == 2)) || (this.agent.gangLeader && otherAgent.isPlayer != 0 && (curTileData.owner == 0 || otherAgent.gangMugging == this.agent.gang)) || this.agent.copBot || (this.agent.guardingMayor && this.agent.objectMult.modProtectsProperty == 0)) && !this.agent.hasEmployer && !otherAgent.objectAgent && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (this.agent.brain.Goals[0].goalCode == goalType.Follow || myRelationship.distance > 0f))
 		{
 			bool flag2 = true;
 			bool flag3 = false;
@@ -3102,7 +3136,7 @@ public class Relationships : MonoBehaviour
 								}
 							}
 						}
-						else if (this.agent.guardingMayor)
+						else if (this.agent.guardingMayor && this.agent.objectMult.modProtectsProperty == 0)
 						{
 							if (!this.agent.SomeoneSaying("MugMayor") && myRelationship.annoyedCountdown > 0f)
 							{
@@ -3673,7 +3707,7 @@ public class Relationships : MonoBehaviour
 								this.agent.job = "Follow";
 								this.agent.jobCode = jobType.Follow;
 								this.agent.SetFollowing(otherAgent);
-								base.StartCoroutine(this.StopFollowing("Door"));
+								base.StartCoroutine(this.StopFollowing("Door", otherAgent));
 								if (this.agent.brain.Goals[0].goalCode != goalType.Battle && this.agent.brain.Goals[0].goalCode != goalType.Flee)
 								{
 									this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Search");
@@ -3725,7 +3759,7 @@ public class Relationships : MonoBehaviour
 				TileData curTileData = otherAgent.curTileData;
 				relStatus relTypeCode4 = this.RelList2[otherAgent.agentID].relTypeCode;
 				Door door2 = (Door)objectReal;
-				if (this.agent.ownerID != 0 && (this.agent.ownerID == num || this.agent.ownerID == 99) && this.agent.startingChunk == num2 && !door2.canComeIn && relTypeCode4 != relStatus.Friendly && relTypeCode4 != relStatus.Aligned && relTypeCode4 != relStatus.Loyal && this.GetRelHate(otherAgent) < 5f && relTypeCode4 != relStatus.Submissive && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (this.agent.objectMult.modProtectsProperty == 1 || objectReal.extraVar == 2 || (objectReal.prisonObject > 0 && otherAgent.startingChunk != this.agent.startingChunk)) && !this.agent.statusEffects.hasStatusEffect("HearingBlocked"))
+				if (this.agent.ownerID != 0 && (this.agent.ownerID == num || this.agent.ownerID == 99) && this.agent.startingChunk == num2 && !door2.canComeIn && relTypeCode4 != relStatus.Friendly && relTypeCode4 != relStatus.Aligned && relTypeCode4 != relStatus.Loyal && this.GetRelHate(otherAgent) < 5f && relTypeCode4 != relStatus.Submissive && (!door2.outsideDoor || otherAgent.startingChunk != this.agent.startingChunk) && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (this.agent.objectMult.modProtectsProperty == 1 || objectReal.extraVar == 2 || (objectReal.prisonObject > 0 && otherAgent.startingChunk != this.agent.startingChunk)) && !this.agent.statusEffects.hasStatusEffect("HearingBlocked"))
 				{
 					if (this.agent.mostRecentGoalCode == goalType.Guard)
 					{
@@ -3734,16 +3768,12 @@ public class Relationships : MonoBehaviour
 						{
 							flag16 = true;
 						}
-						if ((Vector2.Distance(this.agent.curPosition, affectedGameObject.transform.position) < 1.92f || this.agent.movement.HasLOSAgent(otherAgent)) && !flag16)
+						if ((Vector2.Distance(this.agent.curPosition, affectedGameObject.transform.position) < 1.92f || this.agent.movement.HasLOSAgent(otherAgent)) && !flag16 && this.agent.following == null)
 						{
-							this.SetRelHate(otherAgent, 5);
-							if (this.agent.following == null)
-							{
-								this.agent.job = "Follow";
-								this.agent.jobCode = jobType.Follow;
-								this.agent.SetFollowing(otherAgent);
-								base.StartCoroutine(this.StopFollowing("Door"));
-							}
+							this.agent.job = "Follow";
+							this.agent.jobCode = jobType.Follow;
+							this.agent.SetFollowing(otherAgent);
+							base.StartCoroutine(this.StopFollowing("DoorSetHate", otherAgent));
 						}
 					}
 					else
@@ -3763,7 +3793,7 @@ public class Relationships : MonoBehaviour
 		}
 	}
 
-	public IEnumerator StopFollowing(string followType)
+	public IEnumerator StopFollowing(string followType, Agent followingAgent)
 	{
 		this.agent.doorFollow = true;
 		int myTime = 0;
@@ -3795,6 +3825,21 @@ public class Relationships : MonoBehaviour
 				}
 				yield return null;
 			}
+			else if (followType == "DoorSetHate")
+			{
+				if (this.agent.following.invisible || this.agent.underBox)
+				{
+					this.agent.doorFollow = false;
+				}
+				else
+				{
+					if (this.agent.movement.HasLOSAgent(followingAgent))
+					{
+						this.SetRelHate(followingAgent, 5);
+					}
+					yield return new WaitForSeconds(0.1f);
+				}
+			}
 			else if (this.agent.following.invisible)
 			{
 				this.agent.doorFollow = false;
@@ -3805,7 +3850,7 @@ public class Relationships : MonoBehaviour
 			}
 			myTime++;
 		}
-		while (this.agent.doorFollow && ((followType == "Door" && myTime < 8) || (followType == "Hack" && gettingHacked)));
+		while (this.agent.doorFollow && ((followType == "Door" && myTime < 8) || (followType == "DoorSetHate" && myTime < 40) || (followType == "Hack" && gettingHacked)));
 		this.agent.SetFollowing(null);
 		this.agent.doorFollow = false;
 		if (this.agent.job == "Follow")

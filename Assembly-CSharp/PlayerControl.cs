@@ -1980,6 +1980,30 @@ public class PlayerControl : MonoBehaviour
 					this.gc.sessionDataBig.curLevelEndless = 11;
 					this.gc.loadLevel.NextLevel();
 				}
+				else if (Input.GetKeyDown(KeyCode.Keypad7))
+				{
+					this.gc.sessionDataBig.curLevel = 12;
+					this.gc.sessionDataBig.curLevelEndless = 12;
+					this.gc.loadLevel.NextLevel();
+				}
+				else if (Input.GetKeyDown(KeyCode.Keypad8))
+				{
+					this.gc.sessionDataBig.curLevel = 13;
+					this.gc.sessionDataBig.curLevelEndless = 13;
+					this.gc.loadLevel.NextLevel();
+				}
+				else if (Input.GetKeyDown(KeyCode.Keypad9))
+				{
+					this.gc.sessionDataBig.curLevel = 14;
+					this.gc.sessionDataBig.curLevelEndless = 14;
+					this.gc.loadLevel.NextLevel();
+				}
+				else if (Input.GetKeyDown(KeyCode.KeypadPlus))
+				{
+					this.gc.sessionDataBig.curLevel = 15;
+					this.gc.sessionDataBig.curLevelEndless = 15;
+					this.gc.loadLevel.NextLevel();
+				}
 			}
 			if (this.gc.demoMode)
 			{

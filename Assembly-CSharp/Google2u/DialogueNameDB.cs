@@ -76,7 +76,10 @@ namespace Google2u
 			"NA_PutMoneyTowardHome", "NA_PutMoneyTowardHomeSelf", "NA_PromotedToSupercop", "NA_CuredAddiction", "NA_FightChallenge", "NA_FightChallenge2", "NA_NotFair", "CopBot_Interact_1", "NA_CantMakeSpeech", "NA_MugMayor",
 			"NA_CantTeleportMayor", "NA_CantPutMoreMoneyTowardHome", "NA_CantGrillFud", "NA_CantOperateBarbecue", "ATMInstruction", "ATMItemStored", "Clerk_CantGiveBlood", "Clerk_GaveBlood", "Clerk_GaveEnoughBlood", "Clerk_BoughtHotelKey",
 			"Sign_InvestMoney", "Sign_InvestMoney2", "Sign_InvestMoney3", "NA_CantUseNecronomicon", "NA_RescueStart2", "NA_StockPrice", "ATMBeep", "OfficeDrone_OfferedOfficeDrone", "OfficeDrone_InteractB_1", "Clerk_CantGiveBloodPossessing",
-			"NA_CantRevivePossessing", "NA_PawnShopMachineOut", "CopBot_MayorTrigger", "hfghgfh", "hjytut"
+			"NA_CantRevivePossessing", "NA_PawnShopMachineOut", "CopBot_MayorTrigger", "Clerk_MayorComputerBroken", "Clerk_MayorDeadNoElection", "Clerk_MayorLostHat", "Clerk_MayorHatesPlayer", "Clerk_ElectionResultsIn", "Clerk_MayorNotReadyForResults", "Clerk_GetResultsAtPark",
+			"Clerk_ReadyToGiveResults", "Clerk_ReadyForElectionWinner", "Clerk_ElectionWinnerIs", "Clerk_MayorWonElection", "Mayor_WonElection", "Mayor_LostElection", "Mayor_GaveHat", "Mayor_NeedBadge", "Mayor_AskMayorHatFailed", "Sign_MayorOffice1",
+			"Sign_MayorOffice2", "Sign_MayorOffice3", "Sign_MayorOffice4", "NA_CantBorrowHighFloor", "MayorEvidence1", "MayorEvidence2", "MayorEvidence3", "NA_AngerAtMayor1", "NA_AngerAtMayor2", "NA_AngerAtMayor3",
+			"CopBotsReleased", "hfghgfh", "hjytut"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -832,6 +835,34 @@ namespace Google2u
 			NA_CantRevivePossessing,
 			NA_PawnShopMachineOut,
 			CopBot_MayorTrigger,
+			Clerk_MayorComputerBroken,
+			Clerk_MayorDeadNoElection,
+			Clerk_MayorLostHat,
+			Clerk_MayorHatesPlayer,
+			Clerk_ElectionResultsIn,
+			Clerk_MayorNotReadyForResults,
+			Clerk_GetResultsAtPark,
+			Clerk_ReadyToGiveResults,
+			Clerk_ReadyForElectionWinner,
+			Clerk_ElectionWinnerIs,
+			Clerk_MayorWonElection,
+			Mayor_WonElection,
+			Mayor_LostElection,
+			Mayor_GaveHat,
+			Mayor_NeedBadge,
+			Mayor_AskMayorHatFailed,
+			Sign_MayorOffice1,
+			Sign_MayorOffice2,
+			Sign_MayorOffice3,
+			Sign_MayorOffice4,
+			NA_CantBorrowHighFloor,
+			MayorEvidence1,
+			MayorEvidence2,
+			MayorEvidence3,
+			NA_AngerAtMayor1,
+			NA_AngerAtMayor2,
+			NA_AngerAtMayor3,
+			CopBotsReleased,
 			hfghgfh,
 			hjytut
 		}

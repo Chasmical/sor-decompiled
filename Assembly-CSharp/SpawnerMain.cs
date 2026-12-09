@@ -1278,6 +1278,10 @@ public class SpawnerMain : MonoBehaviour
 				{
 					gameObject.transform.localScale = new Vector3(2f, 2f, 2f);
 				}
+				else
+				{
+					gameObject.transform.localScale = Vector3.one;
+				}
 				bullet.myParticleScale = gameObject.transform.localScale.x;
 			}
 			bullet.particles = gameObject;
@@ -1332,6 +1336,10 @@ public class SpawnerMain : MonoBehaviour
 				{
 					gameObject2.transform.localScale = new Vector3(2f, 2f, 2f);
 				}
+				else
+				{
+					gameObject2.transform.localScale = Vector3.one;
+				}
 				bullet.myParticleScale = gameObject2.transform.localScale.x;
 			}
 			bullet.particles = gameObject2;
@@ -1379,6 +1387,10 @@ public class SpawnerMain : MonoBehaviour
 				{
 					gameObject3.transform.localScale = new Vector3(2f, 2f, 2f);
 				}
+				else
+				{
+					gameObject3.transform.localScale = Vector3.one;
+				}
 				bullet.myParticleScale = gameObject3.transform.localScale.x;
 			}
 			bullet.particles = gameObject3;
@@ -1405,6 +1417,10 @@ public class SpawnerMain : MonoBehaviour
 				else if (agent.statusEffects.hasTrait("BigBullets"))
 				{
 					gameObject4.transform.localScale = new Vector3(2f, 2f, 2f);
+				}
+				else
+				{
+					gameObject4.transform.localScale = Vector3.one;
 				}
 				bullet.myParticleScale = gameObject4.transform.localScale.x;
 			}
@@ -1491,6 +1507,10 @@ public class SpawnerMain : MonoBehaviour
 				if (x6 != 1f && !flag2)
 				{
 					gameObject6.transform.localScale = new Vector3(x6, x6, x6);
+				}
+				else
+				{
+					gameObject6.transform.localScale = Vector3.one;
 				}
 				bullet.myParticleScale = gameObject6.transform.localScale.x;
 			}
@@ -1639,6 +1659,10 @@ public class SpawnerMain : MonoBehaviour
 				else if (agent.statusEffects.hasTrait("BigBullets"))
 				{
 					gameObject8.transform.localScale = new Vector3(2f, 2f, 2f);
+				}
+				else
+				{
+					gameObject8.transform.localScale = Vector3.one;
 				}
 			}
 			bullet.particles = gameObject8;

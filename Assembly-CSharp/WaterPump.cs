@@ -42,7 +42,7 @@ public class WaterPump : ObjectReal
 	{
 		base.Start();
 		base.StartCoroutine(base.RemoveIfNextToObject());
-		if (this.gc.levelTheme == 4)
+		if (this.gc.levelTheme == 4 || this.gc.levelTheme == 5)
 		{
 			base.StartCoroutine(this.FindPools());
 		}

@@ -1240,6 +1240,13 @@ public class AgentHitbox : MonoBehaviour
 				this.agentBodyStrings.Add(this.agent.agentOriginalName + text);
 				text2 = "EyesZombie";
 			}
+			else if (this.agent.objectMultExtraVars.defaultGoalCode == goalType.Swim || this.agent.defaultSwimming)
+			{
+				this.agentBodyStrings.Add("ShapeShifter" + text);
+				this.agent.shirtless = true;
+				this.agent.pantsless = true;
+				this.agent.defaultSwimming = true;
+			}
 			else
 			{
 				if (this.gc.chineseVersion)
@@ -1655,25 +1662,32 @@ public class AgentHitbox : MonoBehaviour
 
 	public void SetCantShowHairUnderHeadPiece()
 	{
-		this.cantShowHairUnderHeadPiece = false;
-		foreach (RandomElement randomElement in this.rnd.randomListTableStatic["CantShowUnderHeadPiece"].elementList)
+		try
 		{
-			if (randomElement.rName == this.hairType)
+			this.cantShowHairUnderHeadPiece = false;
+			foreach (RandomElement randomElement in this.rnd.randomListTableStatic["CantShowUnderHeadPiece"].elementList)
 			{
-				this.cantShowHairUnderHeadPiece = true;
-				break;
+				if (randomElement.rName == this.hairType)
+				{
+					this.cantShowHairUnderHeadPiece = true;
+					break;
+				}
+			}
+			foreach (RandomElement randomElement2 in this.rnd.randomListTableStatic["NotHairStyles"].elementList)
+			{
+				if (randomElement2.rName == this.hairType)
+				{
+					if (randomElement2.rName != "Hoodie" && randomElement2.rName != "AssassinMask")
+					{
+						this.notHairStyle2 = true;
+					}
+					break;
+				}
 			}
 		}
-		foreach (RandomElement randomElement2 in this.rnd.randomListTableStatic["NotHairStyles"].elementList)
+		catch
 		{
-			if (randomElement2.rName == this.hairType)
-			{
-				if (randomElement2.rName != "Hoodie" && randomElement2.rName != "AssassinMask")
-				{
-					this.notHairStyle2 = true;
-				}
-				break;
-			}
+			Debug.LogError("Error in SetCantShowHairUnderHeadPiece for " + this.agent);
 		}
 	}
 
@@ -2474,6 +2488,13 @@ public class AgentHitbox : MonoBehaviour
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + "S"));
 			}
+			else if (this.agent.objectMultExtraVars.defaultGoalCode == goalType.Swim || this.agent.defaultSwimming)
+			{
+				this.bodyWB.SetSprite(this.body.GetSpriteIdByName("ShapeShifterS"));
+				this.agent.shirtless = true;
+				this.agent.pantsless = true;
+				this.agent.defaultSwimming = true;
+			}
 			else if (this.gc.chineseVersion)
 			{
 				if (this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "Thief")
@@ -2568,6 +2589,13 @@ public class AgentHitbox : MonoBehaviour
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + text2));
 			}
+			else if (this.agent.objectMultExtraVars.defaultGoalCode == goalType.Swim || this.agent.defaultSwimming)
+			{
+				this.bodyWB.SetSprite(this.body.GetSpriteIdByName("ShapeShifterS"));
+				this.agent.shirtless = true;
+				this.agent.pantsless = true;
+				this.agent.defaultSwimming = true;
+			}
 			else if (this.gc.chineseVersion)
 			{
 				if (this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "Thief")
@@ -2635,6 +2663,13 @@ public class AgentHitbox : MonoBehaviour
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + "E"));
 			}
+			else if (this.agent.objectMultExtraVars.defaultGoalCode == goalType.Swim || this.agent.defaultSwimming)
+			{
+				this.bodyWB.SetSprite(this.body.GetSpriteIdByName("ShapeShifterS"));
+				this.agent.shirtless = true;
+				this.agent.pantsless = true;
+				this.agent.defaultSwimming = true;
+			}
 			else if (this.gc.chineseVersion)
 			{
 				if (this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "Thief")
@@ -2697,6 +2732,13 @@ public class AgentHitbox : MonoBehaviour
 			else if (this.agent.agentName == "Zombie")
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + "SE"));
+			}
+			else if (this.agent.objectMultExtraVars.defaultGoalCode == goalType.Swim || this.agent.defaultSwimming)
+			{
+				this.bodyWB.SetSprite(this.body.GetSpriteIdByName("ShapeShifterS"));
+				this.agent.shirtless = true;
+				this.agent.pantsless = true;
+				this.agent.defaultSwimming = true;
 			}
 			else if (this.gc.chineseVersion)
 			{
@@ -3070,7 +3112,7 @@ public class AgentHitbox : MonoBehaviour
 					{
 						agent.Damage(this.agent, fromClient);
 					}
-					this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.agent);
+					this.gc.ScreenShake(0.25f, 160f, this.agent.tr.position, this.agent);
 					if ((this.agent.isPlayer > 0 && this.agent.localPlayer) || (agent.isPlayer > 0 && agent.localPlayer))
 					{
 						this.gc.FreezeFrames(2);
@@ -3105,15 +3147,15 @@ public class AgentHitbox : MonoBehaviour
 						{
 							if (agent.damagedAmount >= 20)
 							{
-								this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.agent);
+								this.gc.ScreenShake(0.25f, 160f, this.agent.tr.position, this.agent);
 							}
 							else if (agent.justDied)
 							{
-								this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.agent);
+								this.gc.ScreenShake(0.25f, 160f, this.agent.tr.position, this.agent);
 							}
 							else
 							{
-								this.gc.ScreenShake(0.2f, 80f, Vector2.zero, this.agent);
+								this.gc.ScreenShake(0.2f, 80f, this.agent.tr.position, this.agent);
 							}
 							this.gc.FreezeFrames(1);
 						}
@@ -3157,7 +3199,7 @@ public class AgentHitbox : MonoBehaviour
 					}
 					if ((this.agent.isPlayer > 0 && this.agent.localPlayer) || (agent.isPlayer > 0 && agent.localPlayer))
 					{
-						this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.agent);
+						this.gc.ScreenShake(0.25f, 160f, this.agent.tr.position, this.agent);
 						this.gc.FreezeFrames(1);
 					}
 					this.gc.audioHandler.Play(this.agent, "MeleeHitAgentSmall");
@@ -3214,7 +3256,7 @@ public class AgentHitbox : MonoBehaviour
 			if (this.agent.isPlayer == 0 && !this.agent.ghost && this.gc.serverPlayer && !this.agent.movement.knockBackBumpedRecently)
 			{
 				Agent agent = other.GetComponent<ObjectSprite>().agent;
-				if (agent.isPlayer == 0 && !agent.dead && !this.agent.dead && !agent.objectMultExtra.hidden && !this.agent.objectMultExtra.hidden && !agent.sleeping && !this.agent.sleeping && agent.objectMultExtra.sittingDir == 0 && this.agent.objectMultExtra.sittingDir == 0 && !agent.hasGettingBitByAgent && !this.agent.hasGettingBitByAgent && !agent.hasGettingArrestedByAgent && !this.agent.hasGettingArrestedByAgent && this.agent.mostRecentGoalCode != goalType.Battle && agent.mostRecentGoalCode != goalType.Battle && this.agent.mostRecentGoalCode != goalType.Flee && agent.mostRecentGoalCode != goalType.Flee && this.agent.mostRecentGoalCode != goalType.FleeDanger && agent.mostRecentGoalCode != goalType.FleeDanger && this.agent.brain.active && agent.brain.active && agent.brain.Goals.Count > 0 && this.agent.brain.Goals.Count > 0 && agent.brain.Goals[0].goalCode != goalType.Guard && this.agent.brain.Goals[0].goalCode != goalType.Guard && (agent.brain.Goals[0].goalCode != goalType.DoJob || this.agent.brain.Goals[0].goalCode == goalType.DoJob) && (agent.brain.Goals[0].goalCode == goalType.DoJob || this.agent.brain.Goals[0].goalCode != goalType.DoJob) && agent.brain.Goals[0].goalCode != goalType.Interact && this.agent.brain.Goals[0].goalCode != goalType.Interact)
+				if (agent.isPlayer == 0 && !agent.dead && !this.agent.dead && !agent.objectMultExtra.hidden && !this.agent.objectMultExtra.hidden && !agent.sleeping && !this.agent.sleeping && agent.objectMultExtra.sittingDir == 0 && this.agent.objectMultExtra.sittingDir == 0 && !agent.hasGettingBitByAgent && !this.agent.hasGettingBitByAgent && !agent.hasGettingArrestedByAgent && !this.agent.hasGettingArrestedByAgent && this.agent.mostRecentGoalCode != goalType.Battle && agent.mostRecentGoalCode != goalType.Battle && this.agent.mostRecentGoalCode != goalType.Flee && agent.mostRecentGoalCode != goalType.Flee && this.agent.mostRecentGoalCode != goalType.FleeDanger && agent.mostRecentGoalCode != goalType.FleeDanger && !this.agent.cantBump && !agent.cantBump && this.agent.brain.active && agent.brain.active && agent.brain.Goals.Count > 0 && this.agent.brain.Goals.Count > 0 && agent.brain.Goals[0].goalCode != goalType.Guard && this.agent.brain.Goals[0].goalCode != goalType.Guard && (agent.brain.Goals[0].goalCode != goalType.DoJob || this.agent.brain.Goals[0].goalCode == goalType.DoJob) && (agent.brain.Goals[0].goalCode == goalType.DoJob || this.agent.brain.Goals[0].goalCode != goalType.DoJob) && agent.brain.Goals[0].goalCode != goalType.Interact && this.agent.brain.Goals[0].goalCode != goalType.Interact)
 				{
 					if (this.agent.justKnocked > 0f || this.agent.blockedByDoor)
 					{
