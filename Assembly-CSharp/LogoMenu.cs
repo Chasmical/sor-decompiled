@@ -9,6 +9,8 @@ public class LogoMenu : MonoBehaviour
 
 	private Transform tr;
 
+	private Transform logoBlockerTr;
+
 	private Transform creditsTr;
 
 	private Transform tinyBuildLogoTr;
@@ -23,10 +25,13 @@ public class LogoMenu : MonoBehaviour
 
 	private Image mainButtonsCover;
 
+	public bool finishedAnimation;
+
 	private void Start()
 	{
 		this.gc = GameController.gameController;
 		this.tr = base.GetComponent<RectTransform>();
+		this.logoBlockerTr = this.gc.menuGUI.transform.Find("LogoBlocker").transform;
 		this.creditsTr = this.gc.menuGUI.transform.Find("Credits").transform;
 		this.tinyBuildLogoTr = this.gc.menuGUI.transform.Find("tinyBuildLogo").transform;
 		this.followButtonsTr = this.gc.menuGUI.transform.Find("FollowButtons").transform;
@@ -34,6 +39,8 @@ public class LogoMenu : MonoBehaviour
 		this.versionNumberTr = this.gc.versionText2.transform;
 		this.instructionTextTr = this.gc.menuGUI.transform.Find("InstructionText").transform;
 		this.mainButtonsCover = this.gc.menuGUI.transform.Find("MainButtonsCover").GetComponent<Image>();
+		this.mainButtonsCover.raycastTarget = false;
+		this.finishedAnimation = true;
 	}
 
 	public void LogoAnimation()
@@ -43,56 +50,79 @@ public class LogoMenu : MonoBehaviour
 
 	private IEnumerator LogoAnimation2()
 	{
-		for (;;)
+		this.logoBlockerTr.gameObject.SetActive(true);
+		while (!this.gc.menuGUI.onMenu)
 		{
-			yield return new WaitForSeconds(5f);
-			this.tr.localScale = new Vector3(3f, 3f, 1f);
-			this.tr.localPosition = new Vector3(0f, 180f, 0f);
-			this.creditsTr.localPosition = new Vector3(540f, -50f, 0f);
-			this.tinyBuildLogoTr.localPosition = new Vector3(1174f, -362f, 0f);
-			this.followButtonsTr.localPosition = new Vector3(-1296f, -99f, 0f);
-			this.copyrightTr.localPosition = new Vector3(1270f, -523f, 0f);
-			this.versionNumberTr.localPosition = new Vector3(-552f, -545f, 0f);
-			this.instructionTextTr.localPosition = new Vector3(-1020f, -480f, 0f);
-			this.mainButtonsCover.color = new Color32(0, 0, 0, byte.MaxValue);
-			float scaleTime = 0.5f;
-			while (scaleTime > 0f)
-			{
-				this.tr.localScale = new Vector3(1f + scaleTime * 4f, 1f + scaleTime * 4f, 1f);
-				scaleTime -= Time.deltaTime;
-				yield return null;
-			}
-			this.tr.localScale = new Vector3(1f, 1f, 1f);
-			float shakeTime = 0.75f;
-			float decreaseFactor = 1f;
-			while (shakeTime > 0f)
-			{
-				if (Time.timeScale != 0f)
-				{
-					this.tr.localPosition = new Vector3(global::UnityEngine.Random.Range(0f, shakeTime * 30f), 180f + global::UnityEngine.Random.Range(0f, shakeTime * 20f), 0f);
-					shakeTime -= Time.deltaTime * decreaseFactor;
-				}
-				yield return null;
-			}
-			this.tr.localPosition = new Vector3(0f, 180f, 0f);
-			yield return new WaitForSeconds(0.5f);
-			base.StartCoroutine(this.MoveMainMenu());
-			base.StartCoroutine(this.MoveCredits());
-			base.StartCoroutine(this.MoveTinyBuildLogo());
-			base.StartCoroutine(this.MoveFollowButtons());
-			base.StartCoroutine(this.MoveCopyright());
-			base.StartCoroutine(this.MoveVersionNumber());
-			base.StartCoroutine(this.MoveInstructionText());
-			base.StartCoroutine(this.RevealMainButtons());
-			while (this.tr.localPosition.y < 359f)
-			{
-				float newPos = Mathf.Lerp(this.tr.localPosition.y, 360f, 0.2f);
-				this.tr.localPosition = new Vector3(0f, newPos, 0f);
-				yield return null;
-			}
-			this.tr.localPosition = new Vector3(0f, 360f, 0f);
-			yield return new WaitForSeconds(1f);
+			yield return null;
 		}
+		if (!this.gc.debugMode && !this.gc.sessionDataBig.playedLogoMenuAnimation)
+		{
+			this.versionNumberTr.localPosition = new Vector3(-552f, -545f, 0f);
+			this.gc.sessionDataBig.playedLogoMenuAnimation = true;
+		}
+		else
+		{
+			this.logoBlockerTr.gameObject.SetActive(false);
+			this.finishedAnimation = true;
+			this.mainButtonsCover.raycastTarget = false;
+			this.gc.musicPlayer.clip = this.gc.audioHandler.musicTrackRealList[23];
+			this.gc.audioHandler.MusicPlay();
+		}
+		yield return new WaitForSeconds(0.5f);
+		this.finishedAnimation = false;
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "TitleScreenLogo");
+		this.logoBlockerTr.gameObject.SetActive(false);
+		this.tr.localScale = new Vector3(3f, 3f, 1f);
+		this.tr.localPosition = new Vector3(0f, 180f, 0f);
+		this.creditsTr.localPosition = new Vector3(540f, -50f, 0f);
+		this.tinyBuildLogoTr.localPosition = new Vector3(1174f, -362f, 0f);
+		this.followButtonsTr.localPosition = new Vector3(-1296f, -99f, 0f);
+		this.copyrightTr.localPosition = new Vector3(1270f, -523f, 0f);
+		this.versionNumberTr.localPosition = new Vector3(-552f, -545f, 0f);
+		this.instructionTextTr.localPosition = new Vector3(-1020f, -480f, 0f);
+		this.mainButtonsCover.color = new Color32(0, 0, 0, byte.MaxValue);
+		this.mainButtonsCover.raycastTarget = true;
+		float scaleTime = 0.5f;
+		while (scaleTime > 0f)
+		{
+			this.tr.localScale = new Vector3(1f + scaleTime * 4f, 1f + scaleTime * 4f, 1f);
+			scaleTime -= Time.deltaTime;
+			yield return null;
+		}
+		this.tr.localScale = new Vector3(1f, 1f, 1f);
+		float shakeTime = 0.75f;
+		float decreaseFactor = 1f;
+		while (shakeTime > 0f)
+		{
+			if (Time.timeScale != 0f)
+			{
+				this.tr.localPosition = new Vector3(global::UnityEngine.Random.Range(0f, shakeTime * 30f), 180f + global::UnityEngine.Random.Range(0f, shakeTime * 20f), 0f);
+				shakeTime -= Time.deltaTime * decreaseFactor;
+			}
+			yield return null;
+		}
+		this.tr.localPosition = new Vector3(0f, 180f, 0f);
+		yield return new WaitForSeconds(0.5f);
+		this.gc.musicPlayer.clip = this.gc.audioHandler.musicTrackRealList[23];
+		this.gc.audioHandler.MusicPlay();
+		this.finishedAnimation = true;
+		this.mainButtonsCover.raycastTarget = false;
+		base.StartCoroutine(this.MoveMainMenu());
+		base.StartCoroutine(this.MoveCredits());
+		base.StartCoroutine(this.MoveTinyBuildLogo());
+		base.StartCoroutine(this.MoveFollowButtons());
+		base.StartCoroutine(this.MoveCopyright());
+		base.StartCoroutine(this.MoveVersionNumber());
+		base.StartCoroutine(this.MoveInstructionText());
+		base.StartCoroutine(this.RevealMainButtons());
+		while (this.tr.localPosition.y < 359f)
+		{
+			float newPos = Mathf.Lerp(this.tr.localPosition.y, 360f, 0.2f);
+			this.tr.localPosition = new Vector3(0f, newPos, 0f);
+			yield return null;
+		}
+		this.tr.localPosition = new Vector3(0f, 360f, 0f);
+		yield return new WaitForSeconds(1f);
 		yield break;
 	}
 

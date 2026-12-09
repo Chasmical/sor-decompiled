@@ -19,6 +19,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public GameObject objectAgentPrefab;
 
+	public GameObject agentPlayerPrefab;
+
 	public Bullet bulletPrefab;
 
 	public Bullet bulletNormalPrefab;
@@ -395,6 +397,7 @@ public class SpawnerMain : MonoBehaviour
 		this.dizzyStarsPrefab.CreatePool(30);
 		this.dizzyBStarsPrefab.CreatePool(30);
 		this.stateIndicatorPrefab.CreatePool(20);
+		this.agentHealthBarPrefab.CreatePool(150);
 		this.soundHelperPrefab.CreatePool(50);
 		this.statusEffectDisplayPiecePrefab.CreatePool(10);
 		this.particleAirParticlesPrefab.CreatePool(10);
@@ -511,10 +514,10 @@ public class SpawnerMain : MonoBehaviour
 		}
 		if (playerColor != 0)
 		{
-			gameObject = this.agentPrefab;
+			gameObject = this.agentPlayerPrefab;
 		}
 		GameObject gameObject2;
-		if (this.gc.agentPools)
+		if (this.gc.agentPools && playerColor == 0)
 		{
 			gameObject2 = this.gc.poolsScene.SpawnAgent(agentType, vector);
 		}
@@ -553,6 +556,9 @@ public class SpawnerMain : MonoBehaviour
 			component.transform.Find("InteractionHelper").gameObject.SetActive(false);
 		}
 		component.agentID = this.gc.agentCount++;
+		component.StartCoroutine(component.JustSpawned());
+		component2.SetupRelationshipList();
+		component2.SetupRelationshipList2();
 		if (!flag)
 		{
 			component.objectSprite.agentColorDirty = true;
@@ -561,7 +567,6 @@ public class SpawnerMain : MonoBehaviour
 		{
 			component.SetupAgentStats(string.Empty);
 		}
-		component.StartCoroutine(component.JustSpawned());
 		if (flag)
 		{
 			if (!(assignedFire != null))
@@ -574,8 +579,6 @@ public class SpawnerMain : MonoBehaviour
 		{
 			component.hologramTime = 30f;
 		}
-		component2.SetupRelationshipList();
-		component2.SetupRelationshipList2();
 		base.StartCoroutine(this.SetRelsLate(component, component2));
 		if (!multPlayer)
 		{
@@ -618,7 +621,21 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (this.gc.serverPlayer && this.gc.levelType != "HomeBase")
 			{
-				NetworkServer.Spawn(gameObject2);
+				if (this.gc.agentPools)
+				{
+					if (playerColor != 0)
+					{
+						NetworkServer.Spawn(gameObject2);
+					}
+					else if (!component.objectAgent)
+					{
+						NetworkServer.Spawn(gameObject2, this.gc.poolsScene.agentAssetId);
+					}
+				}
+				else
+				{
+					NetworkServer.Spawn(gameObject2);
+				}
 			}
 		}
 		if (spawnType != string.Empty && spawnType != null)
@@ -635,6 +652,23 @@ public class SpawnerMain : MonoBehaviour
 			component.RecycleStart();
 		}
 		return component;
+	}
+
+	private IEnumerator Testt(GameObject agentInstance)
+	{
+		Agent myAgent = agentInstance.GetComponent<Agent>();
+		yield return null;
+		NetworkServer.Spawn(agentInstance, this.gc.poolsScene.agentAssetId);
+		Debug.LogError(string.Concat(new object[]
+		{
+			"2: ",
+			agentInstance.GetComponent<NetworkIdentity>().netId,
+			" - ",
+			agentInstance,
+			" - ",
+			myAgent.objectNetID
+		}));
+		yield break;
 	}
 
 	private IEnumerator SetRelsLate(Agent agent, Relationships rel)
@@ -1121,7 +1155,14 @@ public class SpawnerMain : MonoBehaviour
 		component.NetworkstartingObjectSprite = component.objectName;
 		if (this.gc.multiplayerMode && this.gc.serverPlayer && !component.simpleObject)
 		{
-			NetworkServer.Spawn(gameObject);
+			if (this.gc.objectPools)
+			{
+				NetworkServer.Spawn(gameObject, gameObject.GetComponent<NetworkIdentity>().assetId);
+			}
+			else
+			{
+				NetworkServer.Spawn(gameObject);
+			}
 			if (this.gc.loadCompleteReally)
 			{
 				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
@@ -1667,39 +1708,59 @@ public class SpawnerMain : MonoBehaviour
 			}
 			bullet.particles = gameObject8;
 		}
-		if (this.gc.challenges.Contains("RogueVision") && bullet.agent != null)
+		MeshRenderer component8 = bullet.spr.GetComponent<MeshRenderer>();
+		if (this.gc.challenges.Contains("RogueVision"))
 		{
-			if (!bullet.agent.rogueVisionInvisible)
+			if (bullet.agent != null)
 			{
-				bullet.spr.GetComponent<MeshRenderer>().enabled = true;
-				if (bullet.lightTemp != null)
+				if (!bullet.agent.rogueVisionInvisible)
 				{
-					bullet.lightTemp.tr.Find("LightFancy").GetComponent<MeshRenderer>().enabled = true;
+					component8.enabled = true;
+					if (bullet.lightTemp != null)
+					{
+						bullet.lightTemp.tr.Find("LightFancy").GetComponent<MeshRenderer>().enabled = true;
+					}
+					if (bullet.lightReal != null)
+					{
+						bullet.lightReal.gameObject.SetActive(true);
+					}
+					if (bullet.particles != null)
+					{
+						bullet.particles.gameObject.SetActive(true);
+					}
 				}
-				if (bullet.lightReal != null)
+				else
 				{
-					bullet.lightReal.gameObject.SetActive(true);
-				}
-				if (bullet.particles != null)
-				{
-					bullet.particles.gameObject.SetActive(true);
+					component8.enabled = false;
+					if (bullet.lightTemp != null)
+					{
+						bullet.lightTemp.tr.Find("LightFancy").GetComponent<MeshRenderer>().enabled = false;
+					}
+					if (bullet.lightReal != null)
+					{
+						bullet.lightReal.gameObject.SetActive(false);
+					}
+					if (bullet.particles != null)
+					{
+						bullet.particles.gameObject.SetActive(false);
+					}
 				}
 			}
-			else
+		}
+		else if (!component8.enabled)
+		{
+			component8.enabled = true;
+			if (bullet.lightTemp != null)
 			{
-				bullet.spr.GetComponent<MeshRenderer>().enabled = false;
-				if (bullet.lightTemp != null)
-				{
-					bullet.lightTemp.tr.Find("LightFancy").GetComponent<MeshRenderer>().enabled = false;
-				}
-				if (bullet.lightReal != null)
-				{
-					bullet.lightReal.gameObject.SetActive(false);
-				}
-				if (bullet.particles != null)
-				{
-					bullet.particles.gameObject.SetActive(false);
-				}
+				bullet.lightTemp.tr.Find("LightFancy").GetComponent<MeshRenderer>().enabled = true;
+			}
+			if (bullet.lightReal != null)
+			{
+				bullet.lightReal.gameObject.SetActive(true);
+			}
+			if (bullet.particles != null)
+			{
+				bullet.particles.gameObject.SetActive(true);
 			}
 		}
 		return bullet;
@@ -2089,7 +2150,7 @@ public class SpawnerMain : MonoBehaviour
 			base.StartCoroutine(this.SetFireAngleLate(fire3));
 			if (this.gc.multiplayerMode && this.gc.serverPlayer)
 			{
-				NetworkServer.Spawn(fire3.gameObject);
+				NetworkServer.Spawn(fire3.gameObject, fire3.GetComponent<NetworkIdentity>().assetId);
 			}
 			return fire3;
 		}
@@ -2166,8 +2227,26 @@ public class SpawnerMain : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Gas SourceObject Error: " + sourceObject);
-				danger.DestroyMe(false);
+				Debug.LogError(string.Concat(new object[] { "Gas SourceObject Error: ", sourceObject, " - ", sourceObject.startingChunkReal, " - ", danger }));
+				try
+				{
+					danger.DestroyMe(false);
+				}
+				catch
+				{
+					Debug.LogError("Error destroying myDanger");
+					try
+					{
+						global::UnityEngine.Object.Destroy(danger.gameObject);
+					}
+					catch
+					{
+					}
+				}
+			}
+			if (sourceObject != null && sourceObject.objectName == "GasVent" && danger == null)
+			{
+				return null;
 			}
 		}
 		this.SpawnNoise(vector, 1f, null, null, gas.agent);
@@ -2178,7 +2257,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
-			NetworkServer.Spawn(gas.gameObject);
+			NetworkServer.Spawn(gas.gameObject, gas.GetComponent<NetworkIdentity>().assetId);
 		}
 		return gas;
 	}
@@ -2293,11 +2372,24 @@ public class SpawnerMain : MonoBehaviour
 		}
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
-			NetworkServer.Spawn(item2.gameObject);
+			NetworkServer.Spawn(item2.gameObject, item2.GetComponent<NetworkIdentity>().assetId);
 			this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
 		}
 		item2.FakeStart();
 		return item2;
+	}
+
+	private IEnumerator Testt2(GameObject myObject)
+	{
+		yield return null;
+		Debug.LogError(string.Concat(new object[]
+		{
+			"SPAWN: ",
+			myObject,
+			" - ",
+			myObject.GetComponent<NetworkIdentity>().netId
+		}));
+		yield break;
 	}
 
 	public Item SpillItem(Vector3 itemPos, InvItem item)
@@ -2360,7 +2452,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
-			NetworkServer.Spawn(item2.gameObject);
+			NetworkServer.Spawn(item2.gameObject, item2.GetComponent<NetworkIdentity>().assetId);
 			this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
 		}
 		item2.FakeStart();
@@ -2506,7 +2598,7 @@ public class SpawnerMain : MonoBehaviour
 		item2.Networkairborne = true;
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
-			NetworkServer.Spawn(item2.gameObject);
+			NetworkServer.Spawn(item2.gameObject, item2.GetComponent<NetworkIdentity>().assetId);
 			this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
 		}
 		item2.FakeStart();
@@ -2835,7 +2927,7 @@ public class SpawnerMain : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("PLAYFIELDOBJECT.DANGER ERROR " + playfieldObject);
+				Debug.LogError(string.Concat(new object[] { "PLAYFIELDOBJECT.DANGER ERROR ", playfieldObject, " - ", playfieldObject.danger }));
 			}
 		}
 		bool flag2 = false;
@@ -3204,6 +3296,10 @@ public class SpawnerMain : MonoBehaviour
 				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
 				break;
 			}
+			if (!this.gc.loadComplete && danger2 == null)
+			{
+				Debug.LogError("Returning Null Danger 3");
+			}
 			return danger2;
 		}
 		if (playfieldObject.danger.dangerSizeCode != dangerSizeType.Spooked && playfieldObject.danger.dangerSizeCode != dangerSizeType.AnnoyedAgent && playfieldObject.danger.dangerTypeCode != dangerStatus.MajorMinor)
@@ -3235,7 +3331,15 @@ public class SpawnerMain : MonoBehaviour
 					this.gc.dangerListNoCollider.Add(playfieldObject.danger);
 				}
 			}
+			if (!this.gc.loadComplete)
+			{
+				Debug.LogError("Returning Null Danger 3: " + playfieldObject);
+			}
 			return null;
+		}
+		if (!this.gc.loadComplete)
+		{
+			Debug.LogError("Returning Null Danger 3");
 		}
 		return null;
 	}
@@ -4445,16 +4549,17 @@ public class SpawnerMain : MonoBehaviour
 				if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
 				{
 					myObject.defaultShader = this.gc.litShader;
-					LightReal lightReal = this.SpawnLightReal(myObject.transform.position, myObject, 0);
-					lightReal.tr.localScale = new Vector3(4f, 4f, 1f);
+					LightReal component = agent.agentSpriteTransform.Find("LightRealAgent").GetComponent<LightReal>();
+					component.agentLight = true;
+					component.tr.localScale = new Vector3(4f, 4f, 1f);
 					if (agent.isPlayer > 0)
 					{
-						lightReal.transform.position = new Vector3(lightReal.transform.position.x, lightReal.transform.position.y, lightReal.transform.position.z - 0.5f);
+						component.transform.position = new Vector3(component.transform.position.x, component.transform.position.y, component.transform.position.z - 0.5f);
 					}
-					myObject.lightReal = lightReal;
+					myObject.lightReal = component;
 					if (agent.invisible || agent.rogueVisionInvisible)
 					{
-						lightReal.gameObject.SetActive(false);
+						component.gameObject.SetActive(false);
 					}
 				}
 				else

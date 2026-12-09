@@ -61,7 +61,7 @@ public class SpawnerItem : Spawner
 		}
 		if (this.gc.multiplayerMode)
 		{
-			NetworkServer.Spawn(gameObject);
+			NetworkServer.Spawn(gameObject, gameObject.GetComponent<NetworkIdentity>().assetId);
 		}
 		component.FakeStart();
 		this.spawned = true;

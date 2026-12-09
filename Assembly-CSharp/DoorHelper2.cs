@@ -14,9 +14,8 @@ public class DoorHelper2 : ObjectReal
 
 	public List<Agent> agentsOnDoorHelper = new List<Agent>();
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.notRealObject = true;
 		base.Networkinteractable = false;
 		this.mouseable = false;
@@ -28,6 +27,25 @@ public class DoorHelper2 : ObjectReal
 		base.GetComponent<BoxCollider2D>().size = new Vector2(0.64f, 0.64f);
 		this.objectSprite.GetComponent<BoxCollider2D>().size = new Vector2(0.4f, 0.52f);
 		this.hasLateUpdate = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		this.tryToCloseDoorAgent = null;
+		this.hasTryToCloseDoorAgent = false;
+		this.agentsOnDoorHelper.Clear();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	private void OnTriggerEnter2D(Collider2D other)

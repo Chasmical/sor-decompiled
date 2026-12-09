@@ -12,6 +12,8 @@ public class Door : ObjectReal
 
 	public ObjectReal doorHelper2;
 
+	public CornerCombatHelper cornerCombatHelper;
+
 	[SyncVar]
 	public bool locked;
 
@@ -99,6 +101,7 @@ public class Door : ObjectReal
 		this.hitsAlloc = new Collider2D[100];
 		this.collidersDontDisappear = true;
 		this.attachmentImage = this.tr.Find("AttachmentImage").GetComponent<tk2dSprite>();
+		this.cornerCombatHelper = this.tr.Find("CornerCombatHelper").GetComponent<CornerCombatHelper>();
 		this.importantToClient = true;
 		this.alwaysVisibleRogueVision = true;
 		this.needsObjectCollideStay = true;
@@ -140,6 +143,13 @@ public class Door : ObjectReal
 		this.NetworkdoorHelper2Position = Vector3.zero;
 		this.NetworkdoorHelperScale = Vector3.zero;
 		this.NetworkdoorHelper2Scale = Vector3.zero;
+		this.doorHelper.tr.localScale = Vector3.one;
+		this.doorHelper.tr.localPosition = Vector3.zero;
+		this.doorHelper2.tr.localScale = Vector3.one;
+		this.doorHelper2.tr.localPosition = Vector3.zero;
+		this.doorHelper.RevertAllVars();
+		this.doorHelper2.RevertAllVars();
+		this.cornerCombatHelper.RevertAllVars();
 		if (this.attachmentImage)
 		{
 			this.attachmentImage.gameObject.SetActive(false);
@@ -168,9 +178,19 @@ public class Door : ObjectReal
 	{
 		base.RecycleAwake();
 		this.SetVars();
-		this.gc.objectRealList.Add(this.doorHelper);
-		this.gc.objectRealList.Add(this.doorHelper2);
-		this.gc.objectRealListLateUpdate.Add(this.doorHelper2);
+		this.doorHelper.RecycleAwake();
+		this.doorHelper2.RecycleAwake();
+		this.cornerCombatHelper.RecycleAwake();
+		base.StartCoroutine(this.SetupDoorHelperStarts());
+	}
+
+	private IEnumerator SetupDoorHelperStarts()
+	{
+		yield return null;
+		this.doorHelper.DoStart();
+		this.doorHelper2.DoStart();
+		this.cornerCombatHelper.DoStart();
+		yield break;
 	}
 
 	protected override void Start()
@@ -1160,7 +1180,7 @@ public class Door : ObjectReal
 					this.objectShadowCustom.gameObject.SetActive(false);
 				}
 				base.GetComponent<BoxCollider2D>().enabled = false;
-				this.objectSprite.sprH.color = this.objectSprite.clearColor;
+				this.objectSprite.sprH.color = ObjectSprite.clearColor;
 				this.bulletsCanPass = true;
 				this.meleeCanPass = true;
 				this.doorCooldown = 0.25f;

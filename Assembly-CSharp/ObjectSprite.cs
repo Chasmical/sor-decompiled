@@ -107,17 +107,19 @@ public class ObjectSprite : MonoBehaviour
 
 	public MeshRenderer meshRenderer;
 
-	public Color32 ghostColor;
+	public static bool setColors;
 
-	public Color32 hologramColor;
+	public static Color32 ghostColor;
 
-	public Color32 highlightColor;
+	public static Color32 hologramColor;
 
-	public Color32 redHighlightColor;
+	public static Color32 highlightColor;
 
-	public Color32 greenHighlightColor;
+	public static Color32 redHighlightColor;
 
-	public Color32 clearColor;
+	public static Color32 greenHighlightColor;
+
+	public static Color32 clearColor;
 
 	public string playerText;
 
@@ -161,9 +163,16 @@ public class ObjectSprite : MonoBehaviour
 
 	public void RevertAllVars()
 	{
-		if (base.CompareTag("ObjectRealSprite") && this.originalSprite != this.spr.CurrentSprite.name)
+		if (base.CompareTag("ObjectRealSprite"))
 		{
-			this.spr.SetSprite(this.originalSprite);
+			if (this.originalSprite != this.spr.CurrentSprite.name)
+			{
+				this.spr.SetSprite(this.originalSprite);
+			}
+			if (this.spr.color != Color.white)
+			{
+				this.spr.color = Color.white;
+			}
 		}
 		this.objectOff = null;
 		this.objectLightUp = null;
@@ -233,6 +242,10 @@ public class ObjectSprite : MonoBehaviour
 		{
 			this.playFieldObject = this.tr.parent.transform.parent.GetComponent<PlayfieldObject>();
 		}
+		if (!this.go.activeSelf)
+		{
+			this.go.SetActive(true);
+		}
 		this.curHighlight = new string[4];
 		this.curHighlight[0] = "Off";
 		this.curHighlight[1] = "Off";
@@ -254,12 +267,16 @@ public class ObjectSprite : MonoBehaviour
 		this.useWithItemBrightness = new float[4];
 		this.useWithItem2 = new bool[4];
 		this.targetOver = new bool[4];
-		this.ghostColor = new Color32(188, 252, byte.MaxValue, byte.MaxValue);
-		this.hologramColor = new Color32(0, 218, 30, byte.MaxValue);
-		this.highlightColor = new Color32(byte.MaxValue, 226, 0, 128);
-		this.redHighlightColor = new Color32(199, 75, 75, byte.MaxValue);
-		this.greenHighlightColor = new Color32(0, byte.MaxValue, 0, 128);
-		this.clearColor = new Color32(0, 0, 0, 0);
+		if (!ObjectSprite.setColors)
+		{
+			ObjectSprite.ghostColor = new Color32(188, 252, byte.MaxValue, byte.MaxValue);
+			ObjectSprite.hologramColor = new Color32(0, 218, 30, byte.MaxValue);
+			ObjectSprite.highlightColor = new Color32(byte.MaxValue, 226, 0, 128);
+			ObjectSprite.redHighlightColor = new Color32(199, 75, 75, byte.MaxValue);
+			ObjectSprite.greenHighlightColor = new Color32(0, byte.MaxValue, 0, 128);
+			ObjectSprite.clearColor = new Color32(0, 0, 0, 0);
+			ObjectSprite.setColors = true;
+		}
 		if (base.CompareTag("ItemImage"))
 		{
 			this.spr = this.tr.GetChild(0).GetComponent<tk2dSprite>();
@@ -273,7 +290,7 @@ public class ObjectSprite : MonoBehaviour
 				this.sprGoH = this.sprH.gameObject;
 				this.sprTrH = this.sprH.transform;
 				this.sprGoH.SetActive(true);
-				this.sprH.color = this.clearColor;
+				this.sprH.color = ObjectSprite.clearColor;
 			}
 		}
 		else if (base.CompareTag("ObjectRealSprite"))
@@ -302,7 +319,7 @@ public class ObjectSprite : MonoBehaviour
 			this.sprGoH = this.sprH.gameObject;
 			this.sprTrH = this.sprH.transform;
 			this.sprGoH.SetActive(true);
-			this.sprH.color = this.clearColor;
+			this.sprH.color = ObjectSprite.clearColor;
 			this.originalSprite = this.spr.CurrentSprite.name;
 			if (this.objectMouseBox != null && !this.gc.consoleVersion)
 			{
@@ -332,6 +349,7 @@ public class ObjectSprite : MonoBehaviour
 			this.agent = this.tr.parent.transform.parent.GetComponent<Agent>();
 			this.agentHitbox = base.GetComponent<AgentHitbox>();
 			this.isAgent = true;
+			base.StartCoroutine(this.AgentColorDirtyInitial());
 		}
 		else if (base.CompareTag("ItemImage"))
 		{
@@ -348,7 +366,6 @@ public class ObjectSprite : MonoBehaviour
 		{
 			this.extraSprite = true;
 		}
-		base.StartCoroutine(this.AgentColorDirtyInitial());
 	}
 
 	private void Start()
@@ -360,7 +377,7 @@ public class ObjectSprite : MonoBehaviour
 		catch
 		{
 		}
-		if (this.tr.parent.gameObject.activeSelf)
+		if (this.tr.parent.gameObject.activeSelf && base.gameObject.activeSelf)
 		{
 			base.StartCoroutine(this.SetThingsDelay());
 			base.StartCoroutine(this.SetMaterials());
@@ -1018,7 +1035,7 @@ public class ObjectSprite : MonoBehaviour
 		{
 			if (!this.sprGo.activeSelf)
 			{
-				this.sprH.color = this.clearColor;
+				this.sprH.color = ObjectSprite.clearColor;
 			}
 			if (!this.gc.splitScreen)
 			{
@@ -1078,11 +1095,11 @@ public class ObjectSprite : MonoBehaviour
 				Renderer renderer = agentSpriteRendererList[j];
 				if (this.agent.ghost)
 				{
-					tk2dSprite.color = this.ghostColor;
+					tk2dSprite.color = ObjectSprite.ghostColor;
 				}
 				else if (flag)
 				{
-					tk2dSprite.color = this.hologramColor;
+					tk2dSprite.color = ObjectSprite.hologramColor;
 				}
 				else
 				{
@@ -1098,7 +1115,7 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.skinColor;
 						}
-						goto IL_0521;
+						goto IL_051F;
 					case "Arm1":
 						if (!this.agent.gun.meshRenderer.enabled)
 						{
@@ -1108,7 +1125,7 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = new Color32(this.agentHitbox.skinColor.r, this.agentHitbox.skinColor.g, this.agentHitbox.skinColor.b, 0);
 						}
-						goto IL_0521;
+						goto IL_051F;
 					case "Arm2":
 						if (!this.agent.gun.meshRenderer.enabled)
 						{
@@ -1118,17 +1135,17 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = new Color32(this.agentHitbox.skinColor.r, this.agentHitbox.skinColor.g, this.agentHitbox.skinColor.b, 0);
 						}
-						goto IL_0521;
+						goto IL_051F;
 					case "Hair":
 						tk2dSprite.color = this.agentHitbox.hairColor;
 						if (this.agent.zombified && (this.agent.agentOriginalName == "Gorilla" || (this.gc.challenges.Contains("GorillaTown") && this.agent.isPlayer == 0)))
 						{
 							tk2dSprite.color = this.agentHitbox.skinColor;
 						}
-						goto IL_0521;
+						goto IL_051F;
 					case "FacialHair":
 						tk2dSprite.color = this.agentHitbox.facialHairColor;
-						goto IL_0521;
+						goto IL_051F;
 					case "Body":
 						if (this.agent.shirtless)
 						{
@@ -1138,7 +1155,7 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.bodyColor;
 						}
-						goto IL_0521;
+						goto IL_051F;
 					case "Leg1":
 						if (this.agent.pantsless)
 						{
@@ -1148,7 +1165,7 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.legsColor;
 						}
-						goto IL_0521;
+						goto IL_051F;
 					case "Leg2":
 						if (this.agent.pantsless)
 						{
@@ -1158,7 +1175,7 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.legsColor;
 						}
-						goto IL_0521;
+						goto IL_051F;
 					case "Eyes":
 						if (this.agent.usesNewHead)
 						{
@@ -1168,11 +1185,11 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.eyesColor;
 						}
-						goto IL_0521;
+						goto IL_051F;
 					}
 					tk2dSprite.color = this.playFieldObject.gc.normalColor;
 				}
-				IL_0521:
+				IL_051F:
 				agentSpriteRendererListH[j].enabled = false;
 				this.agentHitbox.agentSpriteRendererList[j].sharedMaterial = this.agentHitbox.offMaterials[j];
 				this.curShader[agentNum] = "Off";
@@ -1196,21 +1213,21 @@ public class ObjectSprite : MonoBehaviour
 			}
 			if (this.agent.ghost)
 			{
-				this.agent.melee.arm1Sprite.color = this.ghostColor;
-				this.agent.melee.arm2Sprite.color = this.ghostColor;
-				this.agent.melee.meleeSprite.color = this.ghostColor;
-				this.agent.gun.arm1Sprite.color = this.ghostColor;
-				this.agent.gun.arm2Sprite.color = this.ghostColor;
-				this.agent.gun.gunSprite.color = this.ghostColor;
+				this.agent.melee.arm1Sprite.color = ObjectSprite.ghostColor;
+				this.agent.melee.arm2Sprite.color = ObjectSprite.ghostColor;
+				this.agent.melee.meleeSprite.color = ObjectSprite.ghostColor;
+				this.agent.gun.arm1Sprite.color = ObjectSprite.ghostColor;
+				this.agent.gun.arm2Sprite.color = ObjectSprite.ghostColor;
+				this.agent.gun.gunSprite.color = ObjectSprite.ghostColor;
 			}
 			else if (this.agent.hologram)
 			{
-				this.agent.melee.arm1Sprite.color = this.hologramColor;
-				this.agent.melee.arm2Sprite.color = this.hologramColor;
-				this.agent.melee.meleeSprite.color = this.hologramColor;
-				this.agent.gun.arm1Sprite.color = this.hologramColor;
-				this.agent.gun.arm2Sprite.color = this.hologramColor;
-				this.agent.gun.gunSprite.color = this.hologramColor;
+				this.agent.melee.arm1Sprite.color = ObjectSprite.hologramColor;
+				this.agent.melee.arm2Sprite.color = ObjectSprite.hologramColor;
+				this.agent.melee.meleeSprite.color = ObjectSprite.hologramColor;
+				this.agent.gun.arm1Sprite.color = ObjectSprite.hologramColor;
+				this.agent.gun.arm2Sprite.color = ObjectSprite.hologramColor;
+				this.agent.gun.gunSprite.color = ObjectSprite.hologramColor;
 			}
 			else
 			{
@@ -1297,7 +1314,7 @@ public class ObjectSprite : MonoBehaviour
 							this.SetAgentHighlight(i, agentNum);
 							if (this.mySpriteColor != spriteColor.RedHighlight || flag || this.mustRefreshColor)
 							{
-								agentSpriteListH[i].color = this.redHighlightColor;
+								agentSpriteListH[i].color = ObjectSprite.redHighlightColor;
 								this.mySpriteColor = spriteColor.RedHighlight;
 								flag = true;
 							}
@@ -1332,7 +1349,7 @@ public class ObjectSprite : MonoBehaviour
 					this.SetObjectHighlight(agentNum);
 					if (this.mySpriteColor != spriteColor.RedHighlight || this.mustRefreshColor)
 					{
-						this.sprH.color = this.redHighlightColor;
+						this.sprH.color = ObjectSprite.redHighlightColor;
 						this.mySpriteColor = spriteColor.RedHighlight;
 					}
 				}
@@ -1366,7 +1383,7 @@ public class ObjectSprite : MonoBehaviour
 					this.curShader[agentNum] = "Off";
 					if (this.mySpriteColor != spriteColor.None || this.mustRefreshColor)
 					{
-						this.sprH.color = this.clearColor;
+						this.sprH.color = ObjectSprite.clearColor;
 						this.mySpriteColor = spriteColor.None;
 					}
 				}
@@ -1375,7 +1392,7 @@ public class ObjectSprite : MonoBehaviour
 					this.curShader[agentNum] = "Off";
 					if (this.mySpriteColor != spriteColor.None || this.mustRefreshColor)
 					{
-						this.sprH.color = this.clearColor;
+						this.sprH.color = ObjectSprite.clearColor;
 						this.mySpriteColor = spriteColor.None;
 					}
 				}
@@ -1426,7 +1443,7 @@ public class ObjectSprite : MonoBehaviour
 							this.SetAgentHighlight(j, agentNum);
 							if (this.mySpriteColor != spriteColor.Highlight || flag4 || this.mustRefreshColor)
 							{
-								agentSpriteListH2[j].color = this.highlightColor;
+								agentSpriteListH2[j].color = ObjectSprite.highlightColor;
 								this.mySpriteColor = spriteColor.Highlight;
 								flag4 = true;
 							}
@@ -1440,7 +1457,7 @@ public class ObjectSprite : MonoBehaviour
 					this.SetObjectHighlight(agentNum);
 					if (this.mySpriteColor != spriteColor.Highlight || this.mustRefreshColor)
 					{
-						this.sprH.color = this.highlightColor;
+						this.sprH.color = ObjectSprite.highlightColor;
 						this.mySpriteColor = spriteColor.Highlight;
 					}
 					this.curShader[agentNum] = "Normal";
@@ -1526,7 +1543,7 @@ public class ObjectSprite : MonoBehaviour
 								this.SetAgentHighlight(m, agentNum);
 								if (this.mySpriteColor != spriteColor.RedHighlight || flag6 || this.mustRefreshColor)
 								{
-									agentSpriteListH3[m].color = this.redHighlightColor;
+									agentSpriteListH3[m].color = ObjectSprite.redHighlightColor;
 									this.mySpriteColor = spriteColor.RedHighlight;
 									flag6 = true;
 								}
@@ -1548,7 +1565,7 @@ public class ObjectSprite : MonoBehaviour
 							this.flashRepeatedlyOn = false;
 							if (this.sprGoH != null)
 							{
-								this.sprH.color = this.clearColor;
+								this.sprH.color = ObjectSprite.clearColor;
 							}
 						}
 						else if (this.flashRepeatedlySequence == 2)
@@ -1608,7 +1625,7 @@ public class ObjectSprite : MonoBehaviour
 							}
 							if (this.sprGoH != null && (this.mySpriteColor != spriteColor.None || this.mustRefreshColor))
 							{
-								this.sprH.color = this.clearColor;
+								this.sprH.color = ObjectSprite.clearColor;
 								this.mySpriteColor = spriteColor.None;
 							}
 						}
@@ -1657,7 +1674,7 @@ public class ObjectSprite : MonoBehaviour
 						this.useWithItemBrightness[agentNum] = 0f;
 					}
 					this.SetObjectHighlight(agentNum);
-					this.sprH.color = new Color32(this.greenHighlightColor.r, this.greenHighlightColor.g, this.greenHighlightColor.b, (byte)(this.useWithItemBrightness[agentNum] * 500f));
+					this.sprH.color = new Color32(ObjectSprite.greenHighlightColor.r, ObjectSprite.greenHighlightColor.g, ObjectSprite.greenHighlightColor.b, (byte)(this.useWithItemBrightness[agentNum] * 500f));
 				}
 				break;
 			case "UseWithItemB":
@@ -1685,7 +1702,7 @@ public class ObjectSprite : MonoBehaviour
 						this.useWithItemBrightness[agentNum] = 0f;
 					}
 					this.SetObjectHighlight(agentNum);
-					this.sprH.color = new Color32(this.highlightColor.r, this.highlightColor.g, this.highlightColor.b, (byte)(this.useWithItemBrightness[agentNum] * 500f));
+					this.sprH.color = new Color32(ObjectSprite.highlightColor.r, ObjectSprite.highlightColor.g, ObjectSprite.highlightColor.b, (byte)(this.useWithItemBrightness[agentNum] * 500f));
 				}
 				break;
 			case "UseWithItem2":
@@ -1729,7 +1746,7 @@ public class ObjectSprite : MonoBehaviour
 									this.SetAgentHighlight(num2, agentNum);
 									tk2dSprite tk2dSprite = agentSpriteListH5[num2];
 									this.curShader[agentNum] = "UseWithItem2";
-									tk2dSprite.color = new Color32(this.highlightColor.r, this.highlightColor.g, this.highlightColor.b, (byte)(this.useWithItemBrightness[agentNum] * 500f));
+									tk2dSprite.color = new Color32(ObjectSprite.highlightColor.r, ObjectSprite.highlightColor.g, ObjectSprite.highlightColor.b, (byte)(this.useWithItemBrightness[agentNum] * 500f));
 								}
 							}
 							this.spriteRendererDirty = false;
@@ -1738,7 +1755,7 @@ public class ObjectSprite : MonoBehaviour
 					else if (this.isObject)
 					{
 						this.SetObjectHighlight(agentNum);
-						this.sprH.color = new Color32(this.highlightColor.r, this.highlightColor.g, this.highlightColor.b, (byte)(this.useWithItemBrightness[agentNum] * 500f));
+						this.sprH.color = new Color32(ObjectSprite.highlightColor.r, ObjectSprite.highlightColor.g, ObjectSprite.highlightColor.b, (byte)(this.useWithItemBrightness[agentNum] * 500f));
 						this.curShader[agentNum] = "UseWithItem2";
 					}
 				}

@@ -20,7 +20,6 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -30,7 +29,6 @@
     <DefineConstants>TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="AlienFXManagedWrapper3.5">
@@ -821,6 +819,12 @@
     <Compile Include="SlimeBarrel.cs" />
     <Compile Include="SlimePuddle.cs" />
     <Compile Include="SlotMachine.cs" />
+    <Compile Include="SmoothSyncExamplePlayerController.cs" />
+    <Compile Include="Smooth\MsgType.cs" />
+    <Compile Include="Smooth\NetworkState.cs" />
+    <Compile Include="Smooth\SmoothSync.cs" />
+    <Compile Include="Smooth\State.cs" />
+    <Compile Include="Smooth\SyncMode.cs" />
     <Compile Include="SonyPS4SavedGames.cs" />
     <Compile Include="SoundHelper.cs" />
     <Compile Include="Spawner.cs" />
@@ -856,6 +860,8 @@
     <Compile Include="SwitchFloor.cs" />
     <Compile Include="SwitchFunctions.cs" />
     <Compile Include="SyringeReference.cs" />
+    <Compile Include="System\Half.cs" />
+    <Compile Include="System\HalfHelper.cs" />
     <Compile Include="Table.cs" />
     <Compile Include="TableBig.cs" />
     <Compile Include="TabSelect.cs" />

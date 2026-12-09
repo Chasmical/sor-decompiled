@@ -6,9 +6,8 @@ public class DoorHelper : ObjectReal
 {
 	public Door door;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.notRealObject = true;
 		base.Networkinteractable = false;
 		this.mouseable = false;
@@ -19,6 +18,22 @@ public class DoorHelper : ObjectReal
 		this.dontRecycleOrDestroy = true;
 		base.GetComponent<BoxCollider2D>().size = new Vector2(0.64f, 0.64f);
 		this.objectSprite.GetComponent<BoxCollider2D>().size = new Vector2(0.4f, 0.52f);
+	}
+
+	public override void RevertAllVars()
+	{
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	private void OnTriggerExit2D(Collider2D other)

@@ -326,7 +326,7 @@ public class Danger : MonoBehaviour
 		{
 			this.dangerCollider.enabled = false;
 		}
-		if (!noRecycle && !this.destroying)
+		if ((!noRecycle && !this.destroying) || this.gc.levelTransitioning)
 		{
 			this.go.Recycle();
 		}

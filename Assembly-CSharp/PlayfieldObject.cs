@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Pathfinding;
+using Smooth;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -10,6 +11,8 @@ using UnityEngine.Networking;
 public class PlayfieldObject : NetworkBehaviour
 {
 	public int UID;
+
+	public int mostRecentUID;
 
 	public int curChunk;
 
@@ -117,6 +120,8 @@ public class PlayfieldObject : NetworkBehaviour
 	public NetworkTransform networkTransform;
 
 	public NetworkTransformMod networkTransformMod;
+
+	public SmoothSync smoothSync;
 
 	public ParticleEffect particleEffect;
 
@@ -358,6 +363,10 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public bool bigQuestMarkerAlwaysSeen;
 
+	public bool doSmoothSync;
+
+	public bool serverSaysStopOperating;
+
 	protected bool noMoreObjectActions;
 
 	private bool removingObjectRealLate;
@@ -429,7 +438,6 @@ public class PlayfieldObject : NetworkBehaviour
 		this.commander = null;
 		this.originalLocation = Vector3.zero;
 		this.description = string.Empty;
-		this.playfieldObjectType = string.Empty;
 		this.interactingAgent = null;
 		this.talkText = null;
 		this.objectInfo = new ObjectInfo[4];
@@ -506,6 +514,7 @@ public class PlayfieldObject : NetworkBehaviour
 		this.isBigQuestObject = false;
 		this.noBigQuestMarker = false;
 		this.bigQuestType = string.Empty;
+		this.serverSaysStopOperating = false;
 	}
 
 	protected virtual void Awake()
@@ -520,6 +529,7 @@ public class PlayfieldObject : NetworkBehaviour
 		this.objectMultPlayfield = base.GetComponent<ObjectMultPlayfield>();
 		this.networkTransform = base.GetComponent<NetworkTransform>();
 		this.networkTransformMod = base.GetComponent<NetworkTransformMod>();
+		this.smoothSync = base.GetComponent<SmoothSync>();
 		this.networkVisibility = base.GetComponent<NetworkVisibility>();
 		this.networkIdentity = base.GetComponent<NetworkIdentity>();
 		if (!this.gc.multiplayerMode)
@@ -543,6 +553,7 @@ public class PlayfieldObject : NetworkBehaviour
 			this.worldSpaceGUI = this.gc.worldSpaceGUI;
 		}
 		this.UID = this.gc.playfieldObjectCount++;
+		this.mostRecentUID = this.UID;
 		if (base.name != "DummyAgent" && !base.name.Contains("BackupAgent"))
 		{
 			this.gc.playfieldObjectDic.Add(this.UID, this);
@@ -594,6 +605,7 @@ public class PlayfieldObject : NetworkBehaviour
 	public virtual void RecycleAwake()
 	{
 		this.UID = this.gc.playfieldObjectCount++;
+		this.mostRecentUID = this.UID;
 		if (base.name != "DummyAgent" && !base.name.Contains("BackupAgent"))
 		{
 			this.gc.playfieldObjectDic.Add(this.UID, this);
@@ -2057,7 +2069,6 @@ public class PlayfieldObject : NetworkBehaviour
 								catch
 								{
 								}
-								agent2.relationships.RelDic.Remove(this.UID);
 								break;
 							}
 						}
@@ -2132,7 +2143,7 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			if (!this.isObjectReal)
 			{
-				goto IL_0595;
+				goto IL_057D;
 			}
 		}
 		try
@@ -2143,7 +2154,7 @@ public class PlayfieldObject : NetworkBehaviour
 		catch
 		{
 		}
-		IL_0595:
+		IL_057D:
 		bool flag = true;
 		if (this.mainGUI != null)
 		{
@@ -2258,7 +2269,10 @@ public class PlayfieldObject : NetworkBehaviour
 						{
 							this.gc.poolsScene.RemoveAgent(agent3);
 						}
-						global::UnityEngine.Object.Destroy(this.go);
+						else
+						{
+							global::UnityEngine.Object.Destroy(this.go);
+						}
 						return;
 					}
 					global::UnityEngine.Object.Destroy(this.go);
@@ -2318,14 +2332,7 @@ public class PlayfieldObject : NetworkBehaviour
 					this.objectMultPlayfield.CallRpcDestroy();
 				}
 			}
-			if (this.gc.multiplayerMode && (this.isFire || this.isGas))
-			{
-				global::UnityEngine.Object.Destroy(this.go);
-			}
-			else
-			{
-				this.go.Recycle();
-			}
+			this.go.Recycle();
 		}
 	}
 
@@ -2370,6 +2377,29 @@ public class PlayfieldObject : NetworkBehaviour
 		if (this.isObjectReal)
 		{
 			ObjectReal objectReal = this.playfieldObjectReal;
+			if (this.gc.objectPools && !objectReal.dontRecycleOrDestroy && !objectReal.mustDestroyNotRecycle)
+			{
+				try
+				{
+					ObjectRealPool objectRealPool = this.gc.poolsScene.objectRealPoolDic[objectReal.objectName];
+					if (objectRealPool.objectRealList.Contains(objectReal))
+					{
+						objectRealPool.objectGoList.Remove(base.gameObject);
+						objectRealPool.objectRealList.Remove(objectReal);
+						if (objectRealPool.objectCount > 0)
+						{
+							objectRealPool.objectCount--;
+						}
+						if (objectRealPool.objectIterator > 0)
+						{
+							objectRealPool.objectIterator--;
+						}
+					}
+				}
+				catch
+				{
+				}
+			}
 			this.gc.playfieldObjectDic.Remove(objectReal.UID);
 			this.gc.objectRealList.Remove(objectReal);
 			this.gc.objectRealListActive.Remove(objectReal);
@@ -2415,6 +2445,19 @@ public class PlayfieldObject : NetworkBehaviour
 		else if (this.isAgent)
 		{
 			Agent agent = this.playfieldObjectAgent;
+			if (this.gc.agentPools && this.gc.poolsScene.agentList.Contains(agent))
+			{
+				this.gc.poolsScene.agentListGo.Remove(base.gameObject);
+				this.gc.poolsScene.agentList.Remove(agent);
+				if (this.gc.poolsScene.agentCount > 0)
+				{
+					this.gc.poolsScene.agentCount--;
+				}
+				if (this.gc.poolsScene.agentIterator > 0)
+				{
+					this.gc.poolsScene.agentIterator--;
+				}
+			}
 			if (this.gc.multiplayerMode && (agent.isPlayer != 0 || !this.gc.serverPlayer))
 			{
 				if (this.gc.serverPlayer && agent.isPlayer != 0)
@@ -2471,7 +2514,6 @@ public class PlayfieldObject : NetworkBehaviour
 								catch
 								{
 								}
-								agent2.relationships.RelDic.Remove(this.UID);
 								agent2.relationships.hateList.Remove(agent);
 								agent2.relationships.alignedList.Remove(agent);
 								agent2.relationships.loyalList.Remove(agent);
@@ -2566,9 +2608,16 @@ public class PlayfieldObject : NetworkBehaviour
 		catch
 		{
 		}
-		if (this.danger != null)
+		try
 		{
-			this.danger.DestroyLate();
+			if (this.danger != null)
+			{
+				this.danger.DestroyLate();
+			}
+		}
+		catch
+		{
+			Debug.LogError("Destroy Danger Error: " + agent);
 		}
 		if (agent.dead)
 		{
@@ -2591,7 +2640,7 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		if (agent.agentHealthBar != null)
 		{
-			global::UnityEngine.Object.Destroy(agent.agentHealthBar.gameObject);
+			agent.agentHealthBar.DestroyMe();
 		}
 		for (int i = 0; i < this.gc.statusTextList.Count; i++)
 		{
@@ -2615,10 +2664,6 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			global::UnityEngine.Object.Destroy(agent.extraLight);
 		}
-		if (agent.healthBar != null)
-		{
-			global::UnityEngine.Object.Destroy(agent.agentHealthBar);
-		}
 		if (agent.isPlayer != 0)
 		{
 			for (int k = 0; k < this.gc.objectRealList.Count; k++)
@@ -2638,11 +2683,22 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 			}
 		}
+		if (!this.gc.levelTransitioning)
+		{
+			for (int m = 0; m < this.gc.agentList.Count; m++)
+			{
+				Agent agent2 = this.gc.agentList[m];
+				if (agent2.hasOpponent && agent2.opponent.agentID == agent.agentID)
+				{
+					agent2.SetOpponent(null);
+				}
+			}
+		}
 		if (this.gc.serverPlayer && !agent.possessingAndDestroying)
 		{
-			for (int m = 0; m < agent.inventory.InvItemList.Count; m++)
+			for (int n = 0; n < agent.inventory.InvItemList.Count; n++)
 			{
-				InvItem invItem = agent.inventory.InvItemList[m];
+				InvItem invItem = agent.inventory.InvItemList[n];
 				if (invItem.questItem || invItem.invItemName == "Key" || invItem.invItemName == "KeyCard" || invItem.invItemName == "SafeCombination")
 				{
 					agent.inventory.DropItem(invItem);
@@ -3595,6 +3651,10 @@ public class PlayfieldObject : NetworkBehaviour
 					{
 						stoppedOperating = true;
 					}
+					if (this.serverSaysStopOperating)
+					{
+						stoppedOperating = true;
+					}
 					timeToUnlock -= Time.deltaTime;
 					this.timeOperating = originalTimeToUnlock - timeToUnlock;
 					if (doOwnCheck)
@@ -3628,7 +3688,7 @@ public class PlayfieldObject : NetworkBehaviour
 									if (Vector2.Distance(agent3.tr.position, myAgent.tr.position) < agent3.LOSRange / myAgent.hardToSeeFromDistance && agent3 != myAgent && agent3 != agent2 && agent3.agentName != "Slavemaster" && !agent3.statusEffects.hasSpecialAbility("Enslave"))
 									{
 										string rel = agent3.relationships.GetRel(myAgent);
-										if (rel == "Neutral" && agent3.relationships.RelDic[myAgent.UID].hasLOS)
+										if (rel == "Neutral" && agent3.relationships.GetRelationship(myAgent).hasLOS)
 										{
 											agent3.relationships.SetStrikes(myAgent, 2);
 										}
@@ -3755,6 +3815,7 @@ public class PlayfieldObject : NetworkBehaviour
 					myAgent.StopInteraction();
 				}
 			}
+			this.serverSaysStopOperating = false;
 			this.justStoppedOperating = false;
 		}
 		yield break;
@@ -3783,6 +3844,14 @@ public class PlayfieldObject : NetworkBehaviour
 		this.tempNoOperating = true;
 		yield return null;
 		this.tempNoOperating = false;
+		yield break;
+	}
+
+	public IEnumerator ServerSaysStopOperating()
+	{
+		this.serverSaysStopOperating = true;
+		yield return new WaitForSeconds(0.5f);
+		this.serverSaysStopOperating = false;
 		yield break;
 	}
 
@@ -3909,11 +3978,14 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public void SpawnNewMapMarker()
 	{
-		if (this.objectName == "Robot" || this.objectName == "Shopkeeper" || this.objectName == "Bartender" || this.objectName == "DrugDealer")
+		if (base.gameObject.activeSelf)
 		{
-			this.MinimapDisplay();
+			if (this.objectName == "Robot" || this.objectName == "Shopkeeper" || this.objectName == "Bartender" || this.objectName == "DrugDealer")
+			{
+				this.MinimapDisplay();
+			}
+			base.StartCoroutine(this.SpawnBigQuestMapMarker());
 		}
-		base.StartCoroutine(this.SpawnBigQuestMapMarker());
 	}
 
 	public IEnumerator SpawnBigQuestMapMarker()

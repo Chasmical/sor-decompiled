@@ -381,6 +381,7 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("ZombieSpitFire", this.audioClipRealList[294]);
 			this.audioClipDic.Add("Intro_Hit", this.audioClipRealList[295]);
 			this.audioClipDic.Add("Intro_Whoosh", this.audioClipRealList[296]);
+			this.audioClipDic.Add("TitleScreenLogo", this.audioClipRealList[297]);
 		}
 		else
 		{
@@ -580,6 +581,7 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("WerewolfSlash1"));
 			base.StartCoroutine(this.LoadFile("WerewolfSlash2"));
 			base.StartCoroutine(this.LoadFile("Intro_Whoosh"));
+			base.StartCoroutine(this.LoadFile("TitleScreenLogo"));
 			base.StartCoroutine(this.LoadFile("Intro_Hit"));
 			base.StartCoroutine(this.LoadFile("BigUnlock"));
 			base.StartCoroutine(this.LoadFile("BuyUnlock"));
@@ -2340,6 +2342,9 @@ public class AudioHandler : MonoBehaviour
 				break;
 			case "Dizzy":
 				flag4 = true;
+				break;
+			case "TitleScreenLogo":
+				flag3 = true;
 				break;
 			case "Intro_Whoosh":
 				flag4 = true;

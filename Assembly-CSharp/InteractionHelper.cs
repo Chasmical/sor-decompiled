@@ -577,7 +577,7 @@ public class InteractionHelper : MonoBehaviour
 	private void OnTriggerExit2D(Collider2D other)
 	{
 		this.ExitRange(other.gameObject);
-		if (!this.agent.disappeared && this.go.activeSelf)
+		if (!this.agent.disappeared && this.go.activeSelf && !this.agent.revertingAgent)
 		{
 			base.StartCoroutine(this.RefreshMe());
 		}

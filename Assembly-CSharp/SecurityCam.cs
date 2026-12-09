@@ -153,7 +153,7 @@ public class SecurityCam : ObjectReal
 	{
 		base.Start();
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		if (tileData.dangerousToWalk || tileData.conveyorBelt || tileData.hole)
+		if ((tileData.dangerousToWalk || tileData.conveyorBelt || tileData.hole) && this.gc.serverPlayer)
 		{
 			base.RemoveMe();
 			return;
@@ -725,7 +725,7 @@ public class SecurityCam : ObjectReal
 	{
 		if (this.particles.Count > 0)
 		{
-			if (this.gc.serverPlayer && !spawningDirectlyAfter)
+			if (this.gc.serverPlayer && !spawningDirectlyAfter && !this.gc.levelTransitioning)
 			{
 				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "RemoveParticles");
 			}
@@ -776,6 +776,28 @@ public class SecurityCam : ObjectReal
 	{
 		yield return new WaitForSeconds(1f);
 		yield break;
+	}
+
+	public void RemoveAllParticles()
+	{
+		base.Networkfunctional = false;
+		this.RemoveParticles(false, false);
+		for (int i = 0; i < this.beam.Count; i++)
+		{
+			try
+			{
+				Transform child = this.beam[i].GetChild(1);
+				if (child != null)
+				{
+					ParticleSystem component = child.GetComponent<ParticleSystem>();
+					component.Stop();
+					component.gameObject.Recycle();
+				}
+			}
+			catch
+			{
+			}
+		}
 	}
 
 	public void RotateCamera()

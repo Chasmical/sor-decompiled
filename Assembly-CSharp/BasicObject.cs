@@ -685,7 +685,14 @@ public class BasicObject : MonoBehaviour
 					{
 						if (this.gc.levelType != "HomeBase")
 						{
-							NetworkServer.Spawn(gameObject2);
+							if (this.gc.objectPools)
+							{
+								NetworkServer.Spawn(gameObject2, gameObject2.GetComponent<NetworkIdentity>().assetId);
+							}
+							else
+							{
+								NetworkServer.Spawn(gameObject2);
+							}
 						}
 					}
 					else if (!this.gc.clientControlling)

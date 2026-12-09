@@ -356,7 +356,14 @@ public class SwitchFloor : ObjectReal
 			}
 			if (this.gc.multiplayerMode && this.gc.serverPlayer)
 			{
-				NetworkServer.Spawn(component.gameObject);
+				if (this.gc.objectPools)
+				{
+					NetworkServer.Spawn(component.gameObject, component.gameObject.GetComponent<NetworkIdentity>().assetId);
+				}
+				else
+				{
+					NetworkServer.Spawn(component.gameObject);
+				}
 			}
 		}
 	}

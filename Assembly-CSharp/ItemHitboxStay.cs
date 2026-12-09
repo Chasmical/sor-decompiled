@@ -18,7 +18,7 @@ public class ItemHitboxStay : MonoBehaviour
 
 	private void OnTriggerStay2D(Collider2D other)
 	{
-		if (this.item.isRealItem && !this.item.isFactoryItem && other.CompareTag("AgentSprite") && (this.item.rb.velocity.magnitude < 4f || !this.item.airborne))
+		if (this.item.isRealItem && !this.item.isFactoryItem && other.CompareTag("AgentSprite") && ((this.item.rb.velocity.magnitude < 4f && this.item.gc.serverPlayer) || !this.item.airborne))
 		{
 			Agent component = other.transform.parent.transform.parent.GetComponent<Agent>();
 			if (this.item.gc.serverPlayer && component.isPlayer > 0 && !component.localPlayer)

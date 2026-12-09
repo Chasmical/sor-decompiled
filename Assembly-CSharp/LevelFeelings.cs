@@ -155,6 +155,21 @@ public class LevelFeelings : MonoBehaviour
 					flag = false;
 				}
 			}
+			if (text == "Bounty")
+			{
+				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+				{
+					Agent agent3 = this.gc.playerAgentList[k];
+					if (agent3.agentName == "ShapeShifter" || agent3.agentName == "Slavemaster")
+					{
+						flag = false;
+					}
+				}
+				if (this.gc.multiplayerMode && this.gc.serverPlayer && (this.gc.networkManagerExtra.nextCharacter.Contains("ShapeShifter") || this.gc.networkManagerExtra.nextCharacter.Contains("Slavemaster")))
+				{
+					flag = false;
+				}
+			}
 			if (text == "Zombies")
 			{
 			}
@@ -955,15 +970,21 @@ public class LevelFeelings : MonoBehaviour
 					}
 					else
 					{
+						bool flag;
 						do
 						{
+							flag = true;
 							text = this.gc.Choose<string>("Slow", "Fast", new string[]
 							{
 								"Strength", "Weak", "Accurate", "RegenerateHealth", "IncreaseAllStats", "DecreaseAllStats", "Confused", "Giant", "AlwaysCrit", "Invincible",
 								"Invisible", "Resurrection", "Dizzy", "ElectroTouch", "KillerThrower"
 							});
+							if ((agent.shapeShifter || agent.originalWerewolf) && (text == "IncreaseAllStats" || text == "DecreaseAllStats"))
+							{
+								flag = false;
+							}
 						}
-						while (text == agent.previousStatusEffectChange);
+						while (text == agent.previousStatusEffectChange || !flag);
 					}
 					agent.statusEffects.AddStatusEffect(text, 10);
 					agent.previousStatusEffectChange = text;

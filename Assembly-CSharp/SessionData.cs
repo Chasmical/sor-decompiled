@@ -1554,6 +1554,10 @@ public class SessionData : MonoBehaviour
 		{
 			gameController.levelTheme = 0;
 		}
+		if (gameController.levelType == "HomeBase")
+		{
+			gameController.justCameFromHomeBase = true;
+		}
 		gameController.levelType = "Normal";
 		this.gameCode = string.Empty;
 	}

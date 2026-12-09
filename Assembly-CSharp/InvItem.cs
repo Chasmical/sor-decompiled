@@ -390,7 +390,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Food";
 			this.Categories.Add("Food");
 			this.hierarchy = 0f;
-			this.itemValue = 5;
+			this.itemValue = 7;
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.healthChange = 5;
@@ -490,7 +490,7 @@ public class InvItem : IComparable<InvItem>
 				}
 				catch
 				{
-					string text2 = this.gc.Choose<string>("RegenerateHealth", "Fast", new string[] { "Strength", "Invincible", "Invisible", "Giant", "Resurrection", "AlwaysCrit", "Accurate", "IncreaseAllStats" });
+					string text2 = this.gc.Choose<string>("RegenerateHealth", "Fast", new string[] { "Strength", "Invincible", "Invisible", "Giant", "Resurrection", "AlwaysCrit", "Accurate" });
 					this.contents.Add(text2);
 				}
 			}
@@ -3127,7 +3127,7 @@ public class InvItem : IComparable<InvItem>
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
 			Agent agent = this.gc.agentList[i];
-			if (agent.startingChunk == this.startingChunk && agent.ownerID == this.ownerID && myAgent.relationships.GetRel(agent) == "Aligned")
+			if (agent.startingChunk == this.startingChunk && agent.ownerID == this.ownerID && myAgent.relationships.GetRelCode(agent) == relStatus.Aligned)
 			{
 				return false;
 			}

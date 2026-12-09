@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Networking;
 using UnityEngine.SceneManagement;
 
 public class PoolsScene : MonoBehaviour
@@ -13,6 +14,40 @@ public class PoolsScene : MonoBehaviour
 	private GameResources gr;
 
 	public Sprite LightObstacle;
+
+	private int numWallTypes;
+
+	public int[] wallInitial;
+
+	public int[] wallCount;
+
+	public int[] wallIterator;
+
+	public Vector2[] wallSize;
+
+	public List<GameObject>[] wallList;
+
+	public List<SpriteRenderer>[] wallLightObstacleList;
+
+	public GameObject wallPrefab1;
+
+	public GameObject wallPrefab2;
+
+	public GameObject wallPrefab3;
+
+	public GameObject wallPrefab4;
+
+	public GameObject wallPrefab5;
+
+	public GameObject wallPrefab6;
+
+	public GameObject wallPrefab7;
+
+	public GameObject wallPrefab8;
+
+	public GameObject wallPrefab9;
+
+	public GameObject wallPrefab10;
 
 	public GameObject wallNormalPrefab;
 
@@ -162,7 +197,13 @@ public class PoolsScene : MonoBehaviour
 
 	public int wallGlassFrontInitial;
 
+	public NetworkHash128[] objectRealAssetId;
+
+	public Dictionary<string, GameObject> objectRealAssetIDDic = new Dictionary<string, GameObject>();
+
 	public Dictionary<string, ObjectRealPool> objectRealPoolDic = new Dictionary<string, ObjectRealPool>();
+
+	public Dictionary<string, ObjectRealPool> objectRealLocalPoolDic = new Dictionary<string, ObjectRealPool>();
 
 	public List<GameObject> agentListGo = new List<GameObject>();
 
@@ -171,6 +212,32 @@ public class PoolsScene : MonoBehaviour
 	public int agentIterator;
 
 	public int agentCount;
+
+	public List<GameObject> agentLocalListGo = new List<GameObject>();
+
+	public List<Agent> agentLocalList = new List<Agent>();
+
+	public int agentLocalIterator;
+
+	public int agentLocalCount;
+
+	public List<GameObject> objectAgentListGo = new List<GameObject>();
+
+	public List<Agent> objectAgentList = new List<Agent>();
+
+	public int objectAgentIterator;
+
+	public int objectAgentCount;
+
+	public NetworkHash128 agentAssetId { get; set; }
+
+	public NetworkHash128 itemAssetID { get; set; }
+
+	public NetworkHash128 factoryObjectAssetID { get; set; }
+
+	public NetworkHash128 fireAssetID { get; set; }
+
+	public NetworkHash128 gasAssetID { get; set; }
 
 	private void Awake()
 	{
@@ -201,6 +268,87 @@ public class PoolsScene : MonoBehaviour
 				this.poolLoaded = true;
 			}
 		}
+		this.numWallTypes = 10;
+		this.wallInitial = new int[this.numWallTypes];
+		this.wallCount = new int[this.numWallTypes];
+		this.wallIterator = new int[this.numWallTypes];
+		this.wallSize = new Vector2[this.numWallTypes];
+		this.wallList = new List<GameObject>[this.numWallTypes];
+		this.wallLightObstacleList = new List<SpriteRenderer>[this.numWallTypes];
+		for (int i = 0; i < this.numWallTypes; i++)
+		{
+			this.wallList[i] = new List<GameObject>();
+			this.wallLightObstacleList[i] = new List<SpriteRenderer>();
+			switch (i)
+			{
+			case 0:
+				this.wallSize[i] = new Vector2(0.641f, 0.44f);
+				this.wallInitial[i] = 1000;
+				break;
+			case 1:
+				this.wallSize[i] = new Vector2(0.52f, 0.44f);
+				this.wallInitial[i] = 400;
+				break;
+			case 2:
+				this.wallSize[i] = new Vector2(0.641f, 0.72f);
+				this.wallInitial[i] = 600;
+				break;
+			case 3:
+				this.wallSize[i] = new Vector2(0.52f, 0.72f);
+				this.wallInitial[i] = 1000;
+				break;
+			case 4:
+				this.wallSize[i] = new Vector2(0.52f, 0.88f);
+				this.wallInitial[i] = 100;
+				break;
+			case 5:
+				this.wallSize[i] = new Vector2(0.4f, 0.72f);
+				this.wallInitial[i] = 700;
+				break;
+			case 6:
+				this.wallSize[i] = new Vector2(0.4f, 0.64f);
+				this.wallInitial[i] = 100;
+				break;
+			case 7:
+				this.wallSize[i] = new Vector2(0.4f, 0.88f);
+				this.wallInitial[i] = 300;
+				break;
+			case 8:
+				this.wallSize[i] = new Vector2(0.4f, 0.44f);
+				this.wallInitial[i] = 100;
+				break;
+			case 9:
+				this.wallSize[i] = new Vector2(0.4f, 0.48f);
+				this.wallInitial[i] = 10;
+				break;
+			}
+		}
+	}
+
+	private void Start()
+	{
+		this.agentAssetId = this.gc.spawnerMain.agentPrefab.GetComponent<NetworkIdentity>().assetId;
+		ClientScene.RegisterSpawnHandler(this.agentAssetId, new global::UnityEngine.Networking.SpawnDelegate(this.SpawnAgentClient), new global::UnityEngine.Networking.UnSpawnDelegate(this.UnSpawnAgentClient));
+		this.itemAssetID = this.gc.spawnerMain.itemPrefab.GetComponent<NetworkIdentity>().assetId;
+		ClientScene.RegisterSpawnHandler(this.itemAssetID, new global::UnityEngine.Networking.SpawnDelegate(this.SpawnItemClient), new global::UnityEngine.Networking.UnSpawnDelegate(this.UnSpawnItemClient));
+		this.factoryObjectAssetID = this.gc.spawnerMain.factoryObjectPrefab.GetComponent<NetworkIdentity>().assetId;
+		ClientScene.RegisterSpawnHandler(this.factoryObjectAssetID, new global::UnityEngine.Networking.SpawnDelegate(this.SpawnFactoryObjectClient), new global::UnityEngine.Networking.UnSpawnDelegate(this.UnSpawnFactoryObjectClient));
+		this.fireAssetID = this.gc.spawnerMain.firePrefab.GetComponent<NetworkIdentity>().assetId;
+		ClientScene.RegisterSpawnHandler(this.fireAssetID, new global::UnityEngine.Networking.SpawnDelegate(this.SpawnFireClient), new global::UnityEngine.Networking.UnSpawnDelegate(this.UnSpawnFireClient));
+		this.gasAssetID = this.gc.spawnerMain.gasPrefab.GetComponent<NetworkIdentity>().assetId;
+		ClientScene.RegisterSpawnHandler(this.gasAssetID, new global::UnityEngine.Networking.SpawnDelegate(this.SpawnGasClient), new global::UnityEngine.Networking.UnSpawnDelegate(this.UnSpawnGasClient));
+		this.objectRealAssetId = new NetworkHash128[this.gc.gameResources.objectPrefabList.Count];
+		for (int i = 0; i < this.gc.gameResources.objectPrefabList.Count; i++)
+		{
+			GameObject gameObject = this.gc.gameResources.objectPrefabList[i];
+			NetworkIdentity component = gameObject.GetComponent<NetworkIdentity>();
+			if (component != null)
+			{
+				this.objectRealAssetId[i] = component.assetId;
+				this.objectRealAssetIDDic.Add(component.assetId.ToString(), gameObject);
+				ClientScene.RegisterSpawnHandler(this.objectRealAssetId[i], new global::UnityEngine.Networking.SpawnDelegate(this.SpawnObjectRealClient), new global::UnityEngine.Networking.UnSpawnDelegate(this.UnSpawnObjectRealClient));
+			}
+		}
 	}
 
 	private IEnumerator DoInstantiate()
@@ -209,477 +357,245 @@ public class PoolsScene : MonoBehaviour
 		float chunkStartTime = Time.realtimeSinceStartup;
 		int countInThisFrame = 0;
 		Vector3 spawnPosition = new Vector3(-100f, -100f, 0f);
-		for (int i = 0; i < this.wallNormalInitial; i++)
+		for (int i = 0; i < this.numWallTypes; i++)
 		{
-			this.wallNormalList.Add(global::UnityEngine.Object.Instantiate<GameObject>(this.wallNormalPrefab, spawnPosition, Quaternion.identity, this.wallsPoolTr));
-			this.wallNormalList[i].SetActive(false);
-			this.wallNormalCount++;
-			countInThisFrame++;
-			float currentTime = Time.realtimeSinceStartup;
-			if (currentTime - chunkStartTime > maxChunkTime)
+			GameObject myPrefab = null;
+			switch (i)
 			{
-				yield return null;
-				chunkStartTime = Time.realtimeSinceStartup;
-				countInThisFrame = 0;
+			case 0:
+				myPrefab = this.wallPrefab1;
+				break;
+			case 1:
+				myPrefab = this.wallPrefab2;
+				break;
+			case 2:
+				myPrefab = this.wallPrefab3;
+				break;
+			case 3:
+				myPrefab = this.wallPrefab4;
+				break;
+			case 4:
+				myPrefab = this.wallPrefab5;
+				break;
+			case 5:
+				myPrefab = this.wallPrefab6;
+				break;
+			case 6:
+				myPrefab = this.wallPrefab7;
+				break;
+			case 7:
+				myPrefab = this.wallPrefab8;
+				break;
+			case 8:
+				myPrefab = this.wallPrefab9;
+				break;
+			case 9:
+				myPrefab = this.wallPrefab10;
+				break;
+			}
+			for (int j = 0; j < this.wallInitial[i]; j++)
+			{
+				this.wallList[i].Add(global::UnityEngine.Object.Instantiate<GameObject>(myPrefab, spawnPosition, Quaternion.identity, this.wallsPoolTr));
+				this.wallList[i][j].SetActive(false);
+				this.wallCount[i]++;
+				countInThisFrame++;
+				float currentTime = Time.realtimeSinceStartup;
+				if (currentTime - chunkStartTime > maxChunkTime)
+				{
+					yield return null;
+					chunkStartTime = Time.realtimeSinceStartup;
+					countInThisFrame = 0;
+				}
 			}
 		}
-		countInThisFrame = 0;
-		for (int j = 0; j < this.wallNormalFrontInitial; j++)
-		{
-			this.wallNormalFrontList.Add(global::UnityEngine.Object.Instantiate<GameObject>(this.wallNormalFrontPrefab, spawnPosition, Quaternion.identity, this.wallsPoolTr));
-			this.wallNormalFrontList[j].SetActive(false);
-			this.wallNormalFrontCount++;
-			countInThisFrame++;
-			float currentTime2 = Time.realtimeSinceStartup;
-			if (currentTime2 - chunkStartTime > maxChunkTime)
-			{
-				yield return null;
-				chunkStartTime = Time.realtimeSinceStartup;
-				countInThisFrame = 0;
-			}
-		}
-		countInThisFrame = 0;
-		for (int k = 0; k < this.wallBorderInitial; k++)
-		{
-			this.wallBorderList.Add(global::UnityEngine.Object.Instantiate<GameObject>(this.wallBorderPrefab, spawnPosition, Quaternion.identity, this.wallsPoolTr));
-			this.wallBorderList[k].SetActive(false);
-			this.wallBorderCount++;
-			countInThisFrame++;
-			float currentTime3 = Time.realtimeSinceStartup;
-			if (currentTime3 - chunkStartTime > maxChunkTime)
-			{
-				yield return null;
-				chunkStartTime = Time.realtimeSinceStartup;
-				countInThisFrame = 0;
-			}
-		}
-		countInThisFrame = 0;
-		for (int l = 0; l < this.wallBorderFrontInitial; l++)
-		{
-			this.wallBorderFrontList.Add(global::UnityEngine.Object.Instantiate<GameObject>(this.wallBorderFrontPrefab, spawnPosition, Quaternion.identity, this.wallsPoolTr));
-			this.wallBorderFrontList[l].SetActive(false);
-			this.wallBorderFrontCount++;
-			countInThisFrame++;
-			float currentTime4 = Time.realtimeSinceStartup;
-			if (currentTime4 - chunkStartTime > maxChunkTime)
-			{
-				yield return null;
-				chunkStartTime = Time.realtimeSinceStartup;
-				countInThisFrame = 0;
-			}
-		}
-		countInThisFrame = 0;
-		for (int m = 0; m < this.wallWoodInitial; m++)
-		{
-			this.wallWoodList.Add(global::UnityEngine.Object.Instantiate<GameObject>(this.wallWoodPrefab, spawnPosition, Quaternion.identity, this.wallsPoolTr));
-			this.wallWoodList[m].SetActive(false);
-			this.wallWoodCount++;
-			countInThisFrame++;
-			float currentTime5 = Time.realtimeSinceStartup;
-			if (currentTime5 - chunkStartTime > maxChunkTime)
-			{
-				yield return null;
-				chunkStartTime = Time.realtimeSinceStartup;
-				countInThisFrame = 0;
-			}
-		}
-		countInThisFrame = 0;
-		for (int n = 0; n < this.wallWoodFrontInitial; n++)
-		{
-			this.wallWoodFrontList.Add(global::UnityEngine.Object.Instantiate<GameObject>(this.wallWoodFrontPrefab, spawnPosition, Quaternion.identity, this.wallsPoolTr));
-			this.wallWoodFrontList[n].SetActive(false);
-			this.wallWoodFrontCount++;
-			countInThisFrame++;
-			float currentTime6 = Time.realtimeSinceStartup;
-			if (currentTime6 - chunkStartTime > maxChunkTime)
-			{
-				yield return null;
-				chunkStartTime = Time.realtimeSinceStartup;
-				countInThisFrame = 0;
-			}
-		}
-		countInThisFrame = 0;
-		for (int i2 = 0; i2 < this.wallSteelInitial; i2++)
-		{
-			this.wallSteelList.Add(global::UnityEngine.Object.Instantiate<GameObject>(this.wallSteelPrefab, spawnPosition, Quaternion.identity, this.wallsPoolTr));
-			this.wallSteelList[i2].SetActive(false);
-			this.wallSteelCount++;
-			countInThisFrame++;
-			float currentTime7 = Time.realtimeSinceStartup;
-			if (currentTime7 - chunkStartTime > maxChunkTime)
-			{
-				yield return null;
-				chunkStartTime = Time.realtimeSinceStartup;
-				countInThisFrame = 0;
-			}
-		}
-		countInThisFrame = 0;
-		for (int i3 = 0; i3 < this.wallSteelFrontInitial; i3++)
-		{
-			this.wallSteelFrontList.Add(global::UnityEngine.Object.Instantiate<GameObject>(this.wallSteelFrontPrefab, spawnPosition, Quaternion.identity, this.wallsPoolTr));
-			this.wallSteelFrontList[i3].SetActive(false);
-			this.wallSteelFrontCount++;
-			countInThisFrame++;
-			float currentTime8 = Time.realtimeSinceStartup;
-			if (currentTime8 - chunkStartTime > maxChunkTime)
-			{
-				yield return null;
-				chunkStartTime = Time.realtimeSinceStartup;
-				countInThisFrame = 0;
-			}
-		}
-		countInThisFrame = 0;
-		for (int i4 = 0; i4 < this.wallGlassInitial; i4++)
-		{
-			this.wallGlassList.Add(global::UnityEngine.Object.Instantiate<GameObject>(this.wallGlassPrefab, spawnPosition, Quaternion.identity, this.wallsPoolTr));
-			this.wallGlassList[i4].SetActive(false);
-			this.wallGlassCount++;
-			countInThisFrame++;
-			float currentTime9 = Time.realtimeSinceStartup;
-			if (currentTime9 - chunkStartTime > maxChunkTime)
-			{
-				yield return null;
-				chunkStartTime = Time.realtimeSinceStartup;
-				countInThisFrame = 0;
-			}
-		}
-		countInThisFrame = 0;
-		for (int i5 = 0; i5 < this.wallGlassFrontInitial; i5++)
-		{
-			this.wallGlassFrontList.Add(global::UnityEngine.Object.Instantiate<GameObject>(this.wallGlassFrontPrefab, spawnPosition, Quaternion.identity, this.wallsPoolTr));
-			this.wallGlassFrontList[i5].SetActive(false);
-			this.wallGlassFrontCount++;
-			countInThisFrame++;
-			float currentTime10 = Time.realtimeSinceStartup;
-			if (currentTime10 - chunkStartTime > maxChunkTime)
-			{
-				yield return null;
-				chunkStartTime = Time.realtimeSinceStartup;
-				countInThisFrame = 0;
-			}
-		}
-		countInThisFrame = 0;
+		yield return null;
 		this.poolLoaded = true;
 		yield break;
 	}
 
-	public GameObject SpawnWall(bool isFront, wallMaterialType myWallMaterial, Vector3 myPos)
+	public GameObject SpawnWall(bool isFront, wallMaterialType myWallMaterial, Vector3 myPos, TileData myTileData)
 	{
-		if (isFront)
+		Vector2 vector = myTileData.wallSize;
+		GameObject gameObject;
+		int num;
+		if (vector == this.wallSize[0])
 		{
-			GameObject gameObject;
-			if (myWallMaterial == wallMaterialType.None || myWallMaterial == wallMaterialType.Normal)
-			{
-				if (this.wallNormalFrontIterator >= this.wallNormalFrontCount)
-				{
-					gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.wallNormalFrontPrefab, myPos, Quaternion.identity, this.wallsPoolTr);
-					this.wallNormalFrontList.Add(gameObject);
-					this.wallNormalLightObstacleFrontList.Add(gameObject.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
-					this.wallNormalFrontCount++;
-				}
-				gameObject = this.wallNormalFrontList[this.wallNormalFrontIterator];
-				gameObject.transform.position = myPos;
-				gameObject.SetActive(true);
-				this.wallNormalFrontIterator++;
-				return gameObject;
-			}
-			if (myWallMaterial == wallMaterialType.Wood)
-			{
-				if (this.wallWoodFrontIterator >= this.wallWoodFrontCount)
-				{
-					gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.wallWoodFrontPrefab, myPos, Quaternion.identity, this.wallsPoolTr);
-					this.wallWoodFrontList.Add(gameObject);
-					this.wallWoodLightObstacleFrontList.Add(gameObject.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
-					this.wallWoodFrontCount++;
-				}
-				gameObject = this.wallWoodFrontList[this.wallWoodFrontIterator];
-				gameObject.transform.position = myPos;
-				gameObject.SetActive(true);
-				this.wallWoodFrontIterator++;
-				return gameObject;
-			}
-			if (myWallMaterial == wallMaterialType.Border)
-			{
-				if (this.wallBorderFrontIterator >= this.wallBorderFrontCount)
-				{
-					gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.wallBorderFrontPrefab, myPos, Quaternion.identity, this.wallsPoolTr);
-					this.wallBorderFrontList.Add(gameObject);
-					this.wallBorderLightObstacleFrontList.Add(gameObject.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
-					this.wallBorderFrontCount++;
-				}
-				gameObject = this.wallBorderFrontList[this.wallBorderFrontIterator];
-				gameObject.transform.position = myPos;
-				gameObject.SetActive(true);
-				this.wallBorderFrontIterator++;
-				return gameObject;
-			}
-			if (myWallMaterial == wallMaterialType.Steel)
-			{
-				if (this.wallSteelFrontIterator >= this.wallSteelFrontCount)
-				{
-					gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.wallSteelFrontPrefab, myPos, Quaternion.identity, this.wallsPoolTr);
-					this.wallSteelFrontList.Add(gameObject);
-					this.wallSteelLightObstacleFrontList.Add(gameObject.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
-					this.wallSteelFrontCount++;
-				}
-				gameObject = this.wallSteelFrontList[this.wallSteelFrontIterator];
-				gameObject.transform.position = myPos;
-				gameObject.SetActive(true);
-				this.wallSteelFrontIterator++;
-				return gameObject;
-			}
-			if (myWallMaterial == wallMaterialType.Glass)
-			{
-				if (this.wallGlassFrontIterator >= this.wallGlassFrontCount)
-				{
-					gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.wallGlassFrontPrefab, myPos, Quaternion.identity, this.wallsPoolTr);
-					this.wallGlassFrontList.Add(gameObject);
-					this.wallGlassLightObstacleFrontList.Add(gameObject.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
-					this.wallGlassFrontCount++;
-				}
-				gameObject = this.wallGlassFrontList[this.wallGlassFrontIterator];
-				gameObject.transform.position = myPos;
-				gameObject.SetActive(true);
-				this.wallGlassFrontIterator++;
-				return gameObject;
-			}
-			if (this.wallNormalFrontIterator >= this.wallNormalFrontCount)
-			{
-				gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.wallNormalFrontPrefab, myPos, Quaternion.identity, this.wallsPoolTr);
-				this.wallNormalFrontList.Add(gameObject);
-				this.wallNormalLightObstacleFrontList.Add(gameObject.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
-				this.wallNormalFrontCount++;
-			}
-			gameObject = this.wallNormalFrontList[this.wallNormalFrontIterator];
-			gameObject.transform.position = myPos;
-			gameObject.SetActive(true);
-			this.wallNormalFrontIterator++;
-			return gameObject;
+			gameObject = this.wallPrefab1;
+			num = 0;
+		}
+		else if (vector == this.wallSize[3])
+		{
+			gameObject = this.wallPrefab4;
+			num = 3;
+		}
+		else if (vector == this.wallSize[5])
+		{
+			gameObject = this.wallPrefab6;
+			num = 5;
+		}
+		else if (vector == this.wallSize[2])
+		{
+			gameObject = this.wallPrefab3;
+			num = 2;
+		}
+		else if (vector == this.wallSize[1])
+		{
+			gameObject = this.wallPrefab2;
+			num = 1;
+		}
+		else if (vector == this.wallSize[7])
+		{
+			gameObject = this.wallPrefab8;
+			num = 7;
+		}
+		else if (vector == this.wallSize[4])
+		{
+			gameObject = this.wallPrefab5;
+			num = 4;
+		}
+		else if (vector == this.wallSize[6])
+		{
+			gameObject = this.wallPrefab7;
+			num = 6;
+		}
+		else if (vector == this.wallSize[8])
+		{
+			gameObject = this.wallPrefab9;
+			num = 8;
+		}
+		else if (vector == this.wallSize[9])
+		{
+			gameObject = this.wallPrefab10;
+			num = 9;
 		}
 		else
 		{
-			GameObject gameObject2;
-			if (myWallMaterial == wallMaterialType.None || myWallMaterial == wallMaterialType.Normal)
-			{
-				if (this.wallNormalIterator >= this.wallNormalCount)
-				{
-					gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.wallNormalPrefab, myPos, Quaternion.identity, this.wallsPoolTr);
-					this.wallNormalList.Add(gameObject2);
-					this.wallNormalLightObstacleList.Add(gameObject2.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
-					this.wallNormalCount++;
-				}
-				gameObject2 = this.wallNormalList[this.wallNormalIterator];
-				gameObject2.transform.position = myPos;
-				gameObject2.SetActive(true);
-				this.wallNormalIterator++;
-				return gameObject2;
-			}
-			if (myWallMaterial == wallMaterialType.Wood)
-			{
-				if (this.wallWoodIterator >= this.wallWoodCount)
-				{
-					gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.wallWoodPrefab, myPos, Quaternion.identity, this.wallsPoolTr);
-					this.wallWoodList.Add(gameObject2);
-					this.wallWoodLightObstacleList.Add(gameObject2.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
-					this.wallWoodCount++;
-				}
-				gameObject2 = this.wallWoodList[this.wallWoodIterator];
-				gameObject2.transform.position = myPos;
-				gameObject2.SetActive(true);
-				this.wallWoodIterator++;
-				return gameObject2;
-			}
-			if (myWallMaterial == wallMaterialType.Border)
-			{
-				if (this.wallBorderIterator >= this.wallBorderCount)
-				{
-					gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.wallBorderPrefab, myPos, Quaternion.identity, this.wallsPoolTr);
-					this.wallBorderList.Add(gameObject2);
-					this.wallBorderLightObstacleList.Add(gameObject2.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
-					this.wallBorderCount++;
-				}
-				gameObject2 = this.wallBorderList[this.wallBorderIterator];
-				gameObject2.transform.position = myPos;
-				gameObject2.SetActive(true);
-				this.wallBorderIterator++;
-				return gameObject2;
-			}
-			if (myWallMaterial == wallMaterialType.Steel)
-			{
-				if (this.wallSteelIterator >= this.wallSteelCount)
-				{
-					gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.wallSteelPrefab, myPos, Quaternion.identity, this.wallsPoolTr);
-					this.wallSteelList.Add(gameObject2);
-					this.wallSteelLightObstacleList.Add(gameObject2.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
-					this.wallSteelCount++;
-				}
-				gameObject2 = this.wallSteelList[this.wallSteelIterator];
-				gameObject2.transform.position = myPos;
-				gameObject2.SetActive(true);
-				this.wallSteelIterator++;
-				return gameObject2;
-			}
-			if (myWallMaterial == wallMaterialType.Glass)
-			{
-				if (this.wallGlassIterator >= this.wallGlassCount)
-				{
-					gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.wallGlassPrefab, myPos, Quaternion.identity, this.wallsPoolTr);
-					this.wallGlassList.Add(gameObject2);
-					this.wallGlassLightObstacleList.Add(gameObject2.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
-					this.wallGlassCount++;
-				}
-				gameObject2 = this.wallGlassList[this.wallGlassIterator];
-				gameObject2.transform.position = myPos;
-				gameObject2.SetActive(true);
-				this.wallGlassIterator++;
-				return gameObject2;
-			}
-			if (this.wallNormalIterator >= this.wallNormalCount)
-			{
-				gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.wallNormalPrefab, myPos, Quaternion.identity, this.wallsPoolTr);
-				this.wallNormalList.Add(gameObject2);
-				this.wallNormalLightObstacleList.Add(gameObject2.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
-				this.wallNormalCount++;
-			}
-			gameObject2 = this.wallNormalList[this.wallNormalIterator];
-			gameObject2.transform.position = myPos;
-			gameObject2.SetActive(true);
-			this.wallNormalIterator++;
-			return gameObject2;
+			Debug.LogError("NEW WALL: " + vector);
+			gameObject = this.wallPrefab1;
+			num = 0;
 		}
+		GameObject gameObject2;
+		if (this.wallIterator[num] >= this.wallCount[num])
+		{
+			gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, myPos, Quaternion.identity, this.wallsPoolTr);
+			this.wallList[num].Add(gameObject2);
+			this.wallLightObstacleList[num].Add(gameObject2.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
+			this.wallCount[num]++;
+		}
+		gameObject2 = this.wallList[num][this.wallIterator[num]];
+		gameObject2.transform.position = myPos;
+		switch (myWallMaterial)
+		{
+		case wallMaterialType.Normal:
+			gameObject2.layer = 8;
+			if (isFront)
+			{
+				gameObject2.name = "WallNormalFront";
+			}
+			else
+			{
+				gameObject2.name = "WallNormal";
+			}
+			break;
+		case wallMaterialType.Wood:
+			gameObject2.layer = 8;
+			if (isFront)
+			{
+				gameObject2.name = "WallWoodFront";
+			}
+			else
+			{
+				gameObject2.name = "WallWood";
+			}
+			break;
+		case wallMaterialType.Border:
+			gameObject2.layer = 9;
+			if (isFront)
+			{
+				gameObject2.name = "WallBorderFront";
+			}
+			else
+			{
+				gameObject2.name = "WallBorder";
+			}
+			break;
+		case wallMaterialType.Steel:
+			gameObject2.layer = 9;
+			if (isFront)
+			{
+				gameObject2.name = "WallSteelFront";
+			}
+			else
+			{
+				gameObject2.name = "WallSteel";
+			}
+			break;
+		case wallMaterialType.Glass:
+			gameObject2.layer = 21;
+			if (isFront)
+			{
+				gameObject2.name = "WallGlassFront";
+			}
+			else
+			{
+				gameObject2.name = "WallGlass";
+			}
+			break;
+		}
+		gameObject2.SetActive(true);
+		this.wallIterator[num]++;
+		return gameObject2;
 	}
 
 	public void ResetPool()
 	{
-		Vector2 vector = new Vector2(0.641f, 0.44f);
-		Vector2 vector2 = new Vector2(0.641f, 0.641f);
-		Vector2 vector3 = new Vector2(0f, 0.1f);
-		Vector2 zero = Vector2.zero;
-		Vector2 vector4 = new Vector2(0f, 0.56f);
-		for (int i = 0; i < this.wallNormalFrontIterator; i++)
+		Vector2 vector = new Vector2(0f, 0.56f);
+		for (int i = 0; i < this.numWallTypes; i++)
 		{
-			this.wallNormalFrontList[i].SetActive(false);
-			BoxCollider2D component = this.wallNormalFrontList[i].GetComponent<BoxCollider2D>();
-			component.size = vector;
-			component.offset = vector3;
-			this.wallNormalLightObstacleFrontList[i].sprite = this.LightObstacle;
-			this.wallNormalLightObstacleFrontList[i].transform.localPosition = vector4;
-			this.wallNormalFrontList[i].layer = 8;
+			for (int j = 0; j < this.wallIterator[i]; j++)
+			{
+				this.wallList[i][j].SetActive(false);
+				this.wallLightObstacleList[i][j].sprite = this.LightObstacle;
+				this.wallLightObstacleList[i][j].transform.localPosition = vector;
+			}
+			this.wallIterator[i] = 0;
 		}
-		for (int j = 0; j < this.wallNormalIterator; j++)
-		{
-			this.wallNormalList[j].SetActive(false);
-			BoxCollider2D component2 = this.wallNormalList[j].GetComponent<BoxCollider2D>();
-			component2.size = vector2;
-			component2.offset = zero;
-			this.wallNormalLightObstacleList[j].sprite = this.LightObstacle;
-			this.wallNormalLightObstacleList[j].transform.localPosition = vector4;
-			this.wallNormalList[j].layer = 8;
-		}
-		for (int k = 0; k < this.wallBorderFrontIterator; k++)
-		{
-			this.wallBorderFrontList[k].SetActive(false);
-			BoxCollider2D component3 = this.wallBorderFrontList[k].GetComponent<BoxCollider2D>();
-			component3.size = vector;
-			component3.offset = vector3;
-			this.wallBorderLightObstacleFrontList[k].sprite = this.LightObstacle;
-			this.wallBorderLightObstacleFrontList[k].transform.localPosition = vector4;
-			this.wallBorderFrontList[k].layer = 8;
-		}
-		for (int l = 0; l < this.wallBorderIterator; l++)
-		{
-			this.wallBorderList[l].SetActive(false);
-			BoxCollider2D component4 = this.wallBorderList[l].GetComponent<BoxCollider2D>();
-			component4.size = vector2;
-			component4.offset = zero;
-			this.wallBorderLightObstacleList[l].sprite = this.LightObstacle;
-			this.wallBorderLightObstacleList[l].transform.localPosition = vector4;
-			this.wallBorderList[l].layer = 8;
-		}
-		for (int m = 0; m < this.wallWoodFrontIterator; m++)
-		{
-			this.wallWoodFrontList[m].SetActive(false);
-			BoxCollider2D component5 = this.wallWoodFrontList[m].GetComponent<BoxCollider2D>();
-			component5.size = vector;
-			component5.offset = vector3;
-			this.wallWoodLightObstacleFrontList[m].sprite = this.LightObstacle;
-			this.wallWoodLightObstacleFrontList[m].transform.localPosition = vector4;
-			this.wallWoodFrontList[m].layer = 8;
-		}
-		for (int n = 0; n < this.wallWoodIterator; n++)
-		{
-			this.wallWoodList[n].SetActive(false);
-			BoxCollider2D component6 = this.wallWoodList[n].GetComponent<BoxCollider2D>();
-			component6.size = vector2;
-			component6.offset = zero;
-			this.wallWoodLightObstacleList[n].sprite = this.LightObstacle;
-			this.wallWoodLightObstacleList[n].transform.localPosition = vector4;
-			this.wallWoodList[n].layer = 8;
-		}
-		for (int num = 0; num < this.wallSteelFrontIterator; num++)
-		{
-			this.wallSteelFrontList[num].SetActive(false);
-			BoxCollider2D component7 = this.wallSteelFrontList[num].GetComponent<BoxCollider2D>();
-			component7.size = vector;
-			component7.offset = vector3;
-			this.wallSteelLightObstacleFrontList[num].sprite = this.LightObstacle;
-			this.wallSteelLightObstacleFrontList[num].transform.localPosition = vector4;
-			this.wallSteelFrontList[num].layer = 8;
-		}
-		for (int num2 = 0; num2 < this.wallSteelIterator; num2++)
-		{
-			this.wallSteelList[num2].SetActive(false);
-			BoxCollider2D component8 = this.wallSteelList[num2].GetComponent<BoxCollider2D>();
-			component8.size = vector2;
-			component8.offset = zero;
-			this.wallSteelLightObstacleList[num2].sprite = this.LightObstacle;
-			this.wallSteelLightObstacleList[num2].transform.localPosition = vector4;
-			this.wallSteelList[num2].layer = 8;
-		}
-		for (int num3 = 0; num3 < this.wallGlassFrontIterator; num3++)
-		{
-			this.wallGlassFrontList[num3].SetActive(false);
-			BoxCollider2D component9 = this.wallGlassFrontList[num3].GetComponent<BoxCollider2D>();
-			component9.size = vector;
-			component9.offset = vector3;
-			this.wallGlassLightObstacleFrontList[num3].sprite = this.LightObstacle;
-			this.wallGlassLightObstacleFrontList[num3].transform.localPosition = vector4;
-			this.wallGlassFrontList[num3].layer = 21;
-		}
-		for (int num4 = 0; num4 < this.wallGlassIterator; num4++)
-		{
-			this.wallGlassList[num4].SetActive(false);
-			BoxCollider2D component10 = this.wallGlassList[num4].GetComponent<BoxCollider2D>();
-			component10.size = vector2;
-			component10.offset = zero;
-			this.wallGlassLightObstacleList[num4].sprite = this.LightObstacle;
-			this.wallGlassLightObstacleList[num4].transform.localPosition = vector4;
-			this.wallGlassList[num4].layer = 21;
-		}
-		this.wallNormalFrontIterator = 0;
-		this.wallNormalIterator = 0;
-		this.wallBorderFrontIterator = 0;
-		this.wallBorderIterator = 0;
-		this.wallWoodFrontIterator = 0;
-		this.wallWoodIterator = 0;
-		this.wallSteelFrontIterator = 0;
-		this.wallSteelIterator = 0;
-		this.wallGlassFrontIterator = 0;
-		this.wallGlassIterator = 0;
 	}
 
 	public bool CanPoolObject(string objectRealName)
 	{
-		return objectRealName == "Bars" || objectRealName == "BarbedWire" || objectRealName == "TrashCan" || objectRealName == "Counter" || objectRealName == "LockdownWall" || objectRealName == "Shelf" || objectRealName == "Chair" || objectRealName == "Table" || objectRealName == "TableBig" || objectRealName == "Plant" || objectRealName == "Tree" || objectRealName == "Bush" || objectRealName == "Gravestone" || objectRealName == "Stove" || objectRealName == "Television" || objectRealName == "Bed" || objectRealName == "BarStool" || objectRealName == "Bathtub" || objectRealName == "Lamp" || objectRealName == "Toilet" || objectRealName == "PoolTable" || objectRealName == "SlotMachine" || objectRealName == "ArcadeGame" || objectRealName == "AirConditioner" || objectRealName == "GasVent" || objectRealName == "Refrigerator" || objectRealName == "Door" || objectRealName == "Window" || objectRealName == "AmmoDispenser" || objectRealName == "PawnShopMachine" || objectRealName == "CloneMachine" || objectRealName == "CapsuleMachine" || objectRealName == "LoadoutMachine" || objectRealName == "WasteBasket" || objectRealName == "FlamingBarrel" || objectRealName == "Altar" || objectRealName == "ATMMachine" || objectRealName == "AugmentationBooth" || objectRealName == "Barbecue" || objectRealName == "Bench" || objectRealName == "Billboard" || objectRealName == "Boulder" || objectRealName == "BoulderSmall" || objectRealName == "Fireplace" || objectRealName == "VendorCart" || objectRealName == "SlimeBarrel" || objectRealName == "Mine" || objectRealName == "Generator" || objectRealName == "Generator2" || objectRealName == "BridgeObject" || objectRealName == "Campfire" || objectRealName == "ChestBasic" || objectRealName == "Safe" || objectRealName == "Computer" || objectRealName == "CornStalk" || objectRealName == "Crate" || objectRealName == "DartTrap" || objectRealName == "Elevator" || objectRealName == "EventTriggerFloor" || objectRealName == "ExitPoint" || objectRealName == "ExplodingBarrel" || objectRealName == "Fountain" || objectRealName == "FlameGrate" || objectRealName == "Manhole" || objectRealName == "MovieScreen" || objectRealName == "PoliceBox" || objectRealName == "PowerBox" || objectRealName == "SatelliteDish" || objectRealName == "SecurityBot" || objectRealName == "Sign" || objectRealName == "SlimePuddle" || objectRealName == "Speaker" || objectRealName == "StartingPoint" || objectRealName == "SwitchBasic" || objectRealName == "SwitchFloor" || objectRealName == "Turntables" || objectRealName == "Turret" || objectRealName == "FireSpewer" || objectRealName == "FireHydrant" || objectRealName == "FireballSpitter" || objectRealName == "Tube" || objectRealName == "Pipe" || objectRealName == "Jukebox" || objectRealName == "Turntables" || objectRealName == "Crusher" || objectRealName == "WaterPump" || objectRealName == "LaserEmitter" || objectRealName == "Laser" || objectRealName == "MineCart" || objectRealName == "Train" || objectRealName == "SawBlade" || objectRealName == "Manhole" || objectRealName == "Well" || objectRealName == "TrapDoor" || objectRealName == "KillerPlant" || objectRealName == "SecurityCam" || objectRealName == "Podium";
+		return true;
 	}
 
 	public GameObject SpawnObjectReal(string objectRealName, GameObject objectRealPrefab, Vector3 spawnPosition)
 	{
+		GameObject gameObject = null;
 		if (this.CanPoolObject(objectRealName))
 		{
 			ObjectRealPool objectRealPool = null;
+			if (this.gc.multiplayerMode)
+			{
+				if (!(this.gc.levelType == "HomeBase"))
+				{
+					if (!this.gc.justCameFromHomeBase)
+					{
+						goto IL_007A;
+					}
+				}
+				try
+				{
+					objectRealPool = this.objectRealLocalPoolDic[objectRealName];
+				}
+				catch
+				{
+					objectRealPool = new ObjectRealPool();
+					this.objectRealLocalPoolDic.Add(objectRealName, objectRealPool);
+				}
+				goto IL_00A5;
+			}
 			try
 			{
+				IL_007A:
 				objectRealPool = this.objectRealPoolDic[objectRealName];
 			}
 			catch
@@ -687,9 +603,9 @@ public class PoolsScene : MonoBehaviour
 				objectRealPool = new ObjectRealPool();
 				this.objectRealPoolDic.Add(objectRealName, objectRealPool);
 			}
+			IL_00A5:
 			bool flag = false;
 			ObjectReal objectReal = null;
-			GameObject gameObject;
 			if (objectRealPool.objectIterator >= objectRealPool.objectCount)
 			{
 				gameObject = global::UnityEngine.Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
@@ -699,14 +615,29 @@ public class PoolsScene : MonoBehaviour
 				objectRealPool.objectCount++;
 				flag = true;
 			}
-			gameObject = objectRealPool.objectGoList[objectRealPool.objectIterator];
-			gameObject.transform.position = spawnPosition;
-			gameObject.SetActive(true);
 			if (!flag)
 			{
-				objectReal = objectRealPool.objectRealList[objectRealPool.objectIterator];
-				objectReal.RecycleAwake();
-				objectReal.RecycleStart();
+				if (!this.gc.serverPlayer && !this.gc.clientControlling)
+				{
+					gameObject = objectRealPool.objectGoList[objectRealPool.objectIterator];
+					objectReal = objectRealPool.objectRealList[objectRealPool.objectIterator];
+					gameObject.SetActive(true);
+					objectReal.RecycleAwake();
+					objectReal.RecycleStart();
+					if (!this.gc.serverPlayer && !this.gc.clientControlling && objectReal.simpleObject)
+					{
+						gameObject.transform.position = spawnPosition;
+					}
+				}
+				else
+				{
+					gameObject = objectRealPool.objectGoList[objectRealPool.objectIterator];
+					gameObject.transform.position = spawnPosition;
+					gameObject.SetActive(true);
+					objectReal = objectRealPool.objectRealList[objectRealPool.objectIterator];
+					objectReal.RecycleAwake();
+					objectReal.RecycleStart();
+				}
 			}
 			objectRealPool.objectIterator++;
 			if (objectReal.dontRecycleOrDestroy || objectReal.mustDestroyNotRecycle)
@@ -721,58 +652,246 @@ public class PoolsScene : MonoBehaviour
 		return global::UnityEngine.Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
 	}
 
+	private IEnumerator WaitToRecycleObject(GameObject myObject, ObjectReal myObjectReal)
+	{
+		yield return new WaitForEndOfFrame();
+		myObject.SetActive(true);
+		myObjectReal.RecycleAwake();
+		myObjectReal.RecycleStart();
+		yield break;
+	}
+
 	public void ResetPoolObjectReal()
 	{
-		foreach (KeyValuePair<string, ObjectRealPool> keyValuePair in this.objectRealPoolDic)
+		Dictionary<string, ObjectRealPool> dictionary = this.objectRealPoolDic;
+		if (this.gc.multiplayerMode && (this.gc.levelType == "HomeBase" || this.gc.justCameFromHomeBase))
+		{
+			dictionary = this.objectRealLocalPoolDic;
+		}
+		foreach (KeyValuePair<string, ObjectRealPool> keyValuePair in dictionary)
 		{
 			ObjectRealPool value = keyValuePair.Value;
-			for (int i = 0; i < value.objectIterator; i++)
+			int objectIterator = value.objectIterator;
+			for (int i = 0; i < objectIterator; i++)
 			{
-				value.objectGoList[i].SetActive(false);
-				if (value.objectRealList[i].objectInvDatabase != null)
-				{
-					value.objectRealList[i].objectInvDatabase.RevertAllVars();
-				}
-				if (value.objectRealList[i].objectSprite != null)
-				{
-					value.objectRealList[i].objectSprite.RevertAllVars();
-				}
-				value.objectRealList[i].RevertAllVars();
+				this.ResetObjectReal(value.objectRealList[i], value);
 			}
 			value.objectIterator = 0;
 		}
 	}
 
+	public void ResetPoolObjectRealClient()
+	{
+		foreach (KeyValuePair<string, ObjectRealPool> keyValuePair in this.objectRealPoolDic)
+		{
+			ObjectRealPool value = keyValuePair.Value;
+			int objectIterator = value.objectIterator;
+			bool flag = false;
+			for (int i = 0; i < objectIterator; i++)
+			{
+				ObjectReal objectReal = value.objectRealList[i];
+				if (objectReal.simpleObject)
+				{
+					flag = true;
+					this.ResetObjectReal(objectReal, value);
+				}
+			}
+			if (flag)
+			{
+				value.objectIterator = 0;
+			}
+		}
+	}
+
+	public void ResetObjectReal(ObjectReal myObjectReal, ObjectRealPool myPool)
+	{
+		try
+		{
+			myObjectReal.go.SetActive(false);
+		}
+		catch
+		{
+		}
+		bool simpleObject = myObjectReal.simpleObject;
+		if (myObjectReal.objectInvDatabase != null)
+		{
+			myObjectReal.objectInvDatabase.RevertAllVars();
+		}
+		if (myObjectReal.objectSprite != null)
+		{
+			myObjectReal.objectSprite.RevertAllVars();
+		}
+		myObjectReal.RevertAllVars();
+		if (myObjectReal.networkVisibility != null)
+		{
+			myObjectReal.networkVisibility.playersObserving.Clear();
+			myObjectReal.networkVisibility.networkIdentity.RebuildObservers(true);
+		}
+		myObjectReal.StopAllCoroutines();
+		if (this.gc.multiplayerMode && this.gc.serverPlayer && !simpleObject)
+		{
+			NetworkServer.UnSpawn(myObjectReal.go);
+		}
+		if (myPool.objectIterator > 0)
+		{
+			myPool.objectIterator--;
+		}
+	}
+
+	public void RemoveObjectReal(ObjectReal myObjectReal)
+	{
+		ObjectRealPool objectRealPool = this.objectRealPoolDic[myObjectReal.objectName];
+		this.ResetObjectReal(myObjectReal, objectRealPool);
+		objectRealPool.objectRealList.Remove(myObjectReal);
+		objectRealPool.objectRealList.Insert(objectRealPool.objectRealList.Count, myObjectReal);
+		objectRealPool.objectGoList.Remove(myObjectReal.go);
+		objectRealPool.objectGoList.Insert(objectRealPool.objectGoList.Count, myObjectReal.go);
+	}
+
 	public GameObject SpawnAgent(string agentName, Vector3 spawnPosition)
 	{
-		bool flag = false;
-		GameObject gameObject;
+		if (agentName == "ObjectAgent")
+		{
+			GameObject gameObject = null;
+			bool flag = false;
+			if (this.objectAgentIterator >= this.objectAgentCount)
+			{
+				gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.objectAgentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
+				this.objectAgentListGo.Add(gameObject);
+				Agent component = gameObject.GetComponent<Agent>();
+				this.objectAgentList.Add(component);
+				this.objectAgentCount++;
+				flag = true;
+			}
+			if (!flag)
+			{
+				gameObject = this.objectAgentListGo[this.objectAgentIterator];
+				gameObject.transform.position = spawnPosition;
+				gameObject.SetActive(true);
+				Agent agent = this.objectAgentList[this.objectAgentIterator];
+				agent.NetworkagentName = agentName;
+				agent.recyclingAgent = true;
+				agent.RecycleAwake();
+			}
+			this.objectAgentIterator++;
+			return gameObject;
+		}
+		if (this.gc.multiplayerMode && (this.gc.levelType == "HomeBase" || this.gc.justCameFromHomeBase))
+		{
+			GameObject gameObject2 = null;
+			bool flag2 = false;
+			if (this.agentLocalIterator >= this.agentLocalCount)
+			{
+				gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
+				this.agentLocalListGo.Add(gameObject2);
+				Agent component2 = gameObject2.GetComponent<Agent>();
+				this.agentLocalList.Add(component2);
+				this.agentLocalCount++;
+				flag2 = true;
+			}
+			if (!flag2)
+			{
+				gameObject2 = this.agentLocalListGo[this.agentLocalIterator];
+				gameObject2.transform.position = spawnPosition;
+				gameObject2.SetActive(true);
+				Agent agent2 = this.agentLocalList[this.agentLocalIterator];
+				agent2.NetworkagentName = agentName;
+				agent2.recyclingAgent = true;
+				agent2.RecycleAwake();
+			}
+			this.agentLocalIterator++;
+			return gameObject2;
+		}
+		GameObject gameObject3 = null;
+		bool flag3 = false;
 		if (this.agentIterator >= this.agentCount)
 		{
-			Debug.LogError(string.Concat(new object[] { "INSTANTIATE: ", this.agentIterator, " - ", this.agentCount }));
-			gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
-			this.agentListGo.Add(gameObject);
-			Agent component = gameObject.GetComponent<Agent>();
-			this.agentList.Add(component);
+			gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
+			this.agentListGo.Add(gameObject3);
+			Agent component3 = gameObject3.GetComponent<Agent>();
+			this.agentList.Add(component3);
 			this.agentCount++;
-			flag = true;
+			flag3 = true;
 		}
-		else
+		if (!flag3)
 		{
-			Debug.LogError(string.Concat(new object[] { "RECYCLE: ", this.agentIterator, " - ", this.agentCount }));
-		}
-		gameObject = this.agentListGo[this.agentIterator];
-		gameObject.transform.position = spawnPosition;
-		gameObject.SetActive(true);
-		if (!flag)
-		{
-			Agent agent = this.agentList[this.agentIterator];
-			agent.NetworkagentName = agentName;
-			agent.recyclingAgent = true;
-			agent.RecycleAwake();
+			if (!this.gc.serverPlayer && !this.gc.clientControlling)
+			{
+				gameObject3 = this.agentListGo[this.agentIterator];
+				Agent agent3 = this.agentList[this.agentIterator];
+				agent3.recyclingAgent = true;
+				base.StartCoroutine(this.WaitToRecycleAgent(gameObject3, agent3));
+			}
+			else
+			{
+				gameObject3 = this.agentListGo[this.agentIterator];
+				gameObject3.transform.position = spawnPosition;
+				gameObject3.SetActive(true);
+				Agent agent4 = this.agentList[this.agentIterator];
+				agent4.NetworkagentName = agentName;
+				agent4.recyclingAgent = true;
+				agent4.RecycleAwake();
+			}
 		}
 		this.agentIterator++;
-		return gameObject;
+		return gameObject3;
+	}
+
+	private IEnumerator Testt(GameObject myObject)
+	{
+		yield return null;
+		yield break;
+	}
+
+	private IEnumerator Testt2(Agent myAgent, GameObject myObject)
+	{
+		while (myAgent.GetComponent<NetworkIdentity>().netId.ToString() == "0")
+		{
+			yield return null;
+		}
+		Debug.LogError(string.Concat(new object[]
+		{
+			"GOT: ",
+			myAgent.GetComponent<NetworkIdentity>().netId,
+			" - ",
+			myObject,
+			" - ",
+			myAgent.agentName,
+			" - ",
+			myAgent.objectNetID
+		}));
+		yield return null;
+		yield break;
+	}
+
+	private IEnumerator WaitToRecycleAgent(GameObject myObject, Agent myAgent)
+	{
+		yield return new WaitForEndOfFrame();
+		myObject.SetActive(true);
+		myAgent.RecycleAwake();
+		myAgent.recyclingAgent = false;
+		myAgent.RecycleStart();
+		yield break;
+	}
+
+	private IEnumerator CheckForPlayerAgent(GameObject myObject)
+	{
+		yield return new WaitForEndOfFrame();
+		Agent myAgent = myObject.GetComponent<Agent>();
+		if (myAgent.playerColor != 0)
+		{
+			this.agentList.Remove(myAgent);
+			this.agentListGo.Remove(myObject);
+			if (this.agentIterator > 0)
+			{
+				this.agentIterator--;
+			}
+			if (this.agentCount > 0)
+			{
+				this.agentCount--;
+			}
+		}
+		yield break;
 	}
 
 	private IEnumerator DoInstantiateAgents()
@@ -811,49 +930,314 @@ public class PoolsScene : MonoBehaviour
 
 	public void RemoveAgent(Agent myAgent)
 	{
-		this.agentIterator--;
+		if (myAgent.objectAgent)
+		{
+			this.ResetAgent(myAgent);
+			this.objectAgentList.Remove(myAgent);
+			this.objectAgentList.Insert(this.objectAgentList.Count, myAgent);
+			this.objectAgentListGo.Remove(myAgent.go);
+			this.objectAgentListGo.Insert(this.objectAgentListGo.Count, myAgent.go);
+		}
+		else if (this.gc.multiplayerMode && (this.gc.levelType == "HomeBase" || this.gc.justCameFromHomeBase))
+		{
+			this.ResetAgent(myAgent);
+			this.agentLocalList.Remove(myAgent);
+			this.agentLocalList.Insert(this.agentLocalList.Count, myAgent);
+			this.agentLocalListGo.Remove(myAgent.go);
+			this.agentLocalListGo.Insert(this.agentLocalListGo.Count, myAgent.go);
+		}
+		else if (this.gc.serverPlayer && this.gc.multiplayerMode && this.gc.loadComplete)
+		{
+			myAgent.statusEffects.Disappear(false, true);
+			myAgent.objectMult.CallRpcDisappearWarZoneSpecial();
+			base.StartCoroutine(this.WaitToRemoveAgent(myAgent));
+		}
+		else
+		{
+			this.RemoveAgent2(myAgent);
+		}
+	}
+
+	private IEnumerator WaitToRemoveAgent(Agent myAgent)
+	{
+		for (int i = 0; i < 10; i++)
+		{
+			yield return new WaitForSeconds(1f);
+			if (!this.gc.loadComplete || this.gc.levelTransitioning)
+			{
+				break;
+			}
+		}
+		if (this.gc.loadComplete && !this.gc.levelTransitioning)
+		{
+			this.RemoveAgent2(myAgent);
+		}
+		yield break;
+	}
+
+	public void RemoveAgent2(Agent myAgent)
+	{
+		this.ResetAgent(myAgent);
+		this.agentList.Remove(myAgent);
+		this.agentList.Insert(this.agentList.Count, myAgent);
+		this.agentListGo.Remove(myAgent.go);
+		this.agentListGo.Insert(this.agentListGo.Count, myAgent.go);
 	}
 
 	public void ResetPoolAgent()
 	{
-		for (int i = 0; i < this.agentIterator; i++)
+		int num = this.agentIterator;
+		for (int i = 0; i < num; i++)
 		{
 			this.ResetAgent(this.agentList[i]);
 		}
-		this.agentIterator = 0;
+		num = this.objectAgentIterator;
+		for (int j = 0; j < num; j++)
+		{
+			this.ResetAgent(this.objectAgentList[j]);
+		}
+		this.objectAgentIterator = 0;
+	}
+
+	public void ResetLocalPoolAgent()
+	{
+		int num = this.agentLocalIterator;
+		for (int i = 0; i < num; i++)
+		{
+			this.ResetAgent(this.agentLocalList[i]);
+		}
 	}
 
 	public void ResetAgent(Agent myAgent)
 	{
-		myAgent.gameObject.SetActive(false);
-		myAgent.RevertAllVars();
-		myAgent.gun.enabled = true;
-		myAgent.melee.enabled = true;
-		myAgent.bulletsCanPass = false;
-		myAgent.meleeCanPass = false;
-		myAgent.FindSpeed();
-		if (myAgent.fellInHole)
+		if (myAgent.objectAgent)
 		{
-			myAgent.SetOverHole(false);
-			myAgent.NetworkfellInHole = false;
-			myAgent.agentHitboxScript.PlayWholeBodyAnim("Dead");
+			myAgent.gameObject.SetActive(false);
+			myAgent.RevertAllVars();
+			if (this.objectAgentIterator > 0)
+			{
+				this.objectAgentIterator--;
+			}
 		}
-		if (myAgent.lightReal != null)
+		else
 		{
-			myAgent.lightReal.tr.localPosition = new Vector3(0f, 0f, 1f);
-			myAgent.lightReal.gameObject.SetActive(true);
+			myAgent.revertingAgent = true;
+			myAgent.gameObject.SetActive(false);
+			myAgent.RevertAllVars();
+			myAgent.gun.enabled = true;
+			myAgent.melee.enabled = true;
+			myAgent.bulletsCanPass = false;
+			myAgent.meleeCanPass = false;
+			myAgent.FindSpeed();
+			if (myAgent.fellInHole)
+			{
+				myAgent.SetOverHole(false);
+				myAgent.NetworkfellInHole = false;
+				myAgent.agentHitboxScript.PlayWholeBodyAnim("Dead");
+			}
+			if (myAgent.lightReal != null)
+			{
+				myAgent.lightReal.tr.localPosition = new Vector3(0f, 0f, 1f);
+				myAgent.lightReal.gameObject.SetActive(true);
+			}
+			myAgent.EnableColliderIfPossible();
+			myAgent.spr.GetComponent<BoxCollider2D>().enabled = true;
+			myAgent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
+			myAgent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
+			myAgent.agentSprite.gameObject.SetActive(true);
+			myAgent.agentHitboxScript.shadowGO.SetActive(true);
+			this.gc.tileInfo.DirtyWalls();
+			myAgent.agentHitboxScript.wholeBodyMode = 1;
+			myAgent.StopAllCoroutines();
+			myAgent.agentHitboxScript.hasSetup = false;
+			myAgent.agentHitboxScript.SetupBodyStrings();
+			if (this.gc.multiplayerMode && (this.gc.levelType == "HomeBase" || this.gc.justCameFromHomeBase))
+			{
+				if (this.agentLocalIterator > 0)
+				{
+					this.agentLocalIterator--;
+				}
+			}
+			else if (this.agentIterator > 0)
+			{
+				this.agentIterator--;
+			}
+			if (this.gc.multiplayerMode && this.gc.serverPlayer)
+			{
+				NetworkServer.UnSpawn(myAgent.go);
+			}
+			else if (!this.gc.serverPlayer)
+			{
+				if (myAgent.melee != null)
+				{
+					this.gc.playfieldObjectDic.Remove(myAgent.melee.UID);
+				}
+				this.gc.agentDic.Remove(myAgent.agentID);
+				this.gc.agentDicWithBackups.Remove(myAgent.agentID);
+				this.gc.agentList.Remove(myAgent);
+				this.gc.agentListWithBackups.Remove(myAgent);
+				this.gc.activeBrainAgentList.Remove(myAgent);
+				this.gc.activeBrainAgentListIDs.Remove(myAgent.agentID);
+				this.gc.agentFixedUpdateList.Remove(myAgent);
+				this.gc.deadAgentList.Remove(myAgent);
+				this.gc.lastSawAgentList.Remove(myAgent);
+			}
+			myAgent.revertingAgent = false;
 		}
-		myAgent.EnableColliderIfPossible();
-		myAgent.spr.GetComponent<BoxCollider2D>().enabled = true;
-		myAgent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
-		myAgent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
-		myAgent.agentSprite.gameObject.SetActive(true);
-		myAgent.agentHitboxScript.shadowGO.SetActive(true);
-		this.gc.tileInfo.DirtyWalls();
-		myAgent.agentHitboxScript.wholeBodyMode = 1;
-		myAgent.agentHitboxScript.hasSetup = false;
-		myAgent.agentHitboxScript.SetupBodyStrings();
-		this.agentIterator--;
+	}
+
+	public void RemovePlayfieldObject(GameObject obj)
+	{
+		if (obj.CompareTag("Item"))
+		{
+			obj.SetActive(false);
+			if (this.gc.serverPlayer)
+			{
+				obj.GetComponent<ObjectMultPlayfield>().CallRpcDisappearWarZoneSpecial();
+			}
+		}
+		base.StartCoroutine(this.WaitToRemovePlayfieldObject(obj));
+	}
+
+	private IEnumerator WaitToRemovePlayfieldObject(GameObject obj)
+	{
+		for (int i = 0; i < 10; i++)
+		{
+			yield return new WaitForSeconds(1f);
+			if (!this.gc.loadComplete || this.gc.levelTransitioning)
+			{
+				break;
+			}
+		}
+		if (this.gc.loadComplete && !this.gc.levelTransitioning)
+		{
+			ObjectPool.RecycleLate(obj);
+		}
+		yield break;
+	}
+
+	public GameObject SpawnAgentClient(Vector3 position, NetworkHash128 assetId)
+	{
+		return this.SpawnAgent(string.Empty, position);
+	}
+
+	public void UnSpawnAgentClient(GameObject spawned)
+	{
+		Agent component = spawned.GetComponent<Agent>();
+		if (component.playerColor != 0)
+		{
+			global::UnityEngine.Object.Destroy(spawned);
+		}
+		else if (component.gameObject.activeSelf)
+		{
+			component.DestroyMe();
+		}
+	}
+
+	public GameObject SpawnItemClient(Vector3 position, NetworkHash128 assetId)
+	{
+		GameObject gameObject = this.gc.spawnerMain.itemPrefab.Spawn(position).gameObject;
+		Item component = gameObject.GetComponent<Item>();
+		component.itemImageReal.SetSprite("Clear");
+		base.StartCoroutine(this.SetupItem(component));
+		return gameObject;
+	}
+
+	private IEnumerator SetupItem(Item myItem)
+	{
+		yield return new WaitForEndOfFrame();
+		myItem.RecycleAwakeClient();
+		yield break;
+	}
+
+	public void UnSpawnItemClient(GameObject spawned)
+	{
+		if (spawned.gameObject.activeSelf)
+		{
+			spawned.GetComponent<Item>().DestroyMe();
+		}
+	}
+
+	public GameObject SpawnFactoryObjectClient(Vector3 position, NetworkHash128 assetId)
+	{
+		GameObject gameObject = this.gc.spawnerMain.factoryObjectPrefab.Spawn(position).gameObject;
+		Item component = gameObject.GetComponent<Item>();
+		component.itemImageReal.SetSprite("Clear");
+		base.StartCoroutine(this.SetupItem(component));
+		return gameObject;
+	}
+
+	private IEnumerator Testt5(GameObject myObject)
+	{
+		yield return null;
+		Debug.LogError(string.Concat(new object[]
+		{
+			"SPAWN ITEM: ",
+			myObject,
+			" - ",
+			myObject.GetComponent<NetworkIdentity>().netId
+		}));
+		yield break;
+	}
+
+	public void UnSpawnFactoryObjectClient(GameObject spawned)
+	{
+		if (spawned.gameObject.activeSelf)
+		{
+			spawned.GetComponent<Item>().DestroyMe();
+		}
+	}
+
+	public GameObject SpawnFireClient(Vector3 position, NetworkHash128 assetId)
+	{
+		GameObject gameObject = this.gc.spawnerMain.firePrefab.Spawn(position).gameObject;
+		Fire component = gameObject.GetComponent<Fire>();
+		base.StartCoroutine(this.SetupFire(component));
+		return gameObject;
+	}
+
+	private IEnumerator SetupFire(Fire myFire)
+	{
+		yield return new WaitForEndOfFrame();
+		myFire.RecycleAwakeClient();
+		yield break;
+	}
+
+	public void UnSpawnFireClient(GameObject spawned)
+	{
+		spawned.GetComponent<Fire>().DestroyMe();
+	}
+
+	public GameObject SpawnGasClient(Vector3 position, NetworkHash128 assetId)
+	{
+		GameObject gameObject = this.gc.spawnerMain.gasPrefab.Spawn(position).gameObject;
+		Gas component = gameObject.GetComponent<Gas>();
+		base.StartCoroutine(this.SetupGas(component));
+		return gameObject;
+	}
+
+	private IEnumerator SetupGas(Gas myGas)
+	{
+		yield return new WaitForEndOfFrame();
+		myGas.RecycleAwakeClient();
+		yield break;
+	}
+
+	public void UnSpawnGasClient(GameObject spawned)
+	{
+		spawned.GetComponent<Gas>().DestroyMe();
+	}
+
+	public GameObject SpawnObjectRealClient(Vector3 position, NetworkHash128 assetId)
+	{
+		GameObject gameObject = this.objectRealAssetIDDic[assetId.ToString()];
+		return this.SpawnObjectReal(gameObject.name, gameObject, position);
+	}
+
+	public void UnSpawnObjectRealClient(GameObject spawned)
+	{
+		ObjectReal component = spawned.GetComponent<ObjectReal>();
+		this.RemoveObjectReal(component);
 	}
 
 	public void SwitchScene()
@@ -867,4 +1251,8 @@ public class PoolsScene : MonoBehaviour
 		yield return SceneManager.LoadSceneAsync("MainGame", LoadSceneMode.Additive);
 		yield break;
 	}
+
+	public delegate GameObject SpawnDelegate(Vector3 position, NetworkHash128 assetId);
+
+	public delegate void UnSpawnDelegate(GameObject spawned);
 }

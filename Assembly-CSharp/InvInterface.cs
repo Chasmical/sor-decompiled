@@ -1055,9 +1055,19 @@ public class InvInterface : MonoBehaviour
 					Agent agent = (Agent)myPlayfieldObject;
 					this.cursorTextAgent = agent;
 					this.cursorTextAgent.showingCursorText = true;
-					if (this.gc.levelType == "Normal" && agent.health != agent.healthMax && !agent.localPlayer)
+					if (this.gc.levelType == "Normal")
 					{
-						agent.agentHealthBar.ChangeHealth(true, false);
+						try
+						{
+							if (agent.health != agent.healthMax && !agent.localPlayer)
+							{
+								agent.agentHealthBar.ChangeHealth(true, false);
+							}
+						}
+						catch
+						{
+							Debug.LogError("Error in AgentHealthBar ChangeHealth: " + agent);
+						}
 					}
 					if (agent.ownerID > 0)
 					{

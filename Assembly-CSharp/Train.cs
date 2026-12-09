@@ -23,6 +23,14 @@ public class Train : ObjectReal
 
 	public static List<Agent> recentlyHitAgents;
 
+	private LightReal light1;
+
+	private LightReal light2;
+
+	private LightReal light3;
+
+	private PlayfieldObject savedDamagerObject;
+
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
@@ -94,8 +102,9 @@ public class Train : ObjectReal
 			this.lightReal = this.tr.Find("LightReal(Clone)").GetComponent<LightReal>();
 		}
 		this.lightReal.tr.localPosition = new Vector3(-0.24f, 0.24f);
-		this.gc.spawnerMain.SpawnLightReal(new Vector3(this.tr.position.x + 1.68f, this.tr.position.y + 0.24f), this, 1);
-		this.gc.spawnerMain.SpawnLightReal(new Vector3(this.tr.position.x - 1.86f, this.tr.position.y + 0.24f), this, 1);
+		this.light1 = this.lightReal;
+		this.light2 = this.gc.spawnerMain.SpawnLightReal(new Vector3(this.tr.position.x + 1.68f, this.tr.position.y + 0.24f), this, 1);
+		this.light3 = this.gc.spawnerMain.SpawnLightReal(new Vector3(this.tr.position.x - 1.86f, this.tr.position.y + 0.24f), this, 1);
 		yield break;
 	}
 
@@ -413,7 +422,24 @@ public class Train : ObjectReal
 		base.DamagedObject(damagerObject, damageAmount);
 		if (damageAmount >= (float)this.damageThreshold)
 		{
+			this.savedDamagerObject = damagerObject;
 			this.DestroyMe(damagerObject);
+		}
+	}
+
+	public override void DestroyMe(PlayfieldObject damagerObject)
+	{
+		base.DestroyMe(damagerObject);
+		global::UnityEngine.Object.Destroy(this.light1.gameObject);
+		global::UnityEngine.Object.Destroy(this.light2.gameObject);
+		global::UnityEngine.Object.Destroy(this.light3.gameObject);
+	}
+
+	public override void DestroyMe3()
+	{
+		if (this.gc.serverPlayer)
+		{
+			this.gc.spawnerMain.SpawnExplosion(this.savedDamagerObject, this.tr.position, "Big", false, -1, false, base.FindMustSpawnExplosionOnClients(this.savedDamagerObject));
 		}
 	}
 

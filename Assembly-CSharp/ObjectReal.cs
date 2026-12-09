@@ -216,6 +216,8 @@ public class ObjectReal : PlayfieldObject
 
 	public bool attractAutoAim;
 
+	public bool dontAttractMelee;
+
 	public bool objectSpriteNotActive;
 
 	public bool usingObjectColliderChild;
@@ -425,6 +427,7 @@ public class ObjectReal : PlayfieldObject
 		this.activeObjectRogueVision = false;
 		this.aimAtObject = false;
 		this.attractAutoAim = false;
+		this.dontAttractMelee = false;
 		this.objectSpriteNotActive = false;
 		this.usingObjectColliderChild = false;
 		this.alwaysVisibleRogueVision = false;
@@ -491,7 +494,10 @@ public class ObjectReal : PlayfieldObject
 			this.objectHitbox.gameObject.layer = this.originalSpriteLayer;
 			this.objectHitbox.tag = this.originalSpriteTag;
 		}
-		this.objectMultObject.RevertAllVars();
+		if (this.objectMultObject != null)
+		{
+			this.objectMultObject.RevertAllVars();
+		}
 		this.AgentCollisions = new List<Agent>();
 		this.potentialTraps = new List<ObjectReal>();
 		this.potentialTrapTypes = new List<string>();
@@ -579,6 +585,11 @@ public class ObjectReal : PlayfieldObject
 		yield break;
 	}
 
+	public void DoStart()
+	{
+		this.Start();
+	}
+
 	protected virtual void Start()
 	{
 		this.originalLocation = this.tr.position;
@@ -629,16 +640,16 @@ public class ObjectReal : PlayfieldObject
 		{
 			this.gc.spawnerMain.SetLighting(this);
 		}
-		if (this.spr != null && !this.destroyed)
+		if (this.spr != null && !this.destroyed && this.go.activeSelf)
 		{
 			base.StartCoroutine(this.RefreshShaderAtStart());
 		}
-		if (this.spr != null && !this.OnFloor && !this.destroyed)
+		if (this.spr != null && !this.OnFloor && !this.destroyed && this.go.activeSelf)
 		{
 			base.StartCoroutine(this.SpawnShadow());
 		}
 		this.curTileData.solidObject = true;
-		if (this.OnFloor && (this.curTileData.hole || this.curTileData.conveyorBelt || this.curTileData.water))
+		if (this.OnFloor && this.gc.serverPlayer && (this.curTileData.hole || this.curTileData.conveyorBelt || this.curTileData.water))
 		{
 			this.RemoveMe();
 		}
@@ -672,7 +683,7 @@ public class ObjectReal : PlayfieldObject
 			}
 			if (this.objectSprite != null)
 			{
-				this.objectSprite.tr.localPosition = this.startingObjectSpritePosition;
+				this.objectSprite.transform.localPosition = this.startingObjectSpritePosition;
 			}
 			if (this.destroyed)
 			{

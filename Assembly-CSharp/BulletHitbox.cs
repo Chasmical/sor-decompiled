@@ -171,7 +171,7 @@ public class BulletHitbox : MonoBehaviour
 				agent.movement.KnockBackBullet(this.myBullet.go, 7f, false, this.myBullet);
 				agent.justHitByAgent2 = this.myBullet.agent;
 				agent.lastHitByAgent = this.myBullet.agent;
-				if (this.myBullet.agent.isPlayer != 0)
+				if (this.myBullet.agent != null && this.myBullet.agent.isPlayer != 0)
 				{
 					this.gc.EnforcerAlertAttack(this.myBullet.agent, agent, 7.4f);
 				}
@@ -859,7 +859,7 @@ public class BulletHitbox : MonoBehaviour
 					if (this.HasLOSBullet(agent3) && (!agent3.bulletsCanPass || this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.FireExtinguisher || this.myBullet.bulletType == bulletStatus.LeafBlower || this.myBullet.bulletType == bulletStatus.ResearchGun) && !agent3.ghost)
 					{
 						bool flag6 = true;
-						if (this.myBullet.agent != null)
+						if (this.myBullet.agent != null && this.myBullet.bulletType != bulletStatus.ResearchGun)
 						{
 							flag6 = this.myBullet.agent.DontHitAlignedCheck(agent3);
 						}

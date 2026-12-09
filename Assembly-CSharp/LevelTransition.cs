@@ -49,8 +49,8 @@ public class LevelTransition : MonoBehaviour
 		this.gc.mainGUICount = 0;
 		this.gc.worldSpaceGUICount = 0;
 		this.gc.nonClickableGUICount = 0;
-		this.gc.playfieldObjectCount = 0;
-		this.gc.agentCount = 0;
+		this.gc.playfieldObjectCount = 16;
+		this.gc.agentCount = 16;
 		this.gc.bulletCount = 0;
 		this.gc.itemCount = 0;
 		this.gc.noiseCount = 0;
@@ -151,7 +151,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (this.gc.agentListWithBackups[l].agentHealthBar != null)
 				{
-					global::UnityEngine.Object.Destroy(this.gc.agentListWithBackups[l].agentHealthBar.gameObject);
+					this.gc.agentListWithBackups[l].agentHealthBar.DestroyMe();
 				}
 			}
 			catch
@@ -174,7 +174,21 @@ public class LevelTransition : MonoBehaviour
 		{
 			if (this.gc.agentPools)
 			{
-				this.gc.poolsScene.ResetPoolAgent();
+				if (this.gc.multiplayerMode)
+				{
+					if (this.gc.justCameFromHomeBase)
+					{
+						this.gc.poolsScene.ResetLocalPoolAgent();
+					}
+					else if (this.gc.serverPlayer)
+					{
+						this.gc.poolsScene.ResetPoolAgent();
+					}
+				}
+				else
+				{
+					this.gc.poolsScene.ResetPoolAgent();
+				}
 			}
 		}
 		catch
@@ -190,8 +204,11 @@ public class LevelTransition : MonoBehaviour
 		this.gc.activeBrainAgentListIDs.Clear();
 		this.gc.agentFixedUpdateList.Clear();
 		this.gc.butlerBotList.Clear();
-		this.gc.backupAgent0.Clear();
-		if (this.gc.dummyAgent != null)
+		if (!this.gc.agentPools)
+		{
+			this.gc.backupAgent0.Clear();
+		}
+		if (this.gc.dummyAgent != null && !this.gc.agentPools)
 		{
 			global::UnityEngine.Object.Destroy(this.gc.dummyAgent.gameObject);
 		}
@@ -201,7 +218,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (this.gc.objectRealList[m].objectName == "SecurityCam")
 				{
-					this.gc.objectRealList[m].GetComponent<SecurityCam>().RemoveParticles(false, false);
+					this.gc.objectRealList[m].GetComponent<SecurityCam>().RemoveAllParticles();
 				}
 			}
 			catch
@@ -263,9 +280,13 @@ public class LevelTransition : MonoBehaviour
 			{
 			}
 		}
-		if (this.gc.objectPools)
+		if (this.gc.objectPools && (this.gc.serverPlayer || this.gc.justCameFromHomeBase))
 		{
 			this.gc.poolsScene.ResetPoolObjectReal();
+		}
+		else if (this.gc.objectPools && !this.gc.serverPlayer)
+		{
+			this.gc.poolsScene.ResetPoolObjectRealClient();
 		}
 		this.gc.objectRealListWithDestroyed.Clear();
 		this.gc.objectRealList.Clear();
@@ -744,6 +765,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.loadLevel.recentlyStartedLevel = false;
 		this.gc.loadLevel.readyForSetupMore2 = false;
 		this.gc.loadLevel.startedSetupMore = false;
+		this.gc.loadLevel.setupInitialWalls = false;
 		this.gc.loadLevel.placedDeportationCenter = false;
 		this.gc.loadLevel.placedConfiscationCenter = false;
 		this.gc.loadLevel.placedMayorOffice = false;
@@ -764,6 +786,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.loadLevel.replaceCopWithGangbanger = false;
 		this.gc.loadLevel.allChunksFilled = false;
 		this.gc.loadLevel.setSecretWerewolf = false;
+		this.gc.loadLevel.shapeshifterSpawned = false;
 		try
 		{
 			this.gc.loadLevel.StopCoroutine(this.gc.loadLevel.AIOffsetGroupsCoroutine);
@@ -824,6 +847,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.tileInfo.conveyorBeltPosition = 0;
 		this.gc.tileInfo.justSetWallTop = false;
 		this.gc.tileInfo.endOfFrameBuild = false;
+		this.gc.tileInfo.endOfFrameSetupTiles.Clear();
 		this.gc.tileInfo.justSettingUpWindow = false;
 		this.gc.tileInfo.cantRegen = false;
 		this.gc.tileInfo.lakeN = 0f;
@@ -964,7 +988,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_294F;
+					goto IL_2A50;
 				}
 			}
 			try
@@ -988,7 +1012,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_294F:
+			IL_2A50:
 			if (this.gc.fourPlayerMode)
 			{
 				try
@@ -1184,6 +1208,7 @@ public class LevelTransition : MonoBehaviour
 				this.gc.networkManagerExtra.AddPlayersNewLevel();
 			}
 		}
+		this.gc.justCameFromHomeBase = false;
 		this.gc.levelTransitioning = false;
 	}
 }

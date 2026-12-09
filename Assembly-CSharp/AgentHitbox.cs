@@ -500,6 +500,7 @@ public class AgentHitbox : MonoBehaviour
 		this.eyes.gameObject.SetActive(true);
 		this.head.gameObject.SetActive(true);
 		this.headPiece.gameObject.SetActive(true);
+		this.curPlayerDir = string.Empty;
 		this.hairType = string.Empty;
 		this.facialHairType = "None";
 		this.headPieceType = string.Empty;
@@ -519,10 +520,15 @@ public class AgentHitbox : MonoBehaviour
 		this.hairClear = false;
 		this.eyesClear = false;
 		this.facialHairClear = false;
-		this.hitBoxType = "Normal";
+		this.ChangeHitBox("Normal");
 		this.skinColorChoice = string.Empty;
 		this.objectList = new List<GameObject>();
 		this.dontHitItems = true;
+		this.wholeBodyAnim.transform.localScale = new Vector3(1f, 1f, 1f);
+		this.heldItemWB.transform.localScale = new Vector3(1f, 1f, 1f);
+		this.headAnim.enabled = true;
+		this.armsAnim.enabled = true;
+		this.legsAnim.enabled = true;
 	}
 
 	private void Start()
@@ -535,7 +541,7 @@ public class AgentHitbox : MonoBehaviour
 		if (this.gc.serverPlayer || !this.gc.rnd.setupRandomness)
 		{
 		}
-		if (!this.didSetup)
+		if (!this.didSetup && this.go.activeSelf && this.agent.go.activeSelf)
 		{
 			base.StartCoroutine(this.StartSetup());
 		}
@@ -2239,6 +2245,7 @@ public class AgentHitbox : MonoBehaviour
 				this.bodyAnim.gameObject.SetActive(true);
 				this.armsAnim.gameObject.SetActive(true);
 				this.legsAnim.gameObject.SetActive(true);
+				this.bodyH.gameObject.SetActive(true);
 				this.wholeBodyGo.SetActive(false);
 			}
 			this.legsAnim.SetBool("Walking", true);
@@ -2309,6 +2316,7 @@ public class AgentHitbox : MonoBehaviour
 				this.bodyAnim.gameObject.SetActive(true);
 				this.armsAnim.gameObject.SetActive(true);
 				this.legsAnim.gameObject.SetActive(true);
+				this.bodyH.gameObject.SetActive(true);
 				this.wholeBodyGo.SetActive(false);
 			}
 			if (this.wholeBodyMode == 0)

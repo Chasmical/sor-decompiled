@@ -303,18 +303,19 @@ public class BasicFloor : MonoBehaviour
 					floorMaterialType = floorMaterialType.Hole;
 					break;
 				case "FlamePit":
-				{
 					if (this.gc.levelTheme != 1)
 					{
 						return;
 					}
-					ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(new Vector2((float)num5 * 0.64f, (float)num6 * 0.64f), null, "FlameGrate");
-					objectReal.extraVar = 1;
+					if (this.gc.serverPlayer)
+					{
+						ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(new Vector2((float)num5 * 0.64f, (float)num6 * 0.64f), null, "FlameGrate");
+						objectReal.extraVar = 1;
+					}
 					spawner.floorLayer = -1;
 					this.tileInfo.tileArray[num5, num6].dangerousToWalk = true;
 					floorMaterialType = floorMaterialType.FlamePit;
 					break;
-				}
 				case "ConveyorBelt":
 					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2 && (this.gc.levelTheme != 3 || !(spawner.startingChunkReal.description == "Mall")))
 					{
@@ -357,7 +358,7 @@ public class BasicFloor : MonoBehaviour
 					floorMaterialType = floorMaterialType.ClearFloor;
 					break;
 				}
-				IL_0C69:
+				IL_0C79:
 				if (floorName == "ClearFloor" || floorName == "ArenaFloor")
 				{
 					if (spawner.ownedByID != 55)
@@ -401,7 +402,7 @@ public class BasicFloor : MonoBehaviour
 				}
 				num8 += 0.64f;
 				continue;
-				goto IL_0C69;
+				goto IL_0C79;
 			}
 		}
 		spawner.spawned = true;
@@ -438,26 +439,26 @@ public class BasicFloor : MonoBehaviour
 						if (direction == "N")
 						{
 							text = "N";
-							goto IL_119F;
+							goto IL_11AF;
 						}
 						if (direction == "S")
 						{
 							text = "S";
-							goto IL_119F;
+							goto IL_11AF;
 						}
 						if (direction == "E")
 						{
 							text = "E";
-							goto IL_119F;
+							goto IL_11AF;
 						}
 						if (direction == "W")
 						{
 							text = "W";
-							goto IL_119F;
+							goto IL_11AF;
 						}
 					}
 					text = "S";
-					IL_119F:
+					IL_11AF:
 					if (startingChunkReal2.chunkDirX == "Reverse" && !spawner.skipRotations && text != null)
 					{
 						if (!(text == "N"))

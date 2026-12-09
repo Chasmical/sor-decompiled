@@ -19,16 +19,16 @@ namespace Google2u
 			"ResistFire", "ResistGas", "Resurrection", "ScienceExpert", "Shrunk", "Frozen", "SleepKiller", "Slow", "StatusEffectsLonger", "StatusEffectsShorter",
 			"Strength", "StrengthPlus1", "Weak", "StrongLunge", "SuperchargeHealth", "TechExpert", "NoTechSkill", "TheLaw", "TouchDamage", "Tranquilized",
 			"Loud", "Confused", "MoreKnockingThroughWalls", "StrongFists", "StartWithFollowers", "NoOwnCheckOnBreak", "GenericAgentsAligned", "LongLunge", "HardToShoot", "DontHitAligned",
-			"BloodRestoresHealth", "ServeDrinks", "ArtOfTheDeal", "Recharged", "Dizzy", "DizzyB", "FullHealth", "Diminutive", "Naked", "ExtraLife",
-			"Backstab", "Ghost", "Suspicious", "Cyanide", "MeleeMobility", "MeleeLastLonger", "MapFilled", "OperateQuickly", "MoreSkillPoints", "MoreSkillPoints2",
-			"MoreTraitChoices", "FastWhenHealthLow", "MoreDamageWhenHealthLow", "ScareEnemiesEasier", "FollowersExtraHealth", "ChanceToSlowEnemies", "NoStealPenalty", "HardToSeeFromDistance", "ChanceToKnockWeapons", "Scary",
-			"Addict", "DroppedWeapon", "Withdrawal", "FeelingGood", "WerewolfEffect", "Bloodlust", "IncreaseStatEvery2Levels", "InDebt", "InDebt2", "InDebt3",
-			"CanBorrowMoney", "CantInteract", "Hypnotized", "Haterated", "TutorialAbility", "Zombify", "ZombieArmy", "EveryoneHatesZombie", "GoodHealth", "Flatulence",
-			"Wealth", "Wanted", "BigMuscles", "RoidRage", "SteroidWithdrawal", "UnlockedDoors", "FindMoreGuns", "StrengthSmall", "ClearAllTraits", "KnockedOut",
-			"KnockbackLess2", "KnockWeapons", "DestructionXP", "Electrocuted", "Wet", "CannibalizeRestoresHealth", "OperateSlowly", "RandomPeopleSecretHate", "ZombieSpirit", "DontHitOwnKind",
-			"FleshFeast", "HatesBlahds", "HatesCrepes", "UpperCrusty", "FleshFeast_Chinese", "Zombify_Chinese", "Bloodlust_Chinese", "Addict_Chinese", "Withdrawal_Chinese", "Nicotine_Chinese",
-			"AboveTheLaw_Chinese", "CannibalizeRestoresHealth_Chinese", "ResistBulletsTrait", "HonorAmongThieves", "Ooze", "Euphoric", "WerewolfAwareness", "GoodTrader2", "FeelingLucky", "FeelingUnlucky",
-			"fdfds"
+			"BloodRestoresHealth", "ServeDrinks", "ArtOfTheDeal", "Recharged", "Dizzy", "DizzyB", "FullHealth", "Diminutive", "Naked_Old", "Naked",
+			"ExtraLife", "Backstab", "Ghost", "Suspicious", "Cyanide", "MeleeMobility", "MeleeLastLonger", "MapFilled", "OperateQuickly", "MoreSkillPoints",
+			"MoreSkillPoints2", "MoreTraitChoices", "FastWhenHealthLow", "MoreDamageWhenHealthLow", "ScareEnemiesEasier", "FollowersExtraHealth", "ChanceToSlowEnemies", "NoStealPenalty", "HardToSeeFromDistance", "ChanceToKnockWeapons",
+			"Scary", "Addict", "DroppedWeapon", "Withdrawal", "FeelingGood", "WerewolfEffect", "Bloodlust", "IncreaseStatEvery2Levels", "InDebt", "InDebt2",
+			"InDebt3", "CanBorrowMoney", "CantInteract", "Hypnotized", "Haterated", "TutorialAbility", "Zombify", "ZombieArmy", "EveryoneHatesZombie", "GoodHealth",
+			"Flatulence", "Wealth", "Wanted", "BigMuscles", "RoidRage", "SteroidWithdrawal", "UnlockedDoors", "FindMoreGuns", "StrengthSmall", "ClearAllTraits",
+			"KnockedOut", "KnockbackLess2", "KnockWeapons", "DestructionXP", "Electrocuted", "Wet", "CannibalizeRestoresHealth", "OperateSlowly", "RandomPeopleSecretHate", "ZombieSpirit",
+			"DontHitOwnKind", "FleshFeast", "HatesBlahds", "HatesCrepes", "UpperCrusty", "FleshFeast_Chinese", "Zombify_Chinese", "Bloodlust_Chinese", "Addict_Chinese", "Withdrawal_Chinese",
+			"Nicotine_Chinese", "AboveTheLaw_Chinese", "CannibalizeRestoresHealth_Chinese", "ResistBulletsTrait", "HonorAmongThieves", "Ooze", "Euphoric", "WerewolfAwareness", "GoodTrader2", "FeelingLucky",
+			"FeelingUnlucky", "fdfds"
 		};
 
 		public List<StatusEffectNameDBRow> Rows = new List<StatusEffectNameDBRow>();
@@ -219,6 +219,7 @@ namespace Google2u
 			DizzyB,
 			FullHealth,
 			Diminutive,
+			Naked_Old,
 			Naked,
 			ExtraLife,
 			Backstab,

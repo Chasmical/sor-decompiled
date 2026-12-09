@@ -177,8 +177,15 @@ public class TrapDoor : ObjectReal
 			this.hole.gameObject.SetActive(true);
 			this.gc.spawnerMain.SpawnDanger(this.hole, "Hole", "HoleSize");
 			this.gc.audioHandler.Play(this, "TrapDoorClose");
-			GameObject gameObject = this.gc.spawnerMain.SpawnParticleEffect("WallDestroyed", this.tr.position, 0f);
-			gameObject.transform.localScale = new Vector3(5f, 5f, 5f);
+			try
+			{
+				GameObject gameObject = this.gc.spawnerMain.SpawnParticleEffect("WallDestroyed", base.transform.position, 0f);
+				gameObject.transform.localScale = new Vector3(5f, 5f, 5f);
+			}
+			catch
+			{
+				Debug.LogError("OpenTrapDoor ParticleEffect Error: " + this);
+			}
 			this.hole.danger.playfieldObject = this.hole;
 			this.hole.danger.dangerType = "Hole";
 			this.hole.danger.dangerTypeCode = dangerStatus.Hole;

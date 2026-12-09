@@ -428,11 +428,10 @@ public class ArcadeGUI : MonoBehaviour
 		this.agent.StartCoroutine(this.agent.JustSpawnedFourPlayer());
 		this.agent.relationships.RelList.Clear();
 		this.agent.relationships.RelList2.Clear();
-		for (int i = 0; i < 1200; i++)
+		for (int i = 0; i < 150; i++)
 		{
 			this.agent.relationships.RelList2.Add(new Relationship());
 		}
-		this.agent.relationships.RelDic.Clear();
 		this.agent.relationships.ResetAllRelationships();
 		this.agent.relationships.SetupRelationshipList();
 		this.agent.relationships.hateList.Clear();

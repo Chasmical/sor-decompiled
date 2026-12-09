@@ -70,6 +70,7 @@ public class MeleeHitbox : MonoBehaviour
 
 	public void SetDisabled()
 	{
+		this.myMelee.HideMelee();
 		this.myMelee.attackAnimPlaying = false;
 		this.myMelee.canMove = true;
 		this.myMelee.specialLunge = false;
@@ -77,7 +78,6 @@ public class MeleeHitbox : MonoBehaviour
 		this.myMelee.meshRendererMeleeH.enabled = false;
 		this.myMelee.boxCollider2D.enabled = false;
 		this.myMelee.depletedDuringThisAttack = false;
-		this.myMelee.HideMelee();
 		this.objectList.Clear();
 		this.canHitMore = true;
 		this.myMelee.agent.weaponCooldown = 0f;
@@ -795,7 +795,7 @@ public class MeleeHitbox : MonoBehaviour
 					this.objectList.Add(agent2.melee.meleeHitbox.gameObject);
 					if (this.myMelee.invItem.meleeNoHit && !agent2.dead)
 					{
-						Relationship relationship = agent2.relationships.RelDic[this.myMelee.agent.UID];
+						Relationship relationship = agent2.relationships.GetRelationship(this.myMelee.agent);
 						if (!agent2.movement.HasLOSObjectBehind(this.myMelee.agent) || agent2.sleeping || this.myMelee.agent.isPlayer == 0 || (this.myMelee.invItem.invItemName == "StealingGlove" && this.myMelee.agent.superSpecialAbility))
 						{
 							this.canHitMore = false;

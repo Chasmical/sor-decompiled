@@ -149,6 +149,8 @@ public class MenuGUI : MonoBehaviour
 
 	public GameObject devlogCTA;
 
+	public GameObject latestDevlogButton;
+
 	public GameObject tinyBuildLogo;
 
 	public GameObject resumeGame;
@@ -198,6 +200,8 @@ public class MenuGUI : MonoBehaviour
 	public Text characterSelectText2;
 
 	public Text lightingSelectText;
+
+	public LogoMenu logoMenu;
 
 	public string player1Controller = "Keyboard";
 
@@ -432,6 +436,7 @@ public class MenuGUI : MonoBehaviour
 			this.mutatorList = base.transform.Find("MutatorList").GetComponent<Text>();
 			this.scrollHelperS = this.gc.menuGUI.transform.Find("ScrollHelperS").transform;
 			this.scrollHelperN = this.gc.menuGUI.transform.Find("ScrollHelperN").transform;
+			this.logoMenu = base.transform.Find("GameLogo").GetComponent<LogoMenu>();
 		}
 		this.settingsGraphics = base.transform.Find("SettingsGraphics").gameObject;
 		this.settingsGraphicsContent = this.settingsGraphics.transform.Find("ScrollView").transform.Find("Content").gameObject;
@@ -496,7 +501,9 @@ public class MenuGUI : MonoBehaviour
 			this.soundtrackButton.transform.localPosition = new Vector2(657f, -200f);
 			this.copyrightText.transform.localPosition = new Vector2(928f, this.copyrightText.transform.localPosition.y);
 			this.tinyBuildLogo.transform.localPosition = new Vector2(634f, -362f);
+			this.latestDevlogButton = this.devlogCTA.transform.Find("LatestDevlogButton").gameObject;
 			this.devlogCTA.transform.localPosition = new Vector2(-1312f, -157f);
+			this.latestDevlogButton.transform.SetParent(this.followButtons.transform);
 			if (!this.titleScreen)
 			{
 				this.nuggetSlot.SetActive(true);
@@ -1094,7 +1101,7 @@ public class MenuGUI : MonoBehaviour
 			this.websiteCTA.transform.Find("CTAtext").GetComponent<Text>().text = "New stable version available!";
 		}
 		this.websiteCTA.transform.Find("DownloadButton").gameObject.SetActive(true);
-		this.devlogCTA.transform.Find("LatestDevlogButton").gameObject.SetActive(false);
+		this.latestDevlogButton.gameObject.SetActive(false);
 	}
 
 	public void DisplayNoNewBuildBeta()
@@ -1136,9 +1143,8 @@ public class MenuGUI : MonoBehaviour
 	{
 		if (this.gc.sessionDataBig.checkedNewBuild != 2)
 		{
-			this.devlogCTA.transform.Find("LatestDevlogButton").gameObject.SetActive(true);
-			this.devlogCTA.transform.Find("LatestDevlogButton").transform.Find("Text").GetComponent<Text>().text = "Devlog Updated " + this.gc.sessionDataBig.latestDevlog;
-			this.devlogCTA.transform.Find("LatestDevlogButton").transform.SetParent(this.followButtons.transform);
+			this.latestDevlogButton.gameObject.SetActive(true);
+			this.latestDevlogButton.transform.Find("Text").GetComponent<Text>().text = "Devlog Updated " + this.gc.sessionDataBig.latestDevlog;
 		}
 	}
 
@@ -1337,6 +1343,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		if ((this.firstStartup || (!this.gc.sessionDataBig.finishedTutorial && !this.gc.freeVersion)) && !this.gc.demoMode && !this.gc.sessionDataBig.startedGame && !this.gc.debugMode)
 		{
+			this.gc.sessionDataBig.playedLogoMenuAnimation = true;
 			if (this.gc.consoleVersion)
 			{
 				if (this.gc.sessionDataBig.player1Controller != "Gamepad")
@@ -2794,7 +2801,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			GameObject.Find("LANClientPortField").GetComponent<InputField>().text = this.gc.sessionDataBig.multClientPort;
 		}
-		GameObject.Find("LANClientAddressField").GetComponent<InputField>().text = this.gc.sessionDataBig.multIPAddress;
+		GameObject.Find("LANClientAddressField").GetComponent<InputField>().text = this.gc.saveLoad.FindIPAddress();
 		if (this.gc.sessionDataBig.multLANPlayerName == string.Empty || this.gc.sessionDataBig.multLANPlayerName == null)
 		{
 			GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text = string.Empty;
@@ -10147,7 +10154,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void GamepadNavigation()
 	{
-		if (this.feedbackFormGo.activeSelf || this.accessingVirtualKeyboard)
+		if (this.feedbackFormGo.activeSelf || this.accessingVirtualKeyboard || !this.logoMenu.finishedAnimation)
 		{
 			return;
 		}

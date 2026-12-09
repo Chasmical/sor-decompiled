@@ -233,7 +233,7 @@ public class Crusher : ObjectReal
 
 	public void SetupDanger()
 	{
-		if (this.myBlocker == null)
+		if (this.myBlocker == null && this.gc.serverPlayer)
 		{
 			Debug.LogError("Couldn't find Blocker for Crusher");
 			base.RemoveMe();

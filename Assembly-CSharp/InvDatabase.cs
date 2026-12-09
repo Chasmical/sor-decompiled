@@ -59,6 +59,8 @@ public class InvDatabase : MonoBehaviour
 
 	public InvItem defaultArmorHead;
 
+	public InvItem tempSlot;
+
 	public string startingHeadPiece;
 
 	public bool addingStartingHeadPiece;
@@ -185,6 +187,7 @@ public class InvDatabase : MonoBehaviour
 		this.money.invItemName = "Money";
 		this.money.SetupDetails(false);
 		this.money.invItemCount = 0;
+		this.tempSlot = new InvItem();
 	}
 
 	public void RecycleAwake()
@@ -382,9 +385,8 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("ShrinkRay", 10);
 				this.AddItem("Sledgehammer", 1000);
 				this.AddItem("FriendPhone", 1000);
-				this.AddItem("ItemTeleporter", 1);
 				this.AddItem("MayorBadge", 1);
-				this.AddItem("MayorEvidence", 1);
+				this.AddItem("ItemTeleporter", 1);
 			}
 			if (this.agent.isPlayer == 0)
 			{
@@ -1037,7 +1039,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			return null;
 		}
-		int num;
+		int num = 1;
 		if (this.agent.ownerID > 0 || this.agent.killForQuest != null)
 		{
 			num = this.gc.FindScenarioDifficulty(this.agent);
@@ -1055,20 +1057,37 @@ public class InvDatabase : MonoBehaviour
 		for (int i = 0; i < num2; i++)
 		{
 			invItem = null;
-			string text;
+			string text = "Empty";
 			if (i == 0)
 			{
 				if (this.agent.warZoneAgent)
 				{
-					text = this.rnd.RandomSelect(this.agent.agentName + "WeaponWarZone", "AgentWeapons");
+					if (!this.agent.butlerBot)
+					{
+						text = this.rnd.RandomSelect(this.agent.agentName + "WeaponWarZone", "AgentWeapons");
+					}
 				}
 				else if (this.agent.bountyHunter)
 				{
 					text = this.rnd.RandomSelect("BountyHunterWeapon" + num, "AgentWeapons");
 				}
-				else
+				else if (this.agent.agentName != "Custom")
 				{
-					text = this.rnd.RandomSelect(this.agent.agentName + "Weapon" + num, "AgentWeapons");
+					try
+					{
+						text = this.rnd.RandomSelect(this.agent.agentName + "Weapon" + num, "AgentWeapons");
+					}
+					catch
+					{
+						Debug.LogError(string.Concat(new object[]
+						{
+							"Error finding weapon for agent: ",
+							this.agent,
+							" - ",
+							this.agent.agentName
+						}));
+						text = "Empty";
+					}
 				}
 			}
 			else if (this.agent.agentName == "Firefighter")
@@ -1850,6 +1869,35 @@ public class InvDatabase : MonoBehaviour
 
 	public bool AddItemAtEmptySlot(InvItem item, bool showAnim, bool puttingBack, int fromClientOrServer, int itemNetID)
 	{
+		if (this.QuestItemCheck(item.invItemName) && !this.hasEmptySlot())
+		{
+			this.tempSlot = item;
+			if (this.gc.loadComplete && !this.justPlayedPickup && !this.agent.isDummy && !this.dontPlayPickupSound)
+			{
+				if (this.agent != null)
+				{
+					this.gc.audioHandler.Play(this.agent, "SelectItem");
+				}
+				else if (this.objectReal != null)
+				{
+					this.gc.audioHandler.Play(this.objectReal, "SelectItem");
+				}
+				base.StartCoroutine(this.JustPlayedPickupTimer());
+			}
+			if (this.agent != null && this.gc.multiplayerMode)
+			{
+				item.itemNetID = itemNetID;
+				if (this.gc.serverPlayer && this.gc.loadComplete)
+				{
+					this.agent.objectMult.AddItem(item, fromClientOrServer);
+				}
+				else if (!this.gc.serverPlayer && this.agent.localPlayer && this.gc.loadComplete && fromClientOrServer == 0)
+				{
+					this.agent.objectMult.AddItem(item, fromClientOrServer);
+				}
+			}
+			return true;
+		}
 		if (this.gc.mainGUI != null && this.gc.mainGUI.invInterface != null)
 		{
 			this.gc.mainGUI.invInterface.DirtySlots();
@@ -2046,6 +2094,10 @@ public class InvDatabase : MonoBehaviour
 	{
 		bool flag = false;
 		bool flag2 = false;
+		if (item == null)
+		{
+			return false;
+		}
 		if (this.InvItemList != null)
 		{
 			if (item.stackable)
@@ -2088,7 +2140,24 @@ public class InvDatabase : MonoBehaviour
 				this.AddToMoneyCount(item);
 			}
 		}
+		if (!flag2)
+		{
+			flag2 = this.QuestItemCheck(item.invItemName);
+		}
 		return flag2;
+	}
+
+	public bool QuestItemCheck(string itemName)
+	{
+		for (int i = 0; i < this.gc.quests.mainQuestList.Count; i++)
+		{
+			Quest quest = this.gc.quests.mainQuestList[i];
+			if (!quest.hasQuestGiver && quest.questTargetName1 == itemName && quest.questType != "FindBombs" && quest.questType != "MayorQuest")
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public bool hasEmptySlot()
@@ -3185,6 +3254,7 @@ public class InvDatabase : MonoBehaviour
 			this.hasPropertyDeed = false;
 		}
 		int num = 0;
+		bool flag = false;
 		for (int i = 0; i < this.InvItemList.Count; i++)
 		{
 			if (this.InvItemList[i] == item)
@@ -3194,6 +3264,11 @@ public class InvDatabase : MonoBehaviour
 				num = i;
 				break;
 			}
+		}
+		if (this.tempSlot == item)
+		{
+			this.tempSlot = new InvItem();
+			flag = true;
 		}
 		List<InvItem> list;
 		if (this.agent != null)
@@ -3211,7 +3286,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			list = this.InvItemList;
 		}
-		if (toolbarMove && num >= this.playerInvSlots && num < this.playerInvSlots + this.toolbarSlots)
+		if (toolbarMove && !flag && num >= this.playerInvSlots && num < this.playerInvSlots + this.toolbarSlots)
 		{
 			for (int j = 0; j < this.playerInvSlots; j++)
 			{
@@ -4321,7 +4396,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			Debug.LogError("HasItem didn't work: " + this.InvItemList);
 		}
-		return false;
+		return this.tempSlot.invItemName == itemName;
 	}
 
 	public InvItem FindItem(string itemName)
@@ -4331,6 +4406,22 @@ public class InvDatabase : MonoBehaviour
 			if (this.InvItemList[i].invItemName == itemName)
 			{
 				return this.InvItemList[i];
+			}
+		}
+		if (this.tempSlot.invItemName == itemName)
+		{
+			return this.tempSlot;
+		}
+		return null;
+	}
+
+	public InvItem FindQuestItem()
+	{
+		foreach (InvItem invItem in this.InvItemList)
+		{
+			if (invItem.questItem)
+			{
+				return invItem;
 			}
 		}
 		return null;
@@ -4596,6 +4687,35 @@ public class InvDatabase : MonoBehaviour
 			invItem.invInterface = this.objectReal.mainGUI.invInterface;
 		}
 		invItem.ItemSetup(notNew);
+		if (this.QuestItemCheck(invItem.invItemName) && !this.hasEmptySlot())
+		{
+			this.tempSlot = invItem;
+			if (this.gc.loadComplete && !this.justPlayedPickup && !this.agent.isDummy && !this.dontPlayPickupSound)
+			{
+				if (this.agent != null)
+				{
+					this.gc.audioHandler.Play(this.agent, "SelectItem");
+				}
+				else if (this.objectReal != null)
+				{
+					this.gc.audioHandler.Play(this.objectReal, "SelectItem");
+				}
+				base.StartCoroutine(this.JustPlayedPickupTimer());
+			}
+			if (this.agent != null && this.gc.multiplayerMode)
+			{
+				invItem.itemNetID = itemNetID;
+				if (this.gc.serverPlayer && this.gc.loadComplete)
+				{
+					this.agent.objectMult.AddItem(invItem, fromClientOrServer);
+				}
+				else if (!this.gc.serverPlayer && this.agent.localPlayer && this.gc.loadComplete && fromClientOrServer == 0)
+				{
+					this.agent.objectMult.AddItem(invItem, fromClientOrServer);
+				}
+			}
+			return invItem;
+		}
 		bool flag = false;
 		if ((invItem.stackable || invItem.stackableContents) && (!this.isSpecialInventory || !invItem.nonStackableInShop))
 		{

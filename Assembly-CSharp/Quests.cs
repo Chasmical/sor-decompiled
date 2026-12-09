@@ -2769,13 +2769,13 @@ public class Quests : MonoBehaviour
 			myAgent = this.gc.playerAgent;
 			myQuest.player = myAgent;
 		}
-		if (myQuest.questType == "Retrieve" || myQuest.questType == "Deliver" || myQuest.questType == "KillAndRetrieve" || myQuest.questType == "RetrieveDontKill" || myQuest.questType == "DestroyAndRetrieve")
+		if ((myQuest.questType == "Retrieve" || myQuest.questType == "Deliver" || myQuest.questType == "KillAndRetrieve" || myQuest.questType == "RetrieveDontKill" || myQuest.questType == "DestroyAndRetrieve") && myAgent.inventory.tempSlot.invItemName != myQuest.questTargetName1)
 		{
 			num++;
 		}
 		foreach (InvItem invItem in myAgent.inventory.InvItemList)
 		{
-			if (invItem != null && invItem.invItemName == null)
+			if (invItem != null && (invItem.invItemName == null || invItem.invItemName == string.Empty))
 			{
 				num++;
 			}

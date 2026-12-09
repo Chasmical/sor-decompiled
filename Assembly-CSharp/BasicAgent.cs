@@ -542,7 +542,14 @@ public class BasicAgent : MonoBehaviour
 			}
 			if (this.gc.levelType != "HomeBase")
 			{
-				NetworkServer.Spawn(gameObject);
+				if (this.gc.agentPools)
+				{
+					NetworkServer.Spawn(gameObject, this.gc.poolsScene.agentAssetId);
+				}
+				else
+				{
+					NetworkServer.Spawn(gameObject);
+				}
 			}
 		}
 		spawner.spawned = true;

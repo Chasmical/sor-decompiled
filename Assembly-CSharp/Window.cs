@@ -54,6 +54,8 @@ public class Window : ObjectReal
 		this.NetworkhitWindowOnce = false;
 		this.wallMaterial = wallMaterialType.None;
 		this.NetworkwindowHelperPosition = Vector3.zero;
+		this.windowHelper.tr.localPosition = Vector3.zero;
+		this.windowHelper.RevertAllVars();
 		this.NetworkwindowMeleeCanPass = false;
 		this.reallyDestroyedWindow = false;
 		if (this.windowHelper)
@@ -72,7 +74,8 @@ public class Window : ObjectReal
 	{
 		base.RecycleAwake();
 		this.SetVars();
-		this.gc.objectRealList.Add(this.windowHelper);
+		this.windowHelper.RecycleAwake();
+		this.windowHelper.DoStart();
 	}
 
 	protected override void Start()

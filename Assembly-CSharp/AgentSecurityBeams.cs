@@ -515,7 +515,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 					}
 					else if (this.securityType == "ID")
 					{
-						if (!myAgent.upperCrusty)
+						if (!myAgent.upperCrusty && !myAgent.possessing)
 						{
 							flag = true;
 						}

@@ -13,9 +13,9 @@ public class PlayfieldObjectInteractions
 				if (otherObject.CompareTag("Agent"))
 				{
 					Agent agent2 = (Agent)otherObject;
-					if (agent != agent2 && !agent2.invisible && !agent2.ghost && agent.relationships.RelDic.ContainsKey(agent2.UID))
+					if (agent != agent2 && !agent2.invisible && !agent2.ghost)
 					{
-						Relationship relationship = agent.relationships.RelDic[agent2.UID];
+						Relationship relationship = agent.relationships.GetRelationship(agent2);
 						if (agent.commander.target.targetType == "HackSomething")
 						{
 							if ((agent2.slaveOwners.Count > 0 || ((agent2.killerRobot || agent2.copBot) && agent2.hackable)) && !agent2.dead)

@@ -489,7 +489,14 @@ public class LaserEmitter : ObjectReal
 				}
 				if (this.gc.multiplayerMode && this.gc.serverPlayer)
 				{
-					NetworkServer.Spawn(this.otherLaserEmitter.gameObject);
+					if (this.gc.objectPools)
+					{
+						NetworkServer.Spawn(this.otherLaserEmitter.gameObject, this.otherLaserEmitter.gameObject.GetComponent<NetworkIdentity>().assetId);
+					}
+					else
+					{
+						NetworkServer.Spawn(this.otherLaserEmitter.gameObject);
+					}
 				}
 				this.otherLaserEmitter.NetworkstartingBoxColliderSize = component2.size;
 				this.otherLaserEmitter.NetworkstartingBoxColliderOffset = component2.offset;
@@ -578,7 +585,14 @@ public class LaserEmitter : ObjectReal
 			}
 			if (this.gc.multiplayerMode && this.gc.serverPlayer)
 			{
-				NetworkServer.Spawn(this.laser.gameObject);
+				if (this.gc.objectPools)
+				{
+					NetworkServer.Spawn(this.laser.gameObject, this.laser.gameObject.GetComponent<NetworkIdentity>().assetId);
+				}
+				else
+				{
+					NetworkServer.Spawn(this.laser.gameObject);
+				}
 			}
 		}
 	}

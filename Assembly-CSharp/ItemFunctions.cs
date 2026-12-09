@@ -1171,7 +1171,7 @@ public class ItemFunctions
 			Agent agent2 = (Agent)otherObject;
 			if (agent != agent2 && !agent2.dead)
 			{
-				Relationship relationship = agent2.relationships.RelDic[agent.UID];
+				Relationship relationship = agent2.relationships.GetRelationship(agent);
 				if (agent2.isPlayer == 0 && relationship.relType != "Friendly" && relationship.relType != "Aligned" && !agent2.preventsMindControl && !agent2.invisible)
 				{
 					if (combineType == "Combine")
@@ -1189,7 +1189,7 @@ public class ItemFunctions
 			Agent agent3 = (Agent)otherObject;
 			if (agent != agent3 && !agent3.dead)
 			{
-				Relationship relationship2 = agent3.relationships.RelDic[agent.UID];
+				Relationship relationship2 = agent3.relationships.GetRelationship(agent);
 				if (agent3.isPlayer == 0 && relationship2.relType != "Aligned" && !agent3.preventsMindControl && !agent3.invisible)
 				{
 					if (combineType == "Combine")

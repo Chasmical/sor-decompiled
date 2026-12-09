@@ -3,19 +3,33 @@ using UnityEngine.Networking;
 
 public class CornerCombatHelper : ObjectReal
 {
-	protected override void Start()
+	public void SetVars()
 	{
-		base.Start();
 		this.notRealObject = true;
 		base.Networkinteractable = false;
 		this.mouseable = false;
 		this.bulletsCanPass = true;
 		this.meleeCanPass = true;
 		this.noInterest = true;
+		this.noShadow = true;
+		this.dontRecycleOrDestroy = true;
 		base.NetworkobjectName = "CornerCombatHelper";
-		this.objectRealID = this.gc.objectRealCount++;
-		this.gc.objectRealList.Add(this);
-		this.tr.parent = this.gc.objectRealsNest.transform;
+	}
+
+	public override void RevertAllVars()
+	{
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	private void UNetVersion()

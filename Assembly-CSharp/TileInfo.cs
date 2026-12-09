@@ -94,11 +94,15 @@ public class TileInfo : MonoBehaviour
 
 	public int oozeMinimapCount;
 
+	public List<Vector2> wallSizes = new List<Vector2>();
+
 	public int origX;
 
 	public int origY;
 
 	public bool endOfFrameBuild;
+
+	public List<TileData> endOfFrameSetupTiles = new List<TileData>();
 
 	public List<Vector2> minimapUpdates = new List<Vector2>();
 
@@ -1156,95 +1160,85 @@ public class TileInfo : MonoBehaviour
 
 	public void SetWallNearFrontY(int x, int y)
 	{
-		int num = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, (float)(y - 1) * 0.64f), this.hitsAlloc);
-		for (int i = 0; i < num; i++)
+		TileData tileData = this.tileArray[x, Mathf.Clamp(y - 1, 0, 999)];
+		if (this.WallExist(tileData) && tileData.wallSize.x != 0f)
 		{
-			Collider2D collider2D = this.hitsAlloc[i];
-			if (collider2D.CompareTag("Wall"))
+			Vector2 wallSize = tileData.wallSize;
+			Vector2 wallOffset = tileData.wallOffset;
+			TileData tileData2 = this.tileArray[x, Mathf.Clamp(y - 2, 0, 999)];
+			bool flag = false;
+			if (this.WallExist(tileData2) && tileData2.wallSize.x != 0f)
 			{
-				BoxCollider2D component = collider2D.GetComponent<BoxCollider2D>();
-				if (component.size.y > 0f)
+				flag = true;
+			}
+			tileData2 = this.tileArray[x, Mathf.Clamp(y - 3, 0, 999)];
+			bool flag2 = false;
+			if (this.WallExist(tileData2) && tileData2.wallSize.x != 0f)
+			{
+				flag2 = true;
+			}
+			if (y > 3)
+			{
+				if (this.tileArray[x, Mathf.Clamp(y - 2, 0, 999)].wallMaterial == wallMaterialType.Door)
 				{
-					int num2 = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, ((float)y - 2f) * 0.64f), this.hitsAlloc2);
-					bool flag = false;
-					for (int j = 0; j < num2; j++)
-					{
-						Collider2D collider2D2 = this.hitsAlloc2[j];
-						if (collider2D2.CompareTag("Wall"))
-						{
-							flag = true;
-						}
-					}
-					num2 = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, ((float)y - 3f) * 0.64f), this.hitsAlloc2);
-					bool flag2 = false;
-					for (int k = 0; k < num2; k++)
-					{
-						Collider2D collider2D3 = this.hitsAlloc2[k];
-						if (collider2D3.CompareTag("Wall"))
-						{
-							flag2 = true;
-						}
-					}
-					if (y > 3)
-					{
-						if (this.tileArray[x, y - 2].wallMaterial == wallMaterialType.Door)
-						{
-							flag = false;
-						}
-						if (this.tileArray[x, y - 3].wallMaterial == wallMaterialType.Door)
-						{
-							flag2 = false;
-						}
-					}
-					if (flag2 && flag)
-					{
-						component.size = new Vector2(component.size.x, 0.88f);
-						component.offset = new Vector2(component.offset.x, 0.1f);
-					}
-					else if (!flag2 && flag)
-					{
-						component.size = new Vector2(component.size.x, 0.88f);
-						component.offset = new Vector2(component.offset.x, 0.1f);
-					}
-					else if (flag2 && !flag)
-					{
-						component.size = new Vector2(component.size.x, 0.72f);
-						component.offset = new Vector2(component.offset.x, 0.24f);
-					}
-					else if (!flag2 && !flag)
-					{
-						component.size = new Vector2(component.size.x, 0.72f);
-						component.offset = new Vector2(component.offset.x, 0.24f);
-					}
+					flag = false;
 				}
-				else if (component.size.y == 0.44f)
+				if (this.tileArray[x, Mathf.Clamp(y - 3, 0, 999)].wallMaterial == wallMaterialType.Door)
 				{
-					component.size = new Vector2(component.size.x, component.size.y + 0.2f);
-					component.offset = new Vector2(component.offset.x, 0.2f);
+					flag2 = false;
 				}
 			}
+			if (flag2 && flag)
+			{
+				wallSize = new Vector2(wallSize.x, 0.88f);
+				wallOffset = new Vector2(wallOffset.x, 0.1f);
+			}
+			else if (!flag2 && flag)
+			{
+				wallSize = new Vector2(wallSize.x, 0.88f);
+				wallOffset = new Vector2(wallOffset.x, 0.1f);
+			}
+			else if (flag2 && !flag)
+			{
+				wallSize = new Vector2(wallSize.x, 0.72f);
+				wallOffset = new Vector2(wallOffset.x, 0.24f);
+			}
+			else if (!flag2 && !flag)
+			{
+				wallSize = new Vector2(wallSize.x, 0.72f);
+				wallOffset = new Vector2(wallOffset.x, 0.24f);
+			}
+			else if (wallSize.y == 0.44f)
+			{
+				wallSize = new Vector2(wallSize.x, wallSize.y + 0.2f);
+				wallOffset = new Vector2(wallOffset.x, 0.2f);
+			}
+			tileData.wallSize = wallSize;
+			tileData.wallOffset = wallOffset;
 		}
 	}
 
-	public void SetWallNearFrontY2(int x, int y, BoxCollider2D myBox)
+	public void SetWallNearFrontY2(int x, int y)
 	{
-		int num = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, (float)(y + 1) * 0.64f), this.hitsAlloc);
-		for (int i = 0; i < num; i++)
+		TileData tileData = this.tileArray[x, Mathf.Clamp(y + 1, 0, 160)];
+		TileData tileData2 = this.tileArray[x, y];
+		if (this.WallExist(tileData) && tileData.wallSize.x != 0f)
 		{
-			Collider2D collider2D = this.hitsAlloc[i];
-			if (collider2D.CompareTag("Wall"))
+			Vector2 wallSize = tileData.wallSize;
+			Vector2 wallOffset = tileData.wallOffset;
+			Vector2 wallSize2 = tileData2.wallSize;
+			Vector2 wallOffset2 = tileData2.wallOffset;
+			if (wallSize.y == 0.48f || wallSize.y == 0.32f)
 			{
-				BoxCollider2D component = collider2D.GetComponent<BoxCollider2D>();
-				if (component.size.y == 0.48f || component.size.y == 0.32f)
-				{
-					myBox.size = new Vector2(myBox.size.x, 0.8f);
-					myBox.offset = new Vector2(myBox.offset.x, 0.18f);
-				}
+				wallSize2 = new Vector2(wallSize2.x, 0.8f);
+				wallOffset2 = new Vector2(wallOffset2.x, 0.18f);
 			}
+			tileData2.wallSize = wallSize2;
+			tileData2.wallOffset = wallOffset2;
 		}
 	}
 
-	public void DetermineDoorLightObstacle(int x, int y, BoxCollider2D myBox)
+	public void DetermineDoorLightObstacle(int x, int y)
 	{
 		bool flag = false;
 		bool flag2 = false;
@@ -1308,6 +1302,10 @@ public class TileInfo : MonoBehaviour
 		this.origX = x;
 		this.origY = y;
 		TileData tileData = this.tileArray[x, y];
+		if (doChange && this.endOfFrameBuild && !this.endOfFrameSetupTiles.Contains(tileData))
+		{
+			this.endOfFrameSetupTiles.Add(tileData);
+		}
 		if (!doChange || this.WallExist(x, y, tileExistType.Shadow))
 		{
 			wallMaterialType wallMaterial = tileData.wallMaterial;
@@ -1357,20 +1355,19 @@ public class TileInfo : MonoBehaviour
 			{
 				if (this.justSetWallTop)
 				{
-					int num2 = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, (float)y * 0.64f), this.hitsAlloc);
-					for (int j = 0; j < num2; j++)
+					TileData tileData2 = this.tileArray[x, y];
+					if (this.WallExist(tileData2) && tileData2.wallSize.x != 0f)
 					{
-						Collider2D collider2D2 = this.hitsAlloc[j];
-						if (collider2D2.CompareTag("Wall"))
+						Vector2 wallSize = tileData2.wallSize;
+						Vector2 wallOffset = tileData2.wallOffset;
+						if (tileData.isNearWindowS > 0)
 						{
-							BoxCollider2D component = collider2D2.GetComponent<BoxCollider2D>();
-							if (tileData.isNearWindowS > 0)
-							{
-								component.size = new Vector2(0.4f, 0.48f);
-								component.offset = new Vector2(0f, 0.32f);
-							}
-							this.SetWallNearFrontY(x, y);
+							wallSize = new Vector2(0.4f, 0.48f);
+							wallOffset = new Vector2(0f, 0.32f);
 						}
+						tileData2.wallSize = wallSize;
+						tileData2.wallOffset = wallOffset;
+						this.SetWallNearFrontY(x, y);
 					}
 				}
 			}
@@ -1378,14 +1375,11 @@ public class TileInfo : MonoBehaviour
 			{
 				if (tileData.wallSide == wallSideType.Top)
 				{
-					int num3 = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, (float)y * 0.64f), this.hitsAlloc);
-					for (int k = 0; k < num3; k++)
+					TileData tileData3 = this.tileArray[x, y];
+					if (this.WallExist(tileData3) && tileData3.wallSize.x != 0f)
 					{
-						Collider2D collider2D3 = this.hitsAlloc[k];
-						if (collider2D3.CompareTag("Wall"))
-						{
-							collider2D3.gameObject.SetActive(false);
-						}
+						tileData3.wallSize = Vector2.zero;
+						tileData3.wallOffset = Vector2.zero;
 					}
 				}
 				GameObject gameObject = this.loadLevel.wallNormalFrontPrefab;
@@ -1443,35 +1437,23 @@ public class TileInfo : MonoBehaviour
 				}
 				Vector3 tilePosition = this.tilemapWalls.GetTilePosition(x, y);
 				Vector2 vector = new Vector2(tilePosition.x + 0.32f, tilePosition.y + 0.32f);
-				GameObject gameObject2;
-				if (this.gc.loadPoolsScene)
-				{
-					gameObject2 = this.gc.poolsScene.SpawnWall(true, tileData.wallMaterial, vector);
-				}
-				else
-				{
-					gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.identity, this.gc.wallsNest.transform);
-				}
-				this.gc.wallsList.Add(gameObject2);
-				gameObject2.name = string.Concat(new object[] { "(", x, ".", y, ") ", gameObject.name });
+				tileData.wallSize = new Vector2(0.641f, 0.44f);
+				tileData.wallOffset = new Vector2(0f, 0.1f);
+				tileData.posX = x;
+				tileData.posY = y;
 				tileData.wallSide = wallSideType.Front;
-				if (tileData.wallMaterial == wallMaterialType.Border || tileData.wallMaterial == wallMaterialType.Steel)
-				{
-					gameObject2.layer = 9;
-				}
-				ColliderInfo colliderInfo = new ColliderInfo();
-				colliderInfo.go = gameObject2.gameObject;
-				colliderInfo.pos = gameObject2.transform.position;
-				colliderInfo.collider = gameObject2.GetComponent<BoxCollider2D>();
-				this.gc.collidersList.Add(colliderInfo);
 				if (this.justSetWallTop)
 				{
-					BoxCollider2D component2 = gameObject2.GetComponent<BoxCollider2D>();
+					TileData tileData4 = this.tileArray[x, y];
+					Vector2 wallSize2 = tileData4.wallSize;
+					Vector2 wallOffset2 = tileData4.wallOffset;
 					if (tileData.isNearWindowS > 0)
 					{
-						component2.size = new Vector2(0.4f, 0.48f);
-						component2.offset = new Vector2(0f, 0.32f);
+						wallSize2 = new Vector2(0.4f, 0.48f);
+						wallOffset2 = new Vector2(0f, 0.32f);
 					}
+					tileData4.wallSize = wallSize2;
+					tileData4.wallOffset = wallOffset2;
 					this.SetWallNearFrontY(x, y);
 				}
 			}
@@ -1484,20 +1466,20 @@ public class TileInfo : MonoBehaviour
 				{
 					if (this.justSetWallTop)
 					{
-						int num4 = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, (float)y * 0.64f), this.hitsAlloc);
-						for (int l = 0; l < num4; l++)
+						TileData tileData5 = this.tileArray[x, y];
+						int num2 = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, (float)y * 0.64f), this.hitsAlloc);
+						if (this.WallExist(tileData5) && tileData5.wallSize.x != 0f)
 						{
-							Collider2D collider2D4 = this.hitsAlloc[l];
-							if (collider2D4.CompareTag("Wall"))
+							Vector2 wallSize3 = tileData5.wallSize;
+							Vector2 wallOffset3 = tileData5.wallOffset;
+							wallSize3 = new Vector2(0.641f, 0.72f);
+							wallOffset3 = new Vector2(0f, 0.04f);
+							tileData5.wallSize = wallSize3;
+							tileData5.wallOffset = wallOffset3;
+							this.SetWallNearFrontY2(x, y);
+							if (!this.gc.loadComplete)
 							{
-								BoxCollider2D component3 = collider2D4.GetComponent<BoxCollider2D>();
-								component3.size = new Vector2(0.641f, 0.72f);
-								component3.offset = new Vector2(0f, 0.04f);
-								this.SetWallNearFrontY2(x, y, component3);
-								if (!this.gc.loadComplete)
-								{
-									this.DetermineDoorLightObstacle(x, y, component3);
-								}
+								this.DetermineDoorLightObstacle(x, y);
 							}
 						}
 					}
@@ -1506,170 +1488,165 @@ public class TileInfo : MonoBehaviour
 				{
 					if (tileData.wallSide == wallSideType.Front)
 					{
-						int num5 = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, (float)y * 0.64f), this.hitsAlloc);
-						for (int m = 0; m < num5; m++)
+						TileData tileData6 = this.tileArray[x, y];
+						if (this.WallExist(tileData6) && tileData6.wallSize.x != 0f)
 						{
-							Collider2D collider2D5 = this.hitsAlloc[m];
-							if (collider2D5.CompareTag("Wall"))
-							{
-								collider2D5.gameObject.SetActive(false);
-							}
+							tileData6.wallSize = Vector2.zero;
+							tileData6.wallOffset = Vector2.zero;
 						}
 					}
-					GameObject gameObject3 = this.loadLevel.wallNormalPrefab;
+					GameObject gameObject2 = this.loadLevel.wallNormalPrefab;
 					if (this.noLightColliders)
 					{
-						gameObject3 = this.loadLevel.wallNormalNoLightPrefab;
+						gameObject2 = this.loadLevel.wallNormalNoLightPrefab;
 						if (tileData.wallMaterial == wallMaterialType.None)
 						{
-							gameObject3 = this.loadLevel.wallNormalNoLightPrefab;
+							gameObject2 = this.loadLevel.wallNormalNoLightPrefab;
 						}
 						else if (tileData.wallMaterial == wallMaterialType.Normal)
 						{
-							gameObject3 = this.loadLevel.wallNormalNoLightPrefab;
+							gameObject2 = this.loadLevel.wallNormalNoLightPrefab;
 						}
 						else if (tileData.wallMaterial == wallMaterialType.Wood)
 						{
-							gameObject3 = this.loadLevel.wallWoodNoLightPrefab;
+							gameObject2 = this.loadLevel.wallWoodNoLightPrefab;
 						}
 						else if (tileData.wallMaterial == wallMaterialType.Border)
 						{
-							gameObject3 = this.loadLevel.wallBorderNoLightPrefab;
+							gameObject2 = this.loadLevel.wallBorderNoLightPrefab;
 						}
 						else if (tileData.wallMaterial == wallMaterialType.Steel)
 						{
-							gameObject3 = this.loadLevel.wallSteelNoLightPrefab;
+							gameObject2 = this.loadLevel.wallSteelNoLightPrefab;
 						}
 						else if (tileData.wallMaterial == wallMaterialType.Glass)
 						{
-							gameObject3 = this.loadLevel.wallGlassNoLightPrefab;
+							gameObject2 = this.loadLevel.wallGlassNoLightPrefab;
 						}
 					}
 					else if (tileData.wallMaterial == wallMaterialType.None)
 					{
-						gameObject3 = this.loadLevel.wallNormalPrefab;
+						gameObject2 = this.loadLevel.wallNormalPrefab;
 					}
 					else if (tileData.wallMaterial == wallMaterialType.Normal)
 					{
-						gameObject3 = this.loadLevel.wallNormalPrefab;
+						gameObject2 = this.loadLevel.wallNormalPrefab;
 					}
 					else if (tileData.wallMaterial == wallMaterialType.Wood)
 					{
-						gameObject3 = this.loadLevel.wallWoodPrefab;
+						gameObject2 = this.loadLevel.wallWoodPrefab;
 					}
 					else if (tileData.wallMaterial == wallMaterialType.Border)
 					{
-						gameObject3 = this.loadLevel.wallBorderPrefab;
+						gameObject2 = this.loadLevel.wallBorderPrefab;
 					}
 					else if (tileData.wallMaterial == wallMaterialType.Steel)
 					{
-						gameObject3 = this.loadLevel.wallSteelPrefab;
+						gameObject2 = this.loadLevel.wallSteelPrefab;
 					}
 					else if (tileData.wallMaterial == wallMaterialType.Glass)
 					{
-						gameObject3 = this.loadLevel.wallGlassPrefab;
+						gameObject2 = this.loadLevel.wallGlassPrefab;
 					}
 					Vector2 vector2 = this.tilemapWalls.GetTilePosition(x, y);
 					Vector2 vector3 = new Vector2(vector2.x + 0.32f, vector2.y + 0.32f);
-					GameObject gameObject4;
-					if (this.gc.loadPoolsScene)
-					{
-						gameObject4 = this.gc.poolsScene.SpawnWall(false, tileData.wallMaterial, vector3);
-					}
-					else
-					{
-						gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject3, vector3, Quaternion.identity, this.gc.wallsNest.transform);
-					}
-					this.gc.wallsList.Add(gameObject4);
-					gameObject4.name = string.Concat(new object[] { "(", x, ".", y, ") ", gameObject3.name });
+					tileData.wallSize = new Vector2(0.641f, 0.64f);
+					tileData.wallOffset = Vector2.zero;
+					tileData.posX = x;
+					tileData.posY = y;
 					tileData.wallSide = wallSideType.Top;
-					if (tileData.wallMaterial == wallMaterialType.Border || tileData.wallMaterial == wallMaterialType.Steel)
-					{
-						gameObject4.layer = 9;
-					}
-					ColliderInfo colliderInfo2 = new ColliderInfo();
-					colliderInfo2.go = gameObject4.gameObject;
-					colliderInfo2.pos = gameObject4.transform.position;
-					colliderInfo2.collider = gameObject4.GetComponent<BoxCollider2D>();
-					this.gc.collidersList.Add(colliderInfo2);
 					if (this.justSetWallTop)
 					{
-						BoxCollider2D component4 = gameObject4.GetComponent<BoxCollider2D>();
-						component4.size = new Vector2(0.641f, 0.72f);
-						component4.offset = new Vector2(0f, 0.04f);
-						this.SetWallNearFrontY2(x, y, component4);
+						TileData tileData7 = this.tileArray[x, y];
+						Vector2 wallSize4 = tileData7.wallSize;
+						Vector2 wallOffset4 = tileData7.wallOffset;
+						wallSize4 = new Vector2(0.641f, 0.72f);
+						wallOffset4 = new Vector2(0f, 0.04f);
+						tileData7.wallSize = wallSize4;
+						tileData7.wallOffset = wallOffset4;
+						this.SetWallNearFrontY2(x, y);
 					}
 				}
 			}
 		}
-		int num6 = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, (float)y * 0.64f + 0.08f), this.hitsAlloc);
-		for (int n = 0; n < num6; n++)
+		TileData tileData8 = this.tileArray[x, y];
+		if (this.WallExist(tileData8) && tileData8.wallSize.x != 0f)
 		{
-			Collider2D collider2D6 = this.hitsAlloc[n];
-			if (collider2D6.CompareTag("Wall"))
-			{
-				this.SetWallSizeX(x, y, collider2D6.gameObject);
-			}
+			this.SetWallSizeX(x, y);
 		}
-		int num7 = this.tileArray[x, y].wallTileBeforeOffset;
+		int num3 = this.tileArray[x, y].wallTileBeforeOffset;
 		if (!this.WallExist(x, y))
 		{
-			num7 = 0;
+			num3 = 0;
 		}
-		if (num7 == 13)
+		if (num3 == 13)
 		{
 			this.setWallTopSameY(x, y, 8);
 		}
-		else if (num7 == 14)
+		else if (num3 == 14)
 		{
 			this.setWallTopSameY(x, y, 10);
 		}
-		else if (num7 == 15)
+		else if (num3 == 15)
 		{
 			this.setWallTopSameY(x, y, 11);
 		}
-		else if (num7 == 22)
+		else if (num3 == 22)
 		{
 			this.setWallTopSameY(x, y, 10);
 		}
-		else if (num7 == 23)
+		else if (num3 == 23)
 		{
 			this.setWallTopSameY(x, y, 11);
 		}
-		else if (num7 == 26)
+		else if (num3 == 26)
 		{
 			this.setWallTopSameY(x, y, 11);
 		}
-		else if (num7 == 27)
+		else if (num3 == 27)
 		{
 			this.setWallTopSameY(x, y, 10);
 		}
 		this.justSetWallTop = false;
 	}
 
-	public void SetWallSizeX(int x, int y, GameObject myWall)
+	public void SetWallSizeX(int x, int y)
 	{
-		BoxCollider2D component = myWall.GetComponent<BoxCollider2D>();
 		int wallTileBeforeOffset = this.tileArray[x, y].wallTileBeforeOffset;
-		if (wallTileBeforeOffset == 1 || wallTileBeforeOffset == 5 || wallTileBeforeOffset == 24 || wallTileBeforeOffset == 25 || wallTileBeforeOffset == 28 || wallTileBeforeOffset == 29 || wallTileBeforeOffset == 30 || wallTileBeforeOffset == 31 || wallTileBeforeOffset == 32 || wallTileBeforeOffset == 33 || wallTileBeforeOffset == 34 || wallTileBeforeOffset == 35)
+		TileData tileData = this.tileArray[x, y];
+		TileData tileData2 = this.tileArray[Mathf.Clamp(x + 1, 0, 159), y];
+		TileData tileData3 = this.tileArray[Mathf.Clamp(x - 1, 0, 159), y];
+		bool flag = tileData2.wallMaterial == wallMaterialType.Door || tileData2.wallMaterial == wallMaterialType.Window;
+		bool flag2 = tileData3.wallMaterial == wallMaterialType.Door || tileData3.wallMaterial == wallMaterialType.Window;
+		Vector2 wallSize = tileData.wallSize;
+		Vector2 wallOffset = tileData.wallOffset;
+		if (wallTileBeforeOffset == 1 || (wallTileBeforeOffset == 2 && flag2) || (wallTileBeforeOffset == 3 && flag) || wallTileBeforeOffset == 5 || wallTileBeforeOffset == 24 || wallTileBeforeOffset == 25 || wallTileBeforeOffset == 28 || wallTileBeforeOffset == 29 || wallTileBeforeOffset == 30 || wallTileBeforeOffset == 31 || wallTileBeforeOffset == 32 || wallTileBeforeOffset == 33 || wallTileBeforeOffset == 34 || wallTileBeforeOffset == 35)
 		{
-			component.size = new Vector2(0.641f, component.size.y);
-			component.offset = new Vector2(0f, component.offset.y);
+			wallSize = new Vector2(0.641f, wallSize.y);
+			wallOffset = new Vector2(0f, wallOffset.y);
+			tileData.wallSize = wallSize;
+			tileData.wallOffset = wallOffset;
 		}
 		else if (wallTileBeforeOffset == 0 || wallTileBeforeOffset == 4 || wallTileBeforeOffset == 9 || wallTileBeforeOffset == 10 || wallTileBeforeOffset == 11 || wallTileBeforeOffset == 13 || wallTileBeforeOffset == 14 || wallTileBeforeOffset == 15 || wallTileBeforeOffset == 26 || wallTileBeforeOffset == 27)
 		{
-			component.size = new Vector2(0.4f, component.size.y);
-			component.offset = new Vector2(0f, component.offset.y);
+			wallSize = new Vector2(0.4f, wallSize.y);
+			wallOffset = new Vector2(0f, wallOffset.y);
+			tileData.wallSize = wallSize;
+			tileData.wallOffset = wallOffset;
 		}
 		else if (wallTileBeforeOffset == 2 || wallTileBeforeOffset == 6 || wallTileBeforeOffset == 18 || wallTileBeforeOffset == 21 || wallTileBeforeOffset == 22)
 		{
-			component.size = new Vector2(0.52f, component.size.y);
-			component.offset = new Vector2(0.06f, component.offset.y);
+			wallSize = new Vector2(0.52f, wallSize.y);
+			wallOffset = new Vector2(0.06f, wallOffset.y);
+			tileData.wallSize = wallSize;
+			tileData.wallOffset = wallOffset;
 		}
 		else if (wallTileBeforeOffset == 3 || wallTileBeforeOffset == 7 || wallTileBeforeOffset == 19 || wallTileBeforeOffset == 20 || wallTileBeforeOffset == 23)
 		{
-			component.size = new Vector2(0.52f, component.size.y);
-			component.offset = new Vector2(-0.06f, component.offset.y);
+			wallSize = new Vector2(0.52f, wallSize.y);
+			wallOffset = new Vector2(-0.06f, wallOffset.y);
+			tileData.wallSize = wallSize;
+			tileData.wallOffset = wallOffset;
 		}
 	}
 
@@ -2005,6 +1982,15 @@ public class TileInfo : MonoBehaviour
 		this.tilemapShadows.SetTile(x, y + 1, 0, -1);
 		this.tilemapShadows.SetTile(x + 1, y + 1, 0, -1);
 		this.tileArray[x, y].wallSide = wallSideType.None;
+		if (this.gc.loadLevel.setupInitialWalls)
+		{
+			this.minimapUpdates.Add(new Vector2((float)x, (float)y));
+			if (!this.endOfFrameBuild)
+			{
+				this.endOfFrameBuild = true;
+				base.StartCoroutine(this.BuildAtEndOfFrame(x, y));
+			}
+		}
 		this.SetupWallTile(x + 1, y, true);
 		this.SetupWallTile(x - 1, y, true);
 		this.SetupWallTile(x, y + 1, true);
@@ -2017,29 +2003,54 @@ public class TileInfo : MonoBehaviour
 		{
 			this.PrisonWallDownCheck(x, y);
 		}
-		if (this.gc.loadComplete)
+		this.DirtyWalls();
+	}
+
+	public void BuildWallObject(TileData myTileData)
+	{
+		if (myTileData.wallMaterial != wallMaterialType.None && myTileData.wallSize.x != 0f && !myTileData.destroyedWall)
 		{
-			this.minimapUpdates.Add(new Vector2((float)x, (float)y));
-			if (!this.endOfFrameBuild)
+			if (myTileData.wallCollider == null)
 			{
-				this.endOfFrameBuild = true;
-				base.StartCoroutine(this.BuildAtEndOfFrame(x, y));
+				Vector3 tilePosition = this.gc.tileInfo.tilemapWalls.GetTilePosition(myTileData.posX, myTileData.posY);
+				Vector2 vector = new Vector2(tilePosition.x + 0.32f, tilePosition.y + 0.32f);
+				bool flag = false;
+				if (myTileData.wallSide == wallSideType.Front)
+				{
+					flag = true;
+				}
+				GameObject gameObject = this.gc.poolsScene.SpawnWall(flag, myTileData.wallMaterial, vector, myTileData);
+				this.gc.wallsList.Add(gameObject);
+				myTileData.wallCollider = gameObject.GetComponent<BoxCollider2D>();
+				ColliderInfo colliderInfo = new ColliderInfo();
+				colliderInfo.go = gameObject;
+				colliderInfo.pos = vector;
+				colliderInfo.collider = myTileData.wallCollider;
+				this.gc.collidersList.Add(colliderInfo);
+			}
+			if (myTileData.wallOffset != myTileData.wallCollider.offset)
+			{
+				myTileData.wallCollider.offset = myTileData.wallOffset;
 			}
 		}
-		this.DirtyWalls();
 	}
 
 	private IEnumerator BuildAtEndOfFrame(int x, int y)
 	{
 		yield return new WaitForEndOfFrame();
+		for (int i = 0; i < this.endOfFrameSetupTiles.Count; i++)
+		{
+			this.BuildWallObject(this.endOfFrameSetupTiles[i]);
+		}
+		this.endOfFrameSetupTiles.Clear();
 		this.tilemapWalls.Build();
 		this.tilemapWallTops.Build();
 		this.tilemapShadows.Build();
 		if (this.minimapUpdates.Count > 0)
 		{
-			for (int i = 0; i < this.minimapUpdates.Count; i++)
+			for (int j = 0; j < this.minimapUpdates.Count; j++)
 			{
-				this.gc.minimap.UpdateMiniMapTileLight((int)this.minimapUpdates[i].x, (int)this.minimapUpdates[i].y);
+				this.gc.minimap.UpdateMiniMapTileLight((int)this.minimapUpdates[j].x, (int)this.minimapUpdates[j].y);
 			}
 			this.gc.minimap.ApplyMinimapTexture();
 			this.minimapUpdates.Clear();

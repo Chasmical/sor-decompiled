@@ -143,6 +143,8 @@ public class Combat : NetworkBehaviour
 		this.onSearch = false;
 		this.clientSaysStop = false;
 		this.chargingAngle = 0f;
+		this.canTakeDrugs = false;
+		this.NetworktookDrugs = false;
 	}
 
 	private void Awake()
@@ -340,6 +342,7 @@ public class Combat : NetworkBehaviour
 			{
 				this.clientBattle = true;
 				this.agent.networkTransform.enabled = false;
+				this.agent.smoothSync.enabled = false;
 				this.gc.playerAgent.objectMultPlayfield.CallCmdSetMultPos(this.agent.objectNetID, this.agent.curPosLateUpdate);
 				this.clientCanSee = this.agent.movement.HasLOSObject360(this.agent.opponent);
 				this.CombatEngage();
@@ -387,8 +390,16 @@ public class Combat : NetworkBehaviour
 	public void CombatEngage()
 	{
 		Agent opponent = this.agent.opponent;
-		Relationship relationship = this.agent.relationships.RelList2[opponent.agentID];
-		Relationship relationship2 = opponent.relationships.RelList2[this.agent.agentID];
+		Relationship relationship = this.agent.relationships.GetRelationship(opponent);
+		Relationship relationship2 = opponent.relationships.GetRelationship(this.agent);
+		if (relationship == null || relationship2 == null)
+		{
+			if (relationship == null)
+			{
+				this.agent.SetOpponent(null);
+			}
+			return;
+		}
 		float num = Vector2.Distance(this.agent.curPosLateUpdate, opponent.curPosLateUpdate);
 		if (this.gc.serverPlayer && this.agent.objectMultPlayfield.clientHasControl && !this.agent.clientOutOfControl)
 		{

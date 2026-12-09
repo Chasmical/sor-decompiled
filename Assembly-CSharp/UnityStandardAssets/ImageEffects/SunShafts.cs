@@ -85,7 +85,7 @@ namespace UnityStandardAssets.ImageEffects
 			this.sunShaftsMaterial.SetVector("_SunThreshold", this.sunThreshold);
 			if (!this.useDepthTexture)
 			{
-				RenderTextureFormat renderTextureFormat = ((!base.GetComponent<Camera>().hdr) ? RenderTextureFormat.Default : RenderTextureFormat.DefaultHDR);
+				RenderTextureFormat renderTextureFormat = ((!base.GetComponent<Camera>().allowHDR) ? RenderTextureFormat.Default : RenderTextureFormat.DefaultHDR);
 				RenderTexture temporary = RenderTexture.GetTemporary(source.width, source.height, 0, renderTextureFormat);
 				RenderTexture.active = temporary;
 				GL.ClearWithSkybox(false, base.GetComponent<Camera>());

@@ -62,15 +62,22 @@ public class PathfindingAI : MonoBehaviour
 
 	public void RevertAllVars()
 	{
+		this.targetPosition = Vector2.zero;
 		this.myFinalDestPosition = Vector2.zero;
 		this.myFinalDestObject = null;
 		this.rePath = false;
 		this.myPosition = Vector3.zero;
 		this.path = null;
+		this.hasPath = false;
+		this.confusedDirTime = 0f;
+		this.confusedDir = Vector2.zero;
 		this.pathNull = true;
 		this.previousRot_z = 0f;
 		this.previousOnCamera = false;
 		this.mustChangeDirection = false;
+		this.currentWaypoint = 0;
+		this.lastFoundWaypointTime = -9999f;
+		this.lastFoundWaypointPosition = Vector2.zero;
 		base.StopAllCoroutines();
 	}
 

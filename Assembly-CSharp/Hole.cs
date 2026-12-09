@@ -474,7 +474,7 @@ public class Hole : PlayfieldObject
 				}
 			}
 		}
-		else if (myAgent.go != null)
+		else if (myAgent.go != null && myAgent.go.activeSelf)
 		{
 			if (myAgent.health > 0f)
 			{

@@ -68,10 +68,14 @@ public class GasVent : ObjectReal
 	{
 		base.Start();
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		if (tileData.dangerousToWalk || tileData.conveyorBelt || tileData.hole)
+		if ((tileData.dangerousToWalk || tileData.conveyorBelt || tileData.hole) && this.gc.serverPlayer)
 		{
 			base.RemoveMe();
 			return;
+		}
+		if (!this.go.activeSelf)
+		{
+			this.go.SetActive(true);
 		}
 		base.StartCoroutine(this.StartLate());
 	}
@@ -133,7 +137,7 @@ public class GasVent : ObjectReal
 			}
 			if (!flag)
 			{
-				this.NetworkinitialContents = this.gc.Choose<string>("Poisoned", "Slow", new string[] { "Acid", "Weak", "DecreaseAllStats", "Confused" });
+				this.NetworkinitialContents = this.gc.Choose<string>("Poisoned", "Slow", new string[] { "Acid", "Weak", "Confused" });
 				this.contents.Add(this.initialContents);
 				for (int l = 0; l < this.gc.agentList.Count; l++)
 				{
@@ -204,15 +208,28 @@ public class GasVent : ObjectReal
 	public void Operate(Agent myAgent)
 	{
 		Gas gas = this.gc.spawnerMain.SpawnGas(this, this.tr.position, this.contents, myAgent);
-		gas.syringe = this.syringe;
-		if (this.constantSpew)
+		if (gas == null)
 		{
-			gas.neverGoAway = true;
-			base.StartCoroutine(base.WaitToStartAmbientAudio());
+			if (this.danger == null)
+			{
+				this.NetworkconstantSpew = false;
+				this.NetworkreleasedGas = false;
+				this.contents.Clear();
+				this.NetworkinitialContents = string.Empty;
+			}
 		}
 		else
 		{
-			this.gc.audioHandler.Play(this, "GasSpawn");
+			gas.syringe = this.syringe;
+			if (this.constantSpew)
+			{
+				gas.neverGoAway = true;
+				base.StartCoroutine(base.WaitToStartAmbientAudio());
+			}
+			else
+			{
+				this.gc.audioHandler.Play(this, "GasSpawn");
+			}
 		}
 	}
 

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Networking;
 
 public sealed class ObjectPool : MonoBehaviour
 {
@@ -217,6 +218,12 @@ public sealed class ObjectPool : MonoBehaviour
 							component4.RealAwake();
 							gameObject11.transform.SetParent(GameObject.Find("StateIndicatorNest").transform);
 							component4.hasSetParent = true;
+						}
+						else if (gameObject11.GetComponent<AgentHealthBar>())
+						{
+							AgentHealthBar component5 = gameObject11.GetComponent<AgentHealthBar>();
+							gameObject11.transform.SetParent(GameObject.Find("AgentHealthBarNest").transform);
+							component5.hasSetParent = true;
 						}
 						else if (gameObject11.GetComponent<LightTemp>())
 						{
@@ -480,6 +487,23 @@ public sealed class ObjectPool : MonoBehaviour
 						return gameObject;
 					}
 				}
+				else if (prefab.CompareTag("AgentHealthBar"))
+				{
+					while (gameObject == null && list.Count > 0)
+					{
+						gameObject = list[0];
+						list.RemoveAt(0);
+					}
+					if (gameObject != null)
+					{
+						transform = gameObject.transform;
+						transform.localPosition = position;
+						transform.localRotation = rotation;
+						gameObject.SetActive(true);
+						ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
+						return gameObject;
+					}
+				}
 				else if (prefab.CompareTag("UIAnim"))
 				{
 					while (gameObject == null && list.Count > 0)
@@ -674,6 +698,13 @@ public sealed class ObjectPool : MonoBehaviour
 			ObjectPool.instance.spawnedObjects.Remove(obj);
 			obj.SetActive(false);
 		}
+		else if (prefab.CompareTag("AgentHealthBar"))
+		{
+			ObjectPool.instance.pooledObjects[prefab].Add(obj);
+			ObjectPool.instance.spawnedObjects.Remove(obj);
+			obj.transform.SetParent(ObjectPool.gc.agentHealthBarNest.transform);
+			obj.SetActive(false);
+		}
 		else if (prefab.CompareTag("UIAnim"))
 		{
 			ObjectPool.instance.pooledObjects[prefab].Add(obj);
@@ -687,11 +718,51 @@ public sealed class ObjectPool : MonoBehaviour
 			ObjectPool.instance.spawnedObjects.Remove(obj);
 			obj.transform.SetParent(ObjectPool.instance.transform);
 		}
+		else if (prefab.CompareTag("Item") || prefab.CompareTag("Fire") || prefab.CompareTag("Gas"))
+		{
+			if (ObjectPool.gc.multiplayerMode)
+			{
+				ObjectPool.gc.poolsScene.RemovePlayfieldObject(obj);
+			}
+			else
+			{
+				ObjectPool.instance.pooledObjects[prefab].Add(obj);
+				ObjectPool.instance.spawnedObjects.Remove(obj);
+				obj.SetActive(false);
+				if (ObjectPool.gc.multiplayerMode && ObjectPool.gc.serverPlayer)
+				{
+					NetworkServer.UnSpawn(obj);
+				}
+			}
+		}
 		else
 		{
 			ObjectPool.instance.pooledObjects[prefab].Add(obj);
 			ObjectPool.instance.spawnedObjects.Remove(obj);
 			obj.SetActive(false);
+		}
+	}
+
+	public static void RecycleLate(GameObject obj)
+	{
+		GameObject gameObject;
+		if (ObjectPool.instance.spawnedObjects.TryGetValue(obj, out gameObject))
+		{
+			ObjectPool.instance.pooledObjects[gameObject].Add(obj);
+			ObjectPool.instance.spawnedObjects.Remove(obj);
+			obj.SetActive(false);
+			if (ObjectPool.gc.multiplayerMode && ObjectPool.gc.serverPlayer)
+			{
+				NetworkServer.UnSpawn(obj);
+			}
+		}
+		else
+		{
+			if (ObjectPool.gc.debugMode && ObjectPool.gc.serverPlayer)
+			{
+				Debug.LogError("Destroy Object: " + obj);
+			}
+			global::UnityEngine.Object.Destroy(obj);
 		}
 	}
 

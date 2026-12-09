@@ -100,6 +100,13 @@ public class Gas : PlayfieldObject
 		this.isGas = true;
 	}
 
+	public void RecycleAwakeClient()
+	{
+		this.UID = this.gc.playfieldObjectCount++;
+		this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
+		this.contents.Add(this.gasEffect);
+	}
+
 	public void SetParticles()
 	{
 		GameObject gameObject = this.gc.spawnerMain.SpawnParticleEffect("Gas", this.gasParticlesPosition, 0f);
@@ -126,7 +133,7 @@ public class Gas : PlayfieldObject
 
 	public void EnterRange(GameObject myObject)
 	{
-		if (myObject.CompareTag("Agent"))
+		if (myObject.CompareTag("Agent") && !this.destroying)
 		{
 			Agent component = myObject.GetComponent<Agent>();
 			if (!this.gc.loadComplete)

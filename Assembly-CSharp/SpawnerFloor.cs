@@ -303,19 +303,20 @@ public class SpawnerFloor : Spawner
 					floorMaterialType = floorMaterialType.Hole;
 					break;
 				case "FlamePit":
-				{
 					if (this.gc.levelTheme != 1)
 					{
 						global::UnityEngine.Object.Destroy(base.gameObject);
 						return;
 					}
-					ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(new Vector2((float)num * 0.64f, (float)num2 * 0.64f), null, "FlameGrate");
-					objectReal.extraVar = 1;
+					if (this.gc.serverPlayer)
+					{
+						ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(new Vector2((float)num * 0.64f, (float)num2 * 0.64f), null, "FlameGrate");
+						objectReal.extraVar = 1;
+					}
 					this.floorLayer = -1;
 					this.tileInfo.tileArray[num, num2].dangerousToWalk = true;
 					floorMaterialType = floorMaterialType.FlamePit;
 					break;
-				}
 				case "ConveyorBelt":
 					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2 && (this.gc.levelTheme < 3 || !(base.transform.parent.GetComponent<Chunk>().description == "Mall")))
 					{
@@ -359,7 +360,7 @@ public class SpawnerFloor : Spawner
 					floorMaterialType = floorMaterialType.ClearFloor;
 					break;
 				}
-				IL_0D07:
+				IL_0D17:
 				if (floorName == "ClearFloor" || floorName == "ArenaFloor")
 				{
 					if (this.ownedByID != 55)
@@ -403,7 +404,7 @@ public class SpawnerFloor : Spawner
 				}
 				num4 += 0.64f;
 				continue;
-				goto IL_0D07;
+				goto IL_0D17;
 			}
 		}
 		this.spawned = true;
@@ -448,26 +449,26 @@ public class SpawnerFloor : Spawner
 						if (text == "N")
 						{
 							text2 = "N";
-							goto IL_12B4;
+							goto IL_12C4;
 						}
 						if (text == "S")
 						{
 							text2 = "S";
-							goto IL_12B4;
+							goto IL_12C4;
 						}
 						if (text == "E")
 						{
 							text2 = "E";
-							goto IL_12B4;
+							goto IL_12C4;
 						}
 						if (text == "W")
 						{
 							text2 = "W";
-							goto IL_12B4;
+							goto IL_12C4;
 						}
 					}
 					text2 = "S";
-					IL_12B4:
+					IL_12C4:
 					if (chunk2.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 					{
 						if (!(text2 == "N"))

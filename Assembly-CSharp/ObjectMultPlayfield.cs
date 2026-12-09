@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using Smooth;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -51,9 +52,13 @@ public class ObjectMultPlayfield : NetworkBehaviour
 
 	public bool clientHasControl;
 
+	private Agent clientWithControl;
+
 	private static int kRpcRpcDestroy;
 
 	private static int kRpcRpcDestroyAtPosition;
+
+	private static int kRpcRpcDisappearWarZoneSpecial;
 
 	private static int kCmdCmdDestroyKeyItem = -1832702801;
 
@@ -97,20 +102,30 @@ public class ObjectMultPlayfield : NetworkBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.playfieldObject = base.GetComponent<PlayfieldObject>();
-		this.objectReal = base.GetComponent<ObjectReal>();
-		this.agent = base.GetComponent<Agent>();
-		this.item = base.GetComponent<Item>();
-		this.objectMult = base.GetComponent<ObjectMult>();
-		this.objectMultObject = base.GetComponent<ObjectMultObject>();
-		this.objectMultItem = base.GetComponent<ObjectMultItem>();
-		this.objectMultExtra = base.GetComponent<ObjectMultExtra>();
-		this.objectMultUnreliable = base.GetComponent<ObjectMultUnreliable>();
+		this.objectReal = this.playfieldObject.playfieldObjectReal;
+		this.agent = this.playfieldObject.playfieldObjectAgent;
+		this.item = this.playfieldObject.playfieldObjectItem;
+		this.objectMult = this.playfieldObject.objectMult;
+		this.objectMultObject = this.playfieldObject.objectMultObject;
+		this.objectMultItem = this.playfieldObject.objectMultItem;
+		this.objectMultExtra = this.playfieldObject.objectMultExtra;
+		this.objectMultUnreliable = this.playfieldObject.objectMultUnreliable;
 		this.usingNetworkTransform = true;
 		this.usingNetworkTransformMod = false;
 	}
 
 	private void Start()
 	{
+		this.objectReal = this.playfieldObject.playfieldObjectReal;
+		this.agent = this.playfieldObject.playfieldObjectAgent;
+		this.item = this.playfieldObject.playfieldObjectItem;
+		this.objectMult = this.playfieldObject.objectMult;
+		this.objectMultObject = this.playfieldObject.objectMultObject;
+		this.objectMultItem = this.playfieldObject.objectMultItem;
+		this.objectMultExtra = this.playfieldObject.objectMultExtra;
+		this.objectMultUnreliable = this.playfieldObject.objectMultUnreliable;
+		this.usingNetworkTransform = true;
+		this.usingNetworkTransformMod = false;
 	}
 
 	public void TempDisableNetworkTransform(PlayfieldObject myObject)
@@ -132,13 +147,20 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			}
 			num += (float)this.gc.playerAgent.clientPing / 800f;
 			myObject.objectMultPlayfield.justGotKnockedBackTimer = num;
-			if (this.usingNetworkTransform)
+			if (!this.playfieldObject.doSmoothSync)
 			{
-				myObject.GetComponent<NetworkTransform>().enabled = false;
+				if (this.usingNetworkTransform)
+				{
+					myObject.GetComponent<NetworkTransform>().enabled = false;
+				}
+				else if (this.usingNetworkTransformMod)
+				{
+					myObject.GetComponent<NetworkTransformMod>().enabled = false;
+				}
 			}
-			else if (this.usingNetworkTransformMod)
+			else
 			{
-				myObject.GetComponent<NetworkTransformMod>().enabled = false;
+				myObject.smoothSync.enabled = false;
 			}
 			myObject.objectMultPlayfield.StopLerpingPosition();
 			myObject.objectMultPlayfield.lerpingPosition = false;
@@ -159,13 +181,20 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		}
 		while (myObject.objectMultPlayfield.lerpingA > 0);
 		myObject.objectMultPlayfield.lerpingPosition = false;
-		if (this.usingNetworkTransform)
+		if (!this.playfieldObject.doSmoothSync)
 		{
-			myObject.GetComponent<NetworkTransform>().enabled = true;
+			if (this.usingNetworkTransform)
+			{
+				myObject.GetComponent<NetworkTransform>().enabled = true;
+			}
+			else if (this.usingNetworkTransformMod)
+			{
+				myObject.GetComponent<NetworkTransformMod>().enabled = true;
+			}
 		}
-		else if (this.usingNetworkTransformMod)
+		else
 		{
-			myObject.GetComponent<NetworkTransformMod>().enabled = true;
+			myObject.smoothSync.enabled = true;
 		}
 		yield break;
 	}
@@ -217,13 +246,20 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			}
 			if (flag)
 			{
-				if (this.usingNetworkTransform)
+				if (!this.playfieldObject.doSmoothSync)
 				{
-					base.GetComponent<NetworkTransform>().enabled = true;
+					if (this.usingNetworkTransform)
+					{
+						base.GetComponent<NetworkTransform>().enabled = true;
+					}
+					else if (this.usingNetworkTransformMod)
+					{
+						base.GetComponent<NetworkTransformMod>().enabled = true;
+					}
 				}
-				else if (this.usingNetworkTransformMod)
+				else
 				{
-					base.GetComponent<NetworkTransformMod>().enabled = true;
+					base.GetComponent<SmoothSync>().enabled = true;
 				}
 			}
 		}
@@ -244,6 +280,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			yield return null;
 		}
 		this.clientHasControl = true;
+		this.clientWithControl = myClient;
 		this.lerpingA = 10;
 		this.lerpingB = 0;
 		int myLerp = global::UnityEngine.Random.Range(0, 10000);
@@ -291,6 +328,15 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		{
 			this.playfieldObject.tr.position = myPos;
 			this.playfieldObject.DestroyMe();
+		}
+	}
+
+	[ClientRpc]
+	public void RpcDisappearWarZoneSpecial()
+	{
+		if (!this.gc.serverPlayer)
+		{
+			base.gameObject.SetActive(false);
 		}
 	}
 
@@ -879,14 +925,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 					Vector2 vector4 = Vector2.zero;
 					if (this.agent != null)
 					{
-						if (this.usingNetworkTransform)
-						{
-							vector4 = this.objectMultExtra.multPos;
-						}
-						else
-						{
-							vector4 = this.objectMultUnreliable.multPos;
-						}
+						vector4 = this.objectMultExtra.multPos;
 					}
 					else if (this.item != null)
 					{
@@ -902,13 +941,20 @@ public class ObjectMultPlayfield : NetworkBehaviour
 						}
 						if (flag2)
 						{
-							if (this.usingNetworkTransform)
+							if (!this.playfieldObject.doSmoothSync)
 							{
-								base.GetComponent<NetworkTransform>().enabled = true;
+								if (this.usingNetworkTransform)
+								{
+									base.GetComponent<NetworkTransform>().enabled = true;
+								}
+								else if (this.usingNetworkTransformMod)
+								{
+									base.GetComponent<NetworkTransformMod>().enabled = true;
+								}
 							}
-							else if (this.usingNetworkTransformMod)
+							else
 							{
-								base.GetComponent<NetworkTransformMod>().enabled = true;
+								base.GetComponent<SmoothSync>().enabled = true;
 							}
 						}
 						base.StopCoroutine("StartLerpingPosition");
@@ -1255,6 +1301,16 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		((ObjectMultPlayfield)obj).RpcDestroyAtPosition(reader.ReadVector3());
 	}
 
+	protected static void InvokeRpcRpcDisappearWarZoneSpecial(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcDisappearWarZoneSpecial called on server.");
+			return;
+		}
+		((ObjectMultPlayfield)obj).RpcDisappearWarZoneSpecial();
+	}
+
 	protected static void InvokeRpcRpcDestroyKeyItem(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -1384,6 +1440,21 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(myPos);
 		this.SendRPCInternal(networkWriter, 0, "RpcDestroyAtPosition");
+	}
+
+	public void CallRpcDisappearWarZoneSpecial()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcDisappearWarZoneSpecial called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMultPlayfield.kRpcRpcDisappearWarZoneSpecial);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcDisappearWarZoneSpecial");
 	}
 
 	public void CallRpcDestroyKeyItem(NetworkInstanceId myPlayfieldObjectID, string myItemType)
@@ -1585,6 +1656,8 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultPlayfield), ObjectMultPlayfield.kRpcRpcDestroy, new NetworkBehaviour.CmdDelegate(ObjectMultPlayfield.InvokeRpcRpcDestroy));
 		ObjectMultPlayfield.kRpcRpcDestroyAtPosition = -1803214423;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultPlayfield), ObjectMultPlayfield.kRpcRpcDestroyAtPosition, new NetworkBehaviour.CmdDelegate(ObjectMultPlayfield.InvokeRpcRpcDestroyAtPosition));
+		ObjectMultPlayfield.kRpcRpcDisappearWarZoneSpecial = -596390085;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultPlayfield), ObjectMultPlayfield.kRpcRpcDisappearWarZoneSpecial, new NetworkBehaviour.CmdDelegate(ObjectMultPlayfield.InvokeRpcRpcDisappearWarZoneSpecial));
 		ObjectMultPlayfield.kRpcRpcDestroyKeyItem = 1036182021;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultPlayfield), ObjectMultPlayfield.kRpcRpcDestroyKeyItem, new NetworkBehaviour.CmdDelegate(ObjectMultPlayfield.InvokeRpcRpcDestroyKeyItem));
 		ObjectMultPlayfield.kRpcRpcDestroySlaveHelmetRemote = 1866733245;

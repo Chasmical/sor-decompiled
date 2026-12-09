@@ -690,7 +690,14 @@ public class SpawnerObject : Spawner
 					{
 						if (this.gc.levelType != "HomeBase")
 						{
-							NetworkServer.Spawn(gameObject);
+							if (this.gc.objectPools)
+							{
+								NetworkServer.Spawn(gameObject, gameObject.GetComponent<NetworkIdentity>().assetId);
+							}
+							else
+							{
+								NetworkServer.Spawn(gameObject);
+							}
 						}
 					}
 					else if (!this.gc.clientControlling)

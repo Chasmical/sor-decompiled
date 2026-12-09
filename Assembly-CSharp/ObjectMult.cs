@@ -382,6 +382,8 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kCmdCmdSpecialAbility;
 
+	private static int kRpcRpcStopSpecialAbility;
+
 	private static int kRpcRpcSpecialAbility;
 
 	private static int kCmdCmdClientUseItem;
@@ -565,6 +567,8 @@ public class ObjectMult : NetworkBehaviour
 	private static int kRpcRpcDisappear;
 
 	private static int kRpcRpcDisappearNoDead;
+
+	private static int kRpcRpcDisappearWarZoneSpecial;
 
 	private static int kCmdCmdSetupDeath;
 
@@ -2735,19 +2739,39 @@ public class ObjectMult : NetworkBehaviour
 		switch (myAction)
 		{
 		case "Bite":
-			if (this.agent.bitingAgent == null && !this.agent.dead)
+		{
+			Agent agent = (Agent)playfieldObject;
+			if (this.agent.bitingAgent == null)
 			{
-				this.agent.statusEffects.StartBiting((Agent)playfieldObject);
-				this.agent.statusEffects.StartCoroutine(this.agent.statusEffects.Bite((Agent)playfieldObject));
+				if (agent.dead || agent.gettingArrestedByAgent != null || agent.objectMult.gettingBitByAgent != null)
+				{
+					this.CallRpcStopSpecialAbility(myAction);
+				}
+				else
+				{
+					this.agent.statusEffects.StartBiting(agent);
+					this.agent.statusEffects.StartCoroutine(this.agent.statusEffects.Bite(agent));
+				}
 			}
 			break;
+		}
 		case "Cannibalize":
-			if (this.agent.bitingAgent == null && !this.agent.disappeared)
+		{
+			Agent agent = (Agent)playfieldObject;
+			if (this.agent.bitingAgent == null)
 			{
-				this.agent.statusEffects.StartCannibalizing((Agent)playfieldObject);
-				this.agent.statusEffects.StartCoroutine(this.agent.statusEffects.Cannibalize((Agent)playfieldObject));
+				if (agent.disappeared)
+				{
+					this.CallRpcStopSpecialAbility(myAction);
+				}
+				else
+				{
+					this.agent.statusEffects.StartCannibalizing(agent);
+					this.agent.statusEffects.StartCoroutine(this.agent.statusEffects.Cannibalize(agent));
+				}
 			}
 			break;
+		}
 		case "Joke":
 			if (!this.agent.statusEffects.makingJoke)
 			{
@@ -2755,19 +2779,39 @@ public class ObjectMult : NetworkBehaviour
 			}
 			break;
 		case "Arrest":
-			if (this.agent.arrestingAgent == null && !this.agent.arrested)
+		{
+			Agent agent = (Agent)playfieldObject;
+			if (this.agent.arrestingAgent == null)
 			{
-				this.agent.statusEffects.StartArrest((Agent)playfieldObject);
-				this.agent.statusEffects.StartCoroutine(this.agent.statusEffects.Arrest());
+				if (agent.arrested || agent.gettingArrestedByAgent != null || agent.objectMult.gettingBitByAgent != null)
+				{
+					this.CallRpcStopSpecialAbility(myAction);
+				}
+				else
+				{
+					this.agent.statusEffects.StartArrest(agent);
+					this.agent.statusEffects.StartCoroutine(this.agent.statusEffects.Arrest());
+				}
 			}
 			break;
+		}
 		case "Enslave":
-			if (this.agent.arrestingAgent == null && this.agent.slaveOwners.Count == 0)
+		{
+			Agent agent = (Agent)playfieldObject;
+			if (this.agent.arrestingAgent == null && agent.slaveOwners.Count == 0)
 			{
-				this.agent.statusEffects.StartEnslave((Agent)playfieldObject);
-				this.agent.statusEffects.StartCoroutine(this.agent.statusEffects.Enslave());
+				if (agent.slaveOwners.Count != 0 || agent.gettingArrestedByAgent != null || agent.objectMult.gettingBitByAgent != null)
+				{
+					this.CallRpcStopSpecialAbility(myAction);
+				}
+				else
+				{
+					this.agent.statusEffects.StartEnslave(agent);
+					this.agent.statusEffects.StartCoroutine(this.agent.statusEffects.Enslave());
+				}
 			}
 			break;
+		}
 		case "InvisibleLimited":
 			if (!this.agent.invisible)
 			{
@@ -2807,11 +2851,14 @@ public class ObjectMult : NetworkBehaviour
 			this.SpecialAbility("WerewolfTransformBackDead", null);
 			break;
 		case "PossessStart":
+		{
+			Agent agent = (Agent)playfieldObject;
 			if (!this.agent.possessing)
 			{
-				this.agent.statusEffects.PossessStart((Agent)playfieldObject);
+				this.agent.statusEffects.PossessStart(agent);
 			}
 			break;
+		}
 		case "DepossessStart":
 			this.agent.statusEffects.DepossessStart(null, false);
 			this.SpecialAbility("Depossess", playfieldObject);
@@ -2825,8 +2872,11 @@ public class ObjectMult : NetworkBehaviour
 			this.SpecialAbility("DepossessDead", playfieldObject);
 			break;
 		case "ZombieSwitchStart":
-			this.agent.statusEffects.ZombieSwitchStart((Agent)playfieldObject);
+		{
+			Agent agent = (Agent)playfieldObject;
+			this.agent.statusEffects.ZombieSwitchStart(agent);
 			break;
+		}
 		case "SupercopTransform":
 			this.agent.statusEffects.SupercopTransform();
 			this.SpecialAbility("SupercopTransform", null);
@@ -2837,6 +2887,41 @@ public class ObjectMult : NetworkBehaviour
 				this.agent.statusEffects.SupercopTransformStart();
 			}
 			break;
+		}
+	}
+
+	[ClientRpc]
+	public void RpcStopSpecialAbility(string myAction)
+	{
+		if (!this.gc.serverPlayer && this.agent.localPlayer)
+		{
+			Debug.LogError("Stop Special Ability: " + myAction);
+			if (myAction != null)
+			{
+				if (!(myAction == "Bite"))
+				{
+					if (!(myAction == "Cannibalize"))
+					{
+						if (!(myAction == "Arrest"))
+						{
+							if (myAction == "Enslave")
+							{
+								this.agent.StartCoroutine(this.agent.ServerSaysStopOperating());
+								this.agent.SetArrestingAgent(null);
+							}
+						}
+						else
+						{
+							this.agent.StartCoroutine(this.agent.ServerSaysStopOperating());
+							this.agent.SetArrestingAgent(null);
+						}
+					}
+				}
+				else
+				{
+					this.agent.SetBitingAgent(null);
+				}
+			}
 		}
 	}
 
@@ -4858,7 +4943,10 @@ public class ObjectMult : NetworkBehaviour
 
 	public void ChangePlayerHealthBar()
 	{
-		base.StartCoroutine(this.ChangePlayerHealthBar2());
+		if (this.agent.go.activeSelf)
+		{
+			base.StartCoroutine(this.ChangePlayerHealthBar2());
+		}
 	}
 
 	private IEnumerator ChangePlayerHealthBar2()
@@ -5569,6 +5657,15 @@ public class ObjectMult : NetworkBehaviour
 		if (!this.gc.serverPlayer && !this.agent.localPlayer)
 		{
 			this.agent.statusEffects.Disappear(true);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcDisappearWarZoneSpecial()
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.agent.statusEffects.Disappear(false, true);
 		}
 	}
 
@@ -16987,6 +17084,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).RpcObjectActionExtraObjectID(reader.ReadNetworkId(), reader.ReadString(), reader.ReadNetworkId());
 	}
 
+	protected static void InvokeRpcRpcStopSpecialAbility(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcStopSpecialAbility called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcStopSpecialAbility(reader.ReadString());
+	}
+
 	protected static void InvokeRpcRpcSpecialAbility(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -17365,6 +17472,16 @@ public class ObjectMult : NetworkBehaviour
 			return;
 		}
 		((ObjectMult)obj).RpcDisappearNoDead();
+	}
+
+	protected static void InvokeRpcRpcDisappearWarZoneSpecial(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcDisappearWarZoneSpecial called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcDisappearWarZoneSpecial();
 	}
 
 	protected static void InvokeRpcRpcSetupDeath(NetworkBehaviour obj, NetworkReader reader)
@@ -18648,6 +18765,22 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcObjectActionExtraObjectID");
 	}
 
+	public void CallRpcStopSpecialAbility(string myAction)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcStopSpecialAbility called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcStopSpecialAbility);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAction);
+		this.SendRPCInternal(networkWriter, 0, "RpcStopSpecialAbility");
+	}
+
 	public void CallRpcSpecialAbility(string myAction, NetworkInstanceId affectedObjectID, string extraString)
 	{
 		if (!NetworkServer.active)
@@ -19311,6 +19444,21 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcDisappearNoDead);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		this.SendRPCInternal(networkWriter, 0, "RpcDisappearNoDead");
+	}
+
+	public void CallRpcDisappearWarZoneSpecial()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcDisappearWarZoneSpecial called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcDisappearWarZoneSpecial);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcDisappearWarZoneSpecial");
 	}
 
 	public void CallRpcSetupDeath(bool knockedOut, bool arrested, bool resurrect)
@@ -21087,6 +21235,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcObjectActionExtraFloat, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcObjectActionExtraFloat));
 		ObjectMult.kRpcRpcObjectActionExtraObjectID = -2015110992;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcObjectActionExtraObjectID, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcObjectActionExtraObjectID));
+		ObjectMult.kRpcRpcStopSpecialAbility = -53737736;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStopSpecialAbility, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStopSpecialAbility));
 		ObjectMult.kRpcRpcSpecialAbility = 1337997526;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSpecialAbility, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSpecialAbility));
 		ObjectMult.kRpcRpcItemFunction = 546026480;
@@ -21163,6 +21313,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDisappear, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDisappear));
 		ObjectMult.kRpcRpcDisappearNoDead = -1537121981;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDisappearNoDead, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDisappearNoDead));
+		ObjectMult.kRpcRpcDisappearWarZoneSpecial = 1595688163;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDisappearWarZoneSpecial, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDisappearWarZoneSpecial));
 		ObjectMult.kRpcRpcSetupDeath = 1776568092;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetupDeath, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetupDeath));
 		ObjectMult.kRpcRpcRespawnAsGhost = 806300122;

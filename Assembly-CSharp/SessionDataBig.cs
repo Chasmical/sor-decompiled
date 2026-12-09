@@ -389,6 +389,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public string multFilter;
 
+	public bool playedLogoMenuAnimation;
+
 	public bool demoAllMusic;
 
 	public SaveCharacterData[] homeBaseCustomCharacter;

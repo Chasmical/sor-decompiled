@@ -86,7 +86,7 @@ public class FireballSpitter : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		if (this.gc.levelTheme != 1)
+		if (this.gc.levelTheme != 1 && this.gc.serverPlayer)
 		{
 			base.NetworkobjectName = "FireballSpitter";
 			base.RemoveMe();

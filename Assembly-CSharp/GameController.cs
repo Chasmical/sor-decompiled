@@ -268,6 +268,8 @@ public class GameController : MonoBehaviour
 
 	public bool clientControlling;
 
+	public bool justCameFromHomeBase;
+
 	public int loadedPlayerColor;
 
 	public bool clientRestoringCharacter;
@@ -666,6 +668,8 @@ public class GameController : MonoBehaviour
 
 	public bool didWaitForRealStart;
 
+	public bool spawnedDummyAndBackupAgents;
+
 	public GameObject agentsNest;
 
 	public GameObject itemsNest;
@@ -749,6 +753,8 @@ public class GameController : MonoBehaviour
 	protected Callback<LobbyDataUpdate_t> Callback_lobbyInfo;
 
 	public bool waitingForSaveLoad;
+
+	private Agent tempPlayerAgent;
 
 	public bool awakenedObjects;
 
@@ -1073,6 +1079,8 @@ public class GameController : MonoBehaviour
 		this.agentHealthBarNest = GameObject.Find("AgentHealthBarNest");
 		this.operatingBarNest = GameObject.Find("OperatingBarNest");
 		this.playerIndicatorNest = GameObject.Find("PlayerIndicatorNest");
+		this.playfieldObjectCount = 16;
+		this.agentCount = 16;
 		if (this.debugMode)
 		{
 			this.originalLevelFeeling = this.levelFeeling;
@@ -1227,7 +1235,7 @@ public class GameController : MonoBehaviour
 						{
 							if (!this.linuxVersion)
 							{
-								goto IL_121A;
+								goto IL_122A;
 							}
 						}
 						try
@@ -1242,7 +1250,7 @@ public class GameController : MonoBehaviour
 						catch
 						{
 						}
-						IL_121A:;
+						IL_122A:;
 					}
 					catch
 					{
@@ -1557,18 +1565,26 @@ public class GameController : MonoBehaviour
 
 	public void CreateMainPlayerAgent()
 	{
-		this.playerAgent = global::UnityEngine.Object.Instantiate<GameObject>(this.spawnerMain.agentPrefab).GetComponent<Agent>();
-		this.playerAgent.name = "TempPlayerAgent";
-		this.agentList.Remove(this.playerAgent);
-		this.playfieldObjectDic.Remove(this.playerAgent.UID);
-		this.agentDic.Remove(this.playerAgent.agentID);
-		this.agentListWithBackups.Remove(this.playerAgent);
-		this.agentDicWithBackups.Remove(this.playerAgent.agentID);
-		this.playerAgent.tr = this.playerAgent.GetComponent<Transform>();
-		this.playerAgent.gameObject.SetActive(false);
-		this.playerAgent.mainGUI = this.mainGUI;
-		this.playerAgent.inventory = this.playerAgent.GetComponent<InvDatabase>();
-		this.playerAgent.worldSpaceGUI = this.worldSpaceGUI;
+		if (this.tempPlayerAgent == null)
+		{
+			this.playerAgent = global::UnityEngine.Object.Instantiate<GameObject>(this.spawnerMain.agentPrefab).GetComponent<Agent>();
+			this.playerAgent.name = "TempPlayerAgent";
+			this.tempPlayerAgent = this.playerAgent;
+			this.agentList.Remove(this.playerAgent);
+			this.playfieldObjectDic.Remove(this.playerAgent.UID);
+			this.agentDic.Remove(this.playerAgent.agentID);
+			this.agentListWithBackups.Remove(this.playerAgent);
+			this.agentDicWithBackups.Remove(this.playerAgent.agentID);
+			this.playerAgent.tr = this.playerAgent.GetComponent<Transform>();
+			this.playerAgent.gameObject.SetActive(false);
+			this.playerAgent.mainGUI = this.mainGUI;
+			this.playerAgent.inventory = this.playerAgent.GetComponent<InvDatabase>();
+			this.playerAgent.worldSpaceGUI = this.worldSpaceGUI;
+		}
+		else
+		{
+			this.playerAgent = this.tempPlayerAgent;
+		}
 	}
 
 	private IEnumerator NewStuff2()
@@ -2273,7 +2289,27 @@ public class GameController : MonoBehaviour
 			}
 			this.minimap.SetMinimapPosition();
 		}
-		this.SpawnDummyAndBackupAgents();
+		if (!this.agentPools || !this.spawnedDummyAndBackupAgents)
+		{
+			this.SpawnDummyAndBackupAgents();
+			this.spawnedDummyAndBackupAgents = true;
+		}
+		int num = 1;
+		this.dummyAgent.agentID = num++;
+		this.dummyAgent.UID = num;
+		this.backupAgent1.agentID = num++;
+		this.backupAgent1.UID = num;
+		this.backupAgent2.agentID = num++;
+		this.backupAgent2.UID = num;
+		this.backupAgent3.agentID = num++;
+		this.backupAgent3.UID = num;
+		this.backupAgent4.agentID = num++;
+		this.backupAgent4.UID = num;
+		for (int m = 0; m < 10; m++)
+		{
+			this.backupAgent0[m].agentID = num++;
+			this.backupAgent0[m].UID = num;
+		}
 		if (this.serverPlayer)
 		{
 			this.loadLevel.loadStuff();

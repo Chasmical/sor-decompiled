@@ -114,6 +114,12 @@ public class Fire : PlayfieldObject
 		this.isFire = true;
 	}
 
+	public void RecycleAwakeClient()
+	{
+		this.UID = this.gc.playfieldObjectCount++;
+		this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
+	}
+
 	private void OnEnable()
 	{
 		this.timeLeft = 10f;
@@ -496,7 +502,10 @@ public class Fire : PlayfieldObject
 		{
 			this.gc.tileInfo.CleanUpLiquid(this.tr.position, "Oil");
 		}
-		this.particles.GetComponent<ParticleSystem>().Stop();
+		if (this.particles != null)
+		{
+			this.particles.GetComponent<ParticleSystem>().Stop();
+		}
 		if (this.lightTemp != null && this.lightTemp.gameObject != null && this.lightTemp.gameObject.activeSelf)
 		{
 			this.lightTemp.LightFade();
@@ -523,7 +532,7 @@ public class Fire : PlayfieldObject
 	private IEnumerator ParticlesFaded()
 	{
 		yield return new WaitForSeconds(1f);
-		if (this.timeLeft <= 0f || this.mustDestroy)
+		if (this.timeLeft <= 0f || this.mustDestroy || !this.gc.serverPlayer)
 		{
 			base.DestroyMe();
 		}
@@ -661,7 +670,7 @@ public class Fire : PlayfieldObject
 					}
 					catch
 					{
-						Debug.LogError("Fire DestroyMe Error 1: " + this);
+						Debug.LogError(string.Concat(new object[] { "Fire DestroyMe Error 1: ", this, " - ", this.UID }));
 					}
 				}
 			}
@@ -681,7 +690,7 @@ public class Fire : PlayfieldObject
 					}
 					catch
 					{
-						Debug.LogError("Fire Spread Error 1: " + this);
+						Debug.LogError(string.Concat(new object[] { "Fire Spread Error 1: ", this, " - ", this.UID }));
 					}
 				}
 				if (this.timeLeft <= 5f && this.neverGoOut)
@@ -701,7 +710,7 @@ public class Fire : PlayfieldObject
 					}
 					catch
 					{
-						Debug.LogError("Fire DestroyMe Error 2: " + this);
+						Debug.LogError(string.Concat(new object[] { "Fire DestroyMe Error 2: ", this, " - ", this.UID }));
 					}
 				}
 				else if (this.timeToOilSpread <= 0f && !this.hasSpreadOil)
@@ -714,7 +723,7 @@ public class Fire : PlayfieldObject
 					}
 					catch
 					{
-						Debug.LogError("Fire Spread Error 2: " + this);
+						Debug.LogError(string.Concat(new object[] { "Fire Spread Error 2: ", this, " - ", this.UID }));
 					}
 				}
 			}
@@ -728,7 +737,7 @@ public class Fire : PlayfieldObject
 			}
 			catch
 			{
-				Debug.LogError("Fire DestroyMe Error 3: " + this);
+				Debug.LogError(string.Concat(new object[] { "Fire DestroyMe Error 3: ", this, " - ", this.UID }));
 			}
 		}
 		else if (!this.gc.serverPlayer && !this.destroying && this.burningObject != null)

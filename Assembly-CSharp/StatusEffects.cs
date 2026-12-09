@@ -883,7 +883,7 @@ public class StatusEffects : MonoBehaviour
 								this.agent.startingChunkReal.finalQuest.killedOnQuest[this.agent.killedByAgent.isPlayer] = true;
 							}
 						}
-						if (this.agent.isPlayer == 0 && (!this.agent.resurrect || this.agent.zombified) && !flag16 && this.agent.relationships.RelDic[this.agent.killedByAgent.UID].relType != "Aligned")
+						if (this.agent.isPlayer == 0 && (!this.agent.resurrect || this.agent.zombified) && !flag16 && this.agent.relationships.GetRel(this.agent.killedByAgent) != "Aligned")
 						{
 							if ((this.agent.killedByAgent.statusEffects.hasTrait("HatesCrepes") && this.agent.agentName == "Gangbanger") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesBlahds") && this.agent.agentName == "GangbangerB") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesGorilla") && this.agent.agentName == "Gorilla") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesScientist") && this.agent.agentName == "Scientist"))
 							{
@@ -928,7 +928,7 @@ public class StatusEffects : MonoBehaviour
 								}
 							}
 						}
-						if (this.agent.isPlayer == 0 && (!this.agent.resurrect || this.agent.zombified) && !flag16 && this.agent.relationships.RelDic[this.agent.killedByAgent.UID].relType != "Aligned")
+						if (this.agent.isPlayer == 0 && (!this.agent.resurrect || this.agent.zombified) && !flag16 && this.agent.relationships.GetRel(this.agent.killedByAgent) != "Aligned")
 						{
 							if (this.agent.knockedOut)
 							{
@@ -1347,10 +1347,15 @@ public class StatusEffects : MonoBehaviour
 
 	public void Disappear()
 	{
-		this.Disappear(false);
+		this.Disappear(false, false);
 	}
 
 	public void Disappear(bool noDead)
+	{
+		this.Disappear(noDead, false);
+	}
+
+	public void Disappear(bool noDead, bool warZoneSpecialDisappear)
 	{
 		this.agent.Say(string.Empty, true);
 		this.agent.GetComponent<Rigidbody2D>().isKinematic = true;
@@ -1382,7 +1387,7 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.fire.DestroyMe();
 		}
-		if (this.agent.warZoneAgent)
+		if (this.agent.warZoneAgent && !warZoneSpecialDisappear)
 		{
 			base.StartCoroutine(this.DestroySoon());
 		}
@@ -1477,7 +1482,7 @@ public class StatusEffects : MonoBehaviour
 				Agent agent = this.gc.agentList[i];
 				if (agent != this.agent)
 				{
-					Relationship relationship = agent.relationships.RelDic[this.agent.UID];
+					Relationship relationship = agent.relationships.GetRelationship(this.agent);
 					if (relationship.HasLOS(string.Empty))
 					{
 						relationship.sawBecomeHidden = true;
@@ -1556,7 +1561,7 @@ public class StatusEffects : MonoBehaviour
 				Agent agent = this.gc.agentList[i];
 				if (agent != this.agent)
 				{
-					Relationship relationship = agent.relationships.RelDic[this.agent.UID];
+					Relationship relationship = agent.relationships.GetRelationship(this.agent);
 					relationship.sawBecomeHidden = false;
 				}
 			}
@@ -1672,9 +1677,10 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.gc.deadAgentList.Add(this.agent);
 			}
-			if (this.gc.percentChance(1) && this.gc.serverPlayer && this.agent.isPlayer == 0 && !this.agent.objectMultExtraVars.secretWerewolf && !this.agent.inhuman && !this.agent.ghost && !this.agent.objectAgent && !this.agent.warZoneAgent && this.agent.agentName != "ShapeShifter" && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase" && !this.agent.wasPossessed)
+			if (this.gc.percentChance(1) && this.gc.serverPlayer && this.agent.isPlayer == 0 && !this.agent.objectMultExtraVars.secretWerewolf && !this.agent.inhuman && !this.agent.ghost && !this.agent.objectAgent && !this.agent.warZoneAgent && this.agent.agentName != "ShapeShifter" && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase" && !this.agent.wasPossessed && !this.gc.loadLevel.shapeshifterSpawned)
 			{
 				Agent agent = this.gc.spawnerMain.SpawnAgent(this.agent.tr.position, this.agent, "ShapeShifter", "SecretShapeshifter", this.agent);
+				this.gc.loadLevel.shapeshifterSpawned = true;
 			}
 		}
 		if (this.agent.resurrect && this.agent.zombified && this.agent.agentName != "Zombie")
@@ -2018,7 +2024,7 @@ public class StatusEffects : MonoBehaviour
 					Agent agent4 = activeBrainAgentList[num3];
 					if (agent4 != justHitByAgent && !agent4.dead)
 					{
-						Relationship relationship = agent4.relationships.RelDic[justHitByAgent.UID];
+						Relationship relationship = agent4.relationships.GetRelationship(justHitByAgent);
 						if ((((agent4.movement.HasLOSObject360(justHitByAgent) || (agent4.gang == this.agent.gang && this.agent.gang != 0)) && relationship.relTypeCode != relStatus.Aligned && relationship.relTypeCode != relStatus.Loyal && !justHitByAgent.invisible && agent4.isPlayer == 0 && !agent4.isBigQuestObject && !agent4.ghost && !agent4.objectAgent && !agent4.zombified && !agent4.inhuman && !agent4.objectMultExtra.hidden && !agent4.dead && this.agent.deathMethod != "Tranquilized") || (agent4.gang == this.agent.gang && this.agent.gang != 0 && relationship.relTypeCode == relStatus.Hostile && !agent4.dead && this.agent.deathMethod != "Tranquilized")) && !agent4.QuestInvolvementFull())
 						{
 							agent4.objectMultExtraVars.NetworkassassinTargetExtra = true;
@@ -3062,7 +3068,7 @@ public class StatusEffects : MonoBehaviour
 
 	public string GiveRandomStatusEffect()
 	{
-		string text = this.gc.Choose<string>("Poisoned", "Slow", new string[] { "Fast", "Strength", "Weak", "Paralyzed", "Accurate", "RenerateHealth", "DecreaseAllStats", "Confused" });
+		string text = this.gc.Choose<string>("Poisoned", "Slow", new string[] { "Fast", "Strength", "Weak", "Paralyzed", "Accurate", "RenerateHealth", "Confused" });
 		this.AddStatusEffect(text);
 		return text;
 	}
@@ -3071,19 +3077,19 @@ public class StatusEffects : MonoBehaviour
 	{
 		return this.gc.Choose<string>("Poisoned", "Slow", new string[]
 		{
-			"Weak", "DecreaseAllStats", "Confused", "Shrunk", "Fast", "Strength", "Accurate", "RegenerateHealth", "AlwaysCrit", "Giant",
-			"Invincible", "Invisible", "Resurrection"
+			"Weak", "Confused", "Shrunk", "Fast", "Strength", "Accurate", "RegenerateHealth", "AlwaysCrit", "Giant", "Invincible",
+			"Invisible", "Resurrection"
 		});
 	}
 
 	public string ChooseRandomBadStatusEffect()
 	{
-		return this.gc.Choose<string>("Poisoned", "Slow", new string[] { "Paralyzed", "Acid", "Weak", "DecreaseAllStats", "Confused" });
+		return this.gc.Choose<string>("Poisoned", "Slow", new string[] { "Paralyzed", "Acid", "Weak", "Confused" });
 	}
 
 	public string ChooseRandomDartStatusEffect()
 	{
-		return this.gc.Choose<string>("Poisoned", "Slow", new string[] { "Acid", "Weak", "DecreaseAllStats", "Confused" });
+		return this.gc.Choose<string>("Poisoned", "Slow", new string[] { "Acid", "Weak", "Confused" });
 	}
 
 	public string ChooseRandomDrugDealerStatusEffect()
@@ -3474,6 +3480,7 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "DecreaseAllStats":
 				this.AddictCheck();
+				flag = false;
 				break;
 			case "Dizzy":
 				flag4 = true;
@@ -3513,6 +3520,7 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "IncreaseAllStats":
 				this.AddictCheck();
+				flag = false;
 				break;
 			case "Invincible":
 				this.AddictCheck();
@@ -4290,7 +4298,7 @@ public class StatusEffects : MonoBehaviour
 					Agent agent2 = this.gc.agentList[j];
 					if (agent2 != this.agent)
 					{
-						Relationship relationship = this.agent.relationships.RelDic[agent2.UID];
+						Relationship relationship = this.agent.relationships.GetRelationship(agent2);
 						relationship.relBeforeRage = relationship.relType;
 						relationship.relBeforeRageCode = relationship.relTypeCode;
 						relationship.relHateBeforeRage = relationship.relHate;
@@ -4298,8 +4306,8 @@ public class StatusEffects : MonoBehaviour
 						this.agent.relationships.SetRelHate(agent2, 5);
 						string rel = agent2.relationships.GetRel(this.agent);
 						relStatus relCode = agent2.relationships.GetRelCode(this.agent);
-						agent2.relationships.RelDic[this.agent.UID].relBeforeRageOtherAgent = rel;
-						agent2.relationships.RelDic[this.agent.UID].relBeforeRageOtherAgentCode = relCode;
+						agent2.relationships.GetRelationship(this.agent).relBeforeRageOtherAgent = rel;
+						agent2.relationships.GetRelationship(this.agent).relBeforeRageOtherAgentCode = relCode;
 						if ((rel == "Aligned" || rel == "Submissive") && agent2.isPlayer == 0)
 						{
 							agent2.relationships.SetRel(this.agent, "Friendly");
@@ -4694,8 +4702,8 @@ public class StatusEffects : MonoBehaviour
 					Agent agent = this.gc.agentList[i];
 					if (agent != this.agent)
 					{
-						Relationship relationship = this.agent.relationships.RelDic[agent.UID];
-						Relationship relationship2 = agent.relationships.RelDic[this.agent.UID];
+						Relationship relationship = this.agent.relationships.GetRelationship(agent);
+						Relationship relationship2 = agent.relationships.GetRelationship(this.agent);
 						if (relationship2.canBeSetBack)
 						{
 							this.agent.relationships.SetRel(agent, relationship.relBeforeRage);
@@ -5403,7 +5411,7 @@ public class StatusEffects : MonoBehaviour
 				Agent agent = this.gc.agentList[i];
 				if (agent != this.agent)
 				{
-					Relationship relationship = agent.relationships.RelDic[this.agent.UID];
+					Relationship relationship = agent.relationships.GetRelationship(this.agent);
 					if (relationship.HasLOS(string.Empty) && (relationship.relType == "Hateful" || (relationship.relType == "Annoyed" && agent.mostRecentGoal == "Follow")))
 					{
 						relationship.sawUnderBox = true;
@@ -5516,7 +5524,7 @@ public class StatusEffects : MonoBehaviour
 			Agent agent = this.gc.agentList[i];
 			if (agent != this.agent && !agent.dead)
 			{
-				Relationship relationship = agent.relationships.RelDic[this.agent.UID];
+				Relationship relationship = agent.relationships.GetRelationship(this.agent);
 				if (relationship.HasLOS(string.Empty) && relationship.relType != "Aligned" && relationship.relType != "Loyal" && agent.employer != this.agent)
 				{
 					flag = false;
@@ -5840,13 +5848,13 @@ public class StatusEffects : MonoBehaviour
 						string rel = agent.relationships.GetRel(this.agent);
 						if (rel == "Neutral" || rel == "Friendly")
 						{
-							if (agent.relationships.RelDic[this.agent.UID].hasLOS)
+							if (agent.relationships.GetRelationship(this.agent).hasLOS)
 							{
 								agent.sawBiteList.Add(myBitingAgent);
 								agent.relationships.SetStrikes(this.agent, 2);
 							}
 						}
-						else if (rel == "Annoyed" && agent.relationships.RelDic[this.agent.UID].hasLOS)
+						else if (rel == "Annoyed" && agent.relationships.GetRelationship(this.agent).hasLOS)
 						{
 							agent.sawBiteList.Add(myBitingAgent);
 							agent.relationships.SetRelHate(this.agent, 5);
@@ -5991,13 +5999,13 @@ public class StatusEffects : MonoBehaviour
 						string rel = agent.relationships.GetRel(this.agent);
 						if (rel == "Neutral" || rel == "Friendly")
 						{
-							if (agent.relationships.RelDic[this.agent.UID].hasLOS)
+							if (agent.relationships.GetRelationship(this.agent).hasLOS)
 							{
 								agent.sawBiteList.Add(myBitingAgent);
 								agent.relationships.SetStrikes(this.agent, 2);
 							}
 						}
-						else if (rel == "Annoyed" && agent.relationships.RelDic[this.agent.UID].hasLOS)
+						else if (rel == "Annoyed" && agent.relationships.GetRelationship(this.agent).hasLOS)
 						{
 							agent.sawBiteList.Add(myBitingAgent);
 							agent.relationships.SetRelHate(this.agent, 5);
@@ -6105,7 +6113,7 @@ public class StatusEffects : MonoBehaviour
 				}
 				if (flag)
 				{
-					Relationship relationship = agent3.relationships.RelDic[this.agent.UID];
+					Relationship relationship = agent3.relationships.GetRelationship(this.agent);
 					if (!(relationship.relType == "Hateful"))
 					{
 						if (relationship.toldJoke == 0)
@@ -6324,7 +6332,7 @@ public class StatusEffects : MonoBehaviour
 			{
 				string rel = agent.relationships.GetRel(chosenAgent);
 				string rel2 = agent.relationships.GetRel(this.agent);
-				if (rel2 == "Hateful" && agent.relationships.RelDic[this.agent.UID].hasLOS)
+				if (rel2 == "Hateful" && agent.relationships.GetRelationship(this.agent).hasLOS)
 				{
 					this.haters.Add(agent);
 				}
@@ -6332,14 +6340,14 @@ public class StatusEffects : MonoBehaviour
 				{
 					if (rel2 == "Neutral")
 					{
-						if (agent.relationships.RelDic[this.agent.UID].hasLOS && !agent.zombified && !agent.objectMultExtra.hidden)
+						if (agent.relationships.GetRelationship(this.agent).hasLOS && !agent.zombified && !agent.objectMultExtra.hidden)
 						{
 							agent.relationships.SetRel(this.agent, "Annoyed");
 							agent.relationships.SetStrikes(this.agent, 2);
 							this.annoyeders.Add(agent);
 						}
 					}
-					else if (rel2 == "Annoyed" && agent.relationships.RelDic[this.agent.UID].hasLOS)
+					else if (rel2 == "Annoyed" && agent.relationships.GetRelationship(this.agent).hasLOS)
 					{
 						this.annoyeders.Add(agent);
 					}
@@ -6347,7 +6355,7 @@ public class StatusEffects : MonoBehaviour
 				if (rel == "Aligned" && agent != this.agent)
 				{
 					string rel3 = agent.relationships.GetRel(this.agent);
-					if (rel3 != "Aligned" && agent.relationships.RelDic[this.agent.UID].hasLOS)
+					if (rel3 != "Aligned" && agent.relationships.GetRelationship(this.agent).hasLOS)
 					{
 						this.haters.Add(agent);
 					}
@@ -6355,7 +6363,7 @@ public class StatusEffects : MonoBehaviour
 				if (rel == "Loyal" && agent != this.agent)
 				{
 					string rel4 = agent.relationships.GetRel(this.agent);
-					if (rel4 != "Aligned" && rel4 != "Loyal" && agent.relationships.RelDic[this.agent.UID].hasLOS)
+					if (rel4 != "Aligned" && rel4 != "Loyal" && agent.relationships.GetRelationship(this.agent).hasLOS)
 					{
 						this.haters.Add(agent);
 					}
@@ -6537,7 +6545,10 @@ public class StatusEffects : MonoBehaviour
 		{
 		}
 		chosenAgent.possessingAndDestroying = true;
-		chosenAgent.DestroyMe();
+		if (this.gc.serverPlayer)
+		{
+			chosenAgent.DestroyMe();
+		}
 		if (flag)
 		{
 			this.agent.mainGUI.invInterface.justPressedAttackOnInterface = true;
@@ -6623,11 +6634,11 @@ public class StatusEffects : MonoBehaviour
 			if (Vector2.Distance(agent.tr.position, this.agent.tr.position) < agent.LOSRange / this.agent.hardToSeeFromDistance && agent != this.agent)
 			{
 				string rel = agent.relationships.GetRel(this.agent);
-				if (rel == "Hateful" && agent.relationships.RelDic[this.agent.UID].hasLOS)
+				if (rel == "Hateful" && agent.relationships.GetRelationship(this.agent).hasLOS)
 				{
 					this.haters.Add(agent);
 				}
-				if (rel == "Annoyed" && agent.relationships.RelDic[this.agent.UID].hasLOS)
+				if (rel == "Annoyed" && agent.relationships.GetRelationship(this.agent).hasLOS)
 				{
 					this.annoyeders.Add(agent);
 				}
@@ -7001,9 +7012,9 @@ public class StatusEffects : MonoBehaviour
 		{
 			for (int num2 = 0; num2 < this.gc.playerAgentList.Count; num2++)
 			{
-				this.gc.playerAgentList[num2].relationships.RelDic[agent.UID].SetRelType("Hateful");
+				this.gc.playerAgentList[num2].relationships.GetRelationship(agent).SetRelType("Hateful");
 				this.gc.playerAgentList[num2].relationships.AddRelHate(agent, 5);
-				agent.relationships.RelDic[this.gc.playerAgentList[num2].UID].SetRelType("Hateful");
+				agent.relationships.GetRelationship(this.gc.playerAgentList[num2]).SetRelType("Hateful");
 				agent.relationships.AddRelHate(this.gc.playerAgentList[num2], 5);
 			}
 		}
@@ -7075,12 +7086,12 @@ public class StatusEffects : MonoBehaviour
 				string rel = agent.relationships.GetRel(this.agent);
 				if (rel == "Hateful")
 				{
-					if (agent.relationships.RelDic[this.agent.UID].hasLOS)
+					if (agent.relationships.GetRelationship(this.agent).hasLOS)
 					{
 						this.haters.Add(agent);
 					}
 				}
-				else if (rel == "Annoyed" && agent.relationships.RelDic[this.agent.UID].hasLOS)
+				else if (rel == "Annoyed" && agent.relationships.GetRelationship(this.agent).hasLOS)
 				{
 					this.annoyeders.Add(agent);
 				}
@@ -7317,11 +7328,11 @@ public class StatusEffects : MonoBehaviour
 			if (Vector2.Distance(agent.tr.position, this.agent.tr.position) < agent.LOSRange / this.agent.hardToSeeFromDistance && agent != this.agent)
 			{
 				string rel = agent.relationships.GetRel(this.agent);
-				if (rel == "Hateful" && agent.relationships.RelDic[this.agent.UID].hasLOS)
+				if (rel == "Hateful" && agent.relationships.GetRelationship(this.agent).hasLOS)
 				{
 					this.haters.Add(agent);
 				}
-				if (rel == "Annoyed" && agent.relationships.RelDic[this.agent.UID].hasLOS)
+				if (rel == "Annoyed" && agent.relationships.GetRelationship(this.agent).hasLOS)
 				{
 					this.annoyeders.Add(agent);
 				}
@@ -7830,8 +7841,8 @@ public class StatusEffects : MonoBehaviour
 		if (this.gc.serverPlayer)
 		{
 			this.agent.inventory.CopyAllFromOtherAgent(chosenAgent);
+			chosenAgent.DestroyMe();
 		}
-		chosenAgent.DestroyMe();
 		if (flag)
 		{
 			this.agent.mainGUI.invInterface.justPressedAttackOnInterface = true;
@@ -8368,7 +8379,7 @@ public class StatusEffects : MonoBehaviour
 								Agent agent6 = this.gc.agentList[i];
 								if (agent6 != this.agent && !agent6.dead)
 								{
-									Relationship relationship = agent6.relationships.RelDic[this.agent.UID];
+									Relationship relationship = agent6.relationships.GetRelationship(this.agent);
 									if (relationship.HasLOS(string.Empty) && relationship.relType != "Aligned" && relationship.relType != "Loyal" && agent6.employer != this.agent)
 									{
 										this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
@@ -8683,7 +8694,6 @@ public class StatusEffects : MonoBehaviour
 							if (this.gc.serverPlayer)
 							{
 								this.PossessStart(agent5);
-								this.agent.objectMult.SpecialAbility("Possess", agent5, agent5.agentName);
 							}
 							else
 							{

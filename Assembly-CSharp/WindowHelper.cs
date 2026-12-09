@@ -6,7 +6,7 @@ public class WindowHelper : ObjectReal
 {
 	public Window window;
 
-	protected override void Start()
+	public void SetVars()
 	{
 		base.Start();
 		this.notRealObject = true;
@@ -19,6 +19,22 @@ public class WindowHelper : ObjectReal
 		this.dontRecycleOrDestroy = true;
 		base.GetComponent<BoxCollider2D>().size = new Vector2(0.64f, 0.64f);
 		this.objectSprite.GetComponent<BoxCollider2D>().size = new Vector2(0.4f, 0.52f);
+	}
+
+	public override void RevertAllVars()
+	{
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	private void UNetVersion()

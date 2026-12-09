@@ -37,7 +37,7 @@ namespace Google2u
 			"Weak", "StrongLunge", "SuperchargeHealth", "TechExpert", "NoTechSkill", "TheLaw", "TouchDamage", "Tranquilized", "Loud", "Confused",
 			"MoreKnockingThroughWalls", "StrongFists", "StartWithFollowers", "NoOwnCheckOnBreak", "GenericAgentsAligned", "LongLunge", "HardToShoot", "DontHitAligned", "Lunge", "WerewolfLunge",
 			"Charge", "Bite", "Cocktail", "DrinkMixer", "PortableSellOMatic", "Joke", "InvisibleLimitedItem", "ServeDrinks", "ArtOfTheDeal", "Possess",
-			"Depossessor", "Diminutive", "Naked", "Toss", "Handcuffs", "AboveTheLaw", "BloodRestoresHealth", "Ghost", "GhostBlaster", "Suspicious",
+			"Depossessor", "Diminutive", "Naked_Old", "Toss", "Handcuffs", "AboveTheLaw", "BloodRestoresHealth", "Ghost", "GhostBlaster", "Suspicious",
 			"LevelFeelingKiller1", "LevelFeelingKiller2", "LevelFeelingRiot1", "LevelFeelingRiot2", "LevelFeelingHarmAtIntervals1", "LevelFeelingHarmAtIntervals2", "LevelFeelingDropBombs1", "LevelFeelingDropBombs2", "LevelFeelingFindBombs1", "LevelFeelingFindBombs2",
 			"LevelFeelingMines1", "LevelFeelingMines2", "LevelFeelingZombies1", "LevelFeelingZombies2", "LevelFeelingGiants1", "LevelFeelingGiants2", "LevelFeelingWarZone1", "LevelFeelingWarZone2", "LevelFeelingLockdown1", "LevelFeelingLockdown2",
 			"LevelFeelingAliens1", "LevelFeelingAliens2", "LevelFeelingHaunted1", "LevelFeelingHaunted2", "LevelFeelingPowerOutage1", "LevelFeelingPowerOutage2", "LevelFeelingFumigation1", "LevelFeelingFumigation2", "LevelFeelingTraps1", "LevelFeelingTraps2",
@@ -55,8 +55,8 @@ namespace Google2u
 			"Businessman_Chinese", "PoliceBaton_Chinese", "Cocaine_Chinese", "Steroids_Chinese", "IdentifyWand_Chinese", "Cannibalize_Chinese", "Enslave_Chinese", "ZombieSpit_Chinese", "Zombify_Chinese", "Addict_Chinese",
 			"Withdrawal_Chinese", "Nicotine_Chinese", "AboveTheLaw_Chinese", "SlaveHelmetRemote_Chinese", "LevelFeelingZombies1_Chinese", "LevelFeelingZombies2_Chinese", "FeelingGood_Chinese", "CanBorrowMoney_Chinese", "Handcuffs_Chinese", "TheLaw_Chinese",
 			"SlaveHelmet_Chinese", "HonorAmongThieves", "NiceSmelling", "LevelFeelingOoze1", "LevelFeelingOoze2", "LevelFeelingOoze_Desc", "LevelFeelingBounty1", "LevelFeelingBounty2", "LevelFeelingBounty_Desc", "LevelFeelingStatusEffectChange1",
-			"LevelFeelingStatusEffectChange2", "LevelFeelingStatusEffectChange_Desc", "WerewolfAwareness", "MayorHat", "MayorBadge", "Euphoric", "ResearchGun", "GoodTrader2", "HotFud", "FeelingLucky",
-			"FeelingUnlucky", "ResistBulletsTrait", "MayorEvidence", "ggfhhgfhgvb", "ttretfg", "tgvgbn"
+			"LevelFeelingStatusEffectChange2", "LevelFeelingStatusEffectChange_Desc", "Naked", "WerewolfAwareness", "MayorHat", "MayorBadge", "Euphoric", "ResearchGun", "GoodTrader2", "HotFud",
+			"FeelingLucky", "FeelingUnlucky", "ResistBulletsTrait", "MayorEvidence", "ggfhhgfhgvb", "ttretfg", "tgvgbn"
 		};
 
 		public List<DescriptionNameDBRow> Rows = new List<DescriptionNameDBRow>();
@@ -421,7 +421,7 @@ namespace Google2u
 			Possess,
 			Depossessor,
 			Diminutive,
-			Naked,
+			Naked_Old,
 			Toss,
 			Handcuffs,
 			AboveTheLaw,
@@ -601,6 +601,7 @@ namespace Google2u
 			LevelFeelingStatusEffectChange1,
 			LevelFeelingStatusEffectChange2,
 			LevelFeelingStatusEffectChange_Desc,
+			Naked,
 			WerewolfAwareness,
 			MayorHat,
 			MayorBadge,

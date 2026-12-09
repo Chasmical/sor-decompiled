@@ -33,6 +33,8 @@ public class AgentHealthBar : MonoBehaviour
 
 	public float defaultActiveTime;
 
+	public bool hasSetParent;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -47,8 +49,12 @@ public class AgentHealthBar : MonoBehaviour
 		this.curScale = 0.72f;
 	}
 
-	private void Start()
+	public void SetupStuff()
 	{
+		this.activeTime = 0f;
+		this.isActive = false;
+		this.dTr.localScale = Vector3.one;
+		this.canvasGroup.alpha = 0f;
 		if (this.agent.npcFromPreviousLevel > 0 || this.agent.formerPossessor != null)
 		{
 			this.ChangeHealth();
@@ -133,6 +139,15 @@ public class AgentHealthBar : MonoBehaviour
 			}
 			this.agent.agentHealthBarIsActive = this.isActive;
 		}
+	}
+
+	public void DestroyMe()
+	{
+		if (this.agent != null)
+		{
+			this.agent.agentHealthBar = null;
+		}
+		base.gameObject.Recycle();
 	}
 
 	public void LateUpdateAgentHealthBar()

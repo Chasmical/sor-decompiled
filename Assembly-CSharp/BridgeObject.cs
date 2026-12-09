@@ -16,6 +16,7 @@ public class BridgeObject : ObjectReal
 	public void SetVars()
 	{
 		this.notRealObject = true;
+		this.mustDestroyNotRecycle = true;
 	}
 
 	public override void RevertAllVars()

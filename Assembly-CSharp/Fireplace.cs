@@ -41,7 +41,7 @@ public class Fireplace : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		if (this.direction != "S")
+		if (this.direction != "S" && this.gc.serverPlayer)
 		{
 			base.RemoveMe();
 		}

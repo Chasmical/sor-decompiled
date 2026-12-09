@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 [Serializable]
 public class TileData
@@ -119,4 +120,10 @@ public class TileData
 	public bool groundFire;
 
 	public int lockdownZone;
+
+	public Vector2 wallSize;
+
+	public Vector2 wallOffset;
+
+	public BoxCollider2D wallCollider;
 }

@@ -159,7 +159,7 @@ public class Melee : PlayfieldObject
 		this.specialLunge = false;
 		this.attackAnimPlaying = false;
 		this.refreshWeapon = false;
-		this.HideMelee();
+		this.meleeHitbox.SetDisabled();
 		this.agent.agentHitboxScript.heldItem.GetComponent<Renderer>().enabled = false;
 		this.agent.agentHitboxScript.heldItem2.GetComponent<Renderer>().enabled = false;
 	}

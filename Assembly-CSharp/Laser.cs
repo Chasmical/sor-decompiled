@@ -196,6 +196,8 @@ public class Laser : ObjectReal
 	{
 		this.spr.color = this.laserColor;
 		this.lightSprite.Color = this.laserColor;
+		this.lightSprite.mustForceUpdate = true;
+		this.lightSprite.gameObject.SetActive(true);
 		Color color = this.spr.color;
 		color.a = 0.6f;
 		this.spr.color = color;

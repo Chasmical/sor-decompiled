@@ -85,7 +85,7 @@ public class Movement : MonoBehaviour
 		this.rb = base.GetComponent<Rigidbody2D>();
 		this.tr = base.transform;
 		this.myCircleCollider = base.GetComponent<CircleCollider2D>();
-		this.hitsAlloc = new RaycastHit2D[100];
+		this.hitsAlloc = new RaycastHit2D[15];
 		this.playfieldObject = base.GetComponent<PlayfieldObject>();
 		this.agent = base.GetComponent<Agent>();
 		if (this.agent != null)
@@ -543,7 +543,7 @@ public class Movement : MonoBehaviour
 			for (int l = 0; l < objectRealList.Count; l++)
 			{
 				ObjectReal objectReal = objectRealList[l];
-				if ((objectReal.destroyForQuest != null || objectReal.attractAutoAim) && this.isAgent && objectReal != null)
+				if ((objectReal.destroyForQuest != null || objectReal.attractAutoAim) && this.isAgent && (!flag || !objectReal.dontAttractMelee))
 				{
 					float num8 = Vector2.Distance(this.agent.tr.position, objectReal.tr.position);
 					if (num8 < 13.44f)

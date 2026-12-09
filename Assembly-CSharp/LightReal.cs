@@ -47,6 +47,8 @@ public class LightReal : MonoBehaviour
 
 	public float curPosY;
 
+	public bool agentLight;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -59,7 +61,6 @@ public class LightReal : MonoBehaviour
 		this.myLight = base.GetComponent<Light>();
 		this.myMeshRenderer = base.GetComponent<MeshRenderer>();
 		this.lightRealID = this.gc.lightRealCount++;
-		this.gc.lightRealsList.Add(this);
 		try
 		{
 			this.fancyLight = this.tr.GetComponentInChildren<LightSprite>();
@@ -85,6 +86,10 @@ public class LightReal : MonoBehaviour
 		else if (this.lightSize != -1)
 		{
 			this.tr.localScale = new Vector3((float)(this.lightSize * 6), (float)(this.lightSize * 6), 1f);
+		}
+		if (!this.agentLight)
+		{
+			this.gc.lightRealsList.Add(this);
 		}
 	}
 

@@ -933,20 +933,17 @@ public class QuestMarker : NetworkBehaviour
 
 	private void OnDisable()
 	{
-		if (this.gc.serverPlayer)
+		if (this.questMarkerSmall != null)
 		{
-			if (this.questMarkerSmall != null)
-			{
-				global::UnityEngine.Object.Destroy(this.questMarkerSmall.gameObject);
-			}
-			if (this.questMarkerSmall2 != null)
-			{
-				global::UnityEngine.Object.Destroy(this.questMarkerSmall2.gameObject);
-			}
-			if (this.questMarkerText != null)
-			{
-				global::UnityEngine.Object.Destroy(this.questMarkerText.gameObject);
-			}
+			global::UnityEngine.Object.Destroy(this.questMarkerSmall.gameObject);
+		}
+		if (this.questMarkerSmall2 != null)
+		{
+			global::UnityEngine.Object.Destroy(this.questMarkerSmall2.gameObject);
+		}
+		if (this.questMarkerText != null)
+		{
+			global::UnityEngine.Object.Destroy(this.questMarkerText.gameObject);
 		}
 	}
 

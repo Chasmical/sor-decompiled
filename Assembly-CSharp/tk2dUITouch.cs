@@ -1,8 +1,6 @@
 ﻿using System;
-using System.Runtime.InteropServices;
 using UnityEngine;
 
-[StructLayout(LayoutKind.Sequential, Size = 1)]
 public struct tk2dUITouch
 {
 	public const int MOUSE_POINTER_FINGER_ID = 9999;

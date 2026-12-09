@@ -206,6 +206,68 @@ namespace Rewired.Utils
 			return IntPtr.Zero;
 		}
 
+		public void GetSpecialControllerInformation(int id, int padIndex, object controllerInformation)
+		{
+		}
+
+		public Vector3 PS4Input_SpecialGetLastAcceleration(int id)
+		{
+			return Vector3.zero;
+		}
+
+		public Vector3 PS4Input_SpecialGetLastGyro(int id)
+		{
+			return Vector3.zero;
+		}
+
+		public Vector4 PS4Input_SpecialGetLastOrientation(int id)
+		{
+			return Vector4.zero;
+		}
+
+		public int PS4Input_SpecialGetUsersHandles(int maxNumberControllers, int[] handles)
+		{
+			return 0;
+		}
+
+		public int PS4Input_SpecialGetUsersHandles2(int maxNumberControllers, int[] handles)
+		{
+			return 0;
+		}
+
+		public bool PS4Input_SpecialIsConnected(int id)
+		{
+			return false;
+		}
+
+		public void PS4Input_SpecialResetLightSphere(int id)
+		{
+		}
+
+		public void PS4Input_SpecialResetOrientation(int id)
+		{
+		}
+
+		public void PS4Input_SpecialSetAngularVelocityDeadbandState(int id, bool bEnable)
+		{
+		}
+
+		public void PS4Input_SpecialSetLightSphere(int id, int red, int green, int blue)
+		{
+		}
+
+		public void PS4Input_SpecialSetMotionSensorState(int id, bool bEnable)
+		{
+		}
+
+		public void PS4Input_SpecialSetTiltCorrectionState(int id, bool bEnable)
+		{
+		}
+
+		public void PS4Input_SpecialSetVibration(int id, int largeMotor, int smallMotor)
+		{
+		}
+
 		public void GetDeviceVIDPIDs(out List<int> vids, out List<int> pids)
 		{
 			vids = new List<int>();

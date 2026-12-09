@@ -133,7 +133,7 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 				}
 				for (int n = 0; n < this.currentAgents.Count; n++)
 				{
-					if (!list4.Contains(this.currentAgentIDs[n]) && this.currentAgents[n] != null && this.gc.agentList[n].playerColor == 0)
+					if (!list4.Contains(this.currentAgentIDs[n]) && this.currentAgents[n] != null && this.currentAgents[n].playerColor == 0)
 					{
 						NetworkVisibility networkVisibility4 = this.currentAgents[n].networkVisibility;
 						if (networkVisibility4 != null && base.connectionToClient != null && !networkVisibility4.isPlayer)

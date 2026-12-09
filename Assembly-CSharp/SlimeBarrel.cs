@@ -14,6 +14,7 @@ public class SlimeBarrel : ObjectReal
 		this.customShadow = true;
 		this.aimAtObject = true;
 		this.attractAutoAim = true;
+		this.dontAttractMelee = true;
 		this.breakForAthleteQuest = true;
 	}
 

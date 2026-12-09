@@ -167,6 +167,10 @@ public class Item : PlayfieldObject
 
 	public int timeInWall;
 
+	public bool destroySafeguard;
+
+	public bool destroyingFromClient;
+
 	private int oldLightAlpha;
 
 	private bool cantExitWater;
@@ -241,6 +245,44 @@ public class Item : PlayfieldObject
 			this.objectSprite.GetComponent<Rigidbody2D>().simulated = false;
 			this.objectSprite.GetComponent<Rigidbody2D>().isKinematic = false;
 		}
+	}
+
+	public void RecycleAwakeClient()
+	{
+		this.UID = this.gc.playfieldObjectCount++;
+		this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
+		this.isItem = true;
+		this.itemCollider.enabled = false;
+		this.animator.enabled = false;
+		this.destroyingFromClient = false;
+		this.tr.parent = this.gc.spawnerMain.itemTransform;
+		base.name = string.Concat(new object[] { this.itemName, " (", this.UID, ")" });
+		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
+		if (tileData.water)
+		{
+			this.animator.enabled = true;
+			this.animator.Play("ItemFloat", 0, global::UnityEngine.Random.Range(0f, 1f));
+		}
+		else
+		{
+			this.animator.Play("ItemStop", -1, 0f);
+		}
+		CircleCollider2D component = base.GetComponent<CircleCollider2D>();
+		CircleCollider2D component2 = this.spr.GetComponent<CircleCollider2D>();
+		string colliderSize = this.invItem.colliderSize;
+		if (colliderSize != null)
+		{
+			if (colliderSize == "Big")
+			{
+				goto IL_019B;
+			}
+		}
+		component.radius = 0.16f;
+		component.offset = new Vector2(0f, 0f);
+		component2.radius = 0.32f;
+		component2.offset = new Vector2(0f, 0f);
+		IL_019B:
+		this.FakeStart();
 	}
 
 	public override void Interact(Agent agent)
@@ -343,6 +385,7 @@ public class Item : PlayfieldObject
 			}
 		}
 		this.curPosition = this.tr.position;
+		this.destroySafeguard = false;
 		if (this.gc.serverPlayer)
 		{
 			try
@@ -426,6 +469,7 @@ public class Item : PlayfieldObject
 			this.turnedIntoWreckage2 = false;
 			this.canCleanUp = false;
 			this.timeInWall = 0;
+			this.destroyingFromClient = false;
 		}
 		else if (!this.gc.activePooling)
 		{
@@ -603,11 +647,12 @@ public class Item : PlayfieldObject
 				{
 					base.StartCoroutine(this.DetermineIfOnList());
 				}
+				MeshRenderer component = this.itemImageReal.GetComponent<MeshRenderer>();
 				if (!base.RogueVisionCheck())
 				{
 					this.rogueVisionSeen = false;
 					this.rogueVisionInvisible = true;
-					this.itemImageReal.GetComponent<MeshRenderer>().enabled = false;
+					component.enabled = false;
 					this.shadowTr.GetComponent<MeshRenderer>().enabled = false;
 					if (this.lightTemp != null)
 					{
@@ -617,6 +662,10 @@ public class Item : PlayfieldObject
 					{
 						this.lightReal.gameObject.SetActive(false);
 					}
+				}
+				else if (!component.enabled)
+				{
+					component.enabled = true;
 				}
 			}
 		}
@@ -1338,7 +1387,6 @@ public class Item : PlayfieldObject
 				explosion5.agent = this.owner;
 				explosion5.realSource = this;
 				this.DestroyMeFromClient();
-				this.DestroyMe();
 				return true;
 			}
 		}
@@ -1447,15 +1495,25 @@ public class Item : PlayfieldObject
 		{
 			Debug.Log("CmdDestroyItemFromClient " + this);
 			this.gc.playerAgent.objectMult.CallCmdDestroyItemFromClient(this.objectNetID);
+			this.destroyingFromClient = true;
+			this.go.SetActive(false);
 		}
-		this.DestroyMe();
+		else
+		{
+			this.DestroyMe();
+		}
 	}
 
 	public override void DestroyMe()
 	{
 		this.rb.velocity = Vector2.zero;
-		if (this.go.activeSelf)
+		if ((this.go.activeSelf || this.destroyingFromClient) && !this.destroySafeguard)
 		{
+			if (this.destroyingFromClient)
+			{
+				this.go.SetActive(true);
+			}
+			this.destroySafeguard = true;
 			base.StartCoroutine("DestroyMe2");
 		}
 	}
@@ -1471,7 +1529,7 @@ public class Item : PlayfieldObject
 			this.stateIndicator.StateIndicatorOff();
 		}
 		this.itemHitbox.transform.localScale = Vector3.one;
-		if (!this.pickingUp && !this.fellInHole && !base.CompareTag("Wreckage") && this.itemName != "FactoryObject" && (this.gc.serverPlayer || this.cantPickUp))
+		if (!this.pickingUp && !this.fellInHole && this.gc.serverPlayer && !base.CompareTag("Wreckage") && this.itemName != "FactoryObject" && (this.gc.serverPlayer || this.cantPickUp))
 		{
 			this.objectSprite.Flash();
 			yield return new WaitForSeconds(0.05f);
@@ -1585,6 +1643,10 @@ public class Item : PlayfieldObject
 		}
 		this.NetworkflashingRepeatedly = false;
 		this.Networkdangerous = false;
+		if (this.movement != null)
+		{
+			this.movement.SetPhysics("Normal");
+		}
 		base.DestroyMe();
 		yield break;
 	}

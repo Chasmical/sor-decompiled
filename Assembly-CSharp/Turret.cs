@@ -91,7 +91,7 @@ public class Turret : ObjectReal
 	{
 		base.Start();
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		if (tileData.dangerousToWalk || tileData.conveyorBelt || tileData.hole)
+		if ((tileData.dangerousToWalk || tileData.conveyorBelt || tileData.hole) && this.gc.serverPlayer)
 		{
 			base.RemoveMe();
 			return;
