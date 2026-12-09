@@ -3,8 +3,8 @@ using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/Sprite/tk2dTiledSprite")]
 [ExecuteInEditMode]
-[RequireComponent(typeof(MeshRenderer))]
 [RequireComponent(typeof(MeshFilter))]
+[RequireComponent(typeof(MeshRenderer))]
 public class tk2dTiledSprite : tk2dBaseSprite
 {
 	private Mesh mesh;

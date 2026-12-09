@@ -45,6 +45,8 @@ public class InteractionHelper : MonoBehaviour
 
 	public float doorStuckDist;
 
+	public bool justStartedInteracting;
+
 	public List<GameObject> TriggerList = new List<GameObject>();
 
 	public List<GameObject> UpdatedTriggerList = new List<GameObject>();
@@ -674,6 +676,10 @@ public class InteractionHelper : MonoBehaviour
 		}
 		if (myObject.CompareTag("ObjectRealSprite") || myObject.CompareTag("AgentSprite") || myObject.CompareTag("ItemImage"))
 		{
+			if (this.justStartedInteracting)
+			{
+				return;
+			}
 			this.TriggerList.Remove(myObject);
 			if (this.agent.bigCollider && myObject.CompareTag("ObjectRealSprite"))
 			{
@@ -911,9 +917,8 @@ public class InteractionHelper : MonoBehaviour
 			this.interactionObjectReal.SetObjectNameDisplay(this.agent);
 			this.interactionObjectReal.objectSprite.SetHighlight("Off", this.agent);
 			this.highlightedObject = null;
-			return;
 		}
-		if (this.interactionAgent != null)
+		else if (this.interactionAgent != null)
 		{
 			this.agent.worldSpaceGUI.ShowObjectNameDisplay();
 			this.agent.worldSpaceGUI.objectNameDisplayText.text = this.interactionAgent.agentRealName;
@@ -929,6 +934,15 @@ public class InteractionHelper : MonoBehaviour
 				objectReal.objectSprite.SetHighlight("Off", this.agent);
 			}
 		}
+		base.StartCoroutine(this.JustInteracted());
+	}
+
+	private IEnumerator JustInteracted()
+	{
+		this.justStartedInteracting = true;
+		yield return null;
+		this.justStartedInteracting = false;
+		yield break;
 	}
 
 	public void UpdateInteractionHelper()

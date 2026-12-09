@@ -387,9 +387,9 @@ public class GDKFunctions : MonoBehaviour
 		this.xboxSdk.CheckMultiplayerPrivilege();
 	}
 
-	public void CheckCommunicationsPrivilege()
+	public void CheckCommunicationsPrivilege(ulong steamID)
 	{
-		this.xboxSdk.CheckCommunicationsPrivilege();
+		this.xboxSdk.CheckCommunicationsPrivilege(steamID);
 	}
 
 	public ulong GetUserID()

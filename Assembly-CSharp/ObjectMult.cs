@@ -11701,7 +11701,7 @@ public class ObjectMult : ObjectMultPlayfield
 		{
 			yield return null;
 		}
-		this.gc.gdkFunctions.CheckCommunicationsPrivilege();
+		this.gc.gdkFunctions.CheckCommunicationsPrivilege(this.agent.steamID);
 		while (this.gc.gdkFunctions.gettingCommunicationsPrivilege)
 		{
 			yield return null;
