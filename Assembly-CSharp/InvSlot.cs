@@ -640,11 +640,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			{
 				if (this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40] == null)
 				{
-					if (this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && !this.gc.debugMode)
-					{
-						this.invInterface.ShowCursorText(this.gc.nameDB.GetName("OnlyPasswordProtected", "Interface"));
-					}
-					else if (this.gc.freeVersion)
+					if (this.gc.freeVersion)
 					{
 						this.invInterface.ShowCursorText(this.gc.nameDB.GetName("SteamOnly", "Interface"));
 					}
@@ -653,21 +649,29 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						this.invInterface.ShowCursorText(this.gc.nameDB.GetName("ClickToCreateCharacter", "Interface"));
 					}
 				}
-				else if (this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && !this.gc.debugMode)
-				{
-					this.invInterface.ShowCursorText(this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40], "OnlyPasswordProtected");
-				}
-				else if (this.gc.freeVersion)
-				{
-					this.invInterface.ShowCursorText(this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40], "SteamOnly");
-				}
 				else
 				{
-					this.invInterface.ShowCursorText(this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40], "RightClickToChangeCharacter");
-					if (Input.GetMouseButtonDown(1))
+					bool flag2 = false;
+					if (this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && !Input.GetMouseButtonDown(1) && this.gc.sessionDataBig.customCharacterSlotsDetails[this.slotNumber - 40] != null)
 					{
-						this.gc.mainGUI.ShowCharacterCreation(null, this.agent.gc.playerAgent, this.slotNumber);
-						base.StartCoroutine(this.PreventRightClicksSlot());
+						flag2 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.slotNumber - 40].exceededPoints;
+					}
+					if (this.gc.multiplayerMode && flag2 && !this.gc.debugMode)
+					{
+						this.invInterface.ShowCursorText(this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40], "OnlyPasswordProtected");
+					}
+					else if (this.gc.freeVersion)
+					{
+						this.invInterface.ShowCursorText(this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40], "SteamOnly");
+					}
+					else
+					{
+						this.invInterface.ShowCursorText(this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40], "RightClickToChangeCharacter");
+						if (Input.GetMouseButtonDown(1))
+						{
+							this.gc.mainGUI.ShowCharacterCreation(null, this.agent.gc.playerAgent, this.slotNumber);
+							base.StartCoroutine(this.PreventRightClicksSlot());
+						}
 					}
 				}
 			}

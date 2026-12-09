@@ -1542,7 +1542,7 @@ public class AgentHitbox : MonoBehaviour
 		{
 			if (randomElement2.rName == this.hairType)
 			{
-				if (randomElement2.rName != "Hoodie")
+				if (randomElement2.rName != "Hoodie" && randomElement2.rName != "AssassinMask")
 				{
 					this.notHairStyle2 = true;
 				}

@@ -1924,11 +1924,6 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void ShowCharacterCreation(PlayfieldObject otherObject, Agent myAgent, int slotNumber)
 	{
-		if ((this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && !this.gc.debugMode) || this.gc.freeVersion)
-		{
-			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
-			return;
-		}
 		this.gc.audioHandler.PlayMust(this.agent, "ShowInterface");
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{

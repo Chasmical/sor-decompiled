@@ -974,6 +974,7 @@ public class AgentInteractions
 					interactingAgent.statusEffects.AddStatusEffect("InDebt");
 				}
 				this.BorrowMoney(agent, interactingAgent);
+				interactingAgent.statusEffects.myStatusEffectDisplay.RefreshStatusEffectText();
 				agent.StopInteraction();
 			}
 			return;

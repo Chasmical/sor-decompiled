@@ -253,12 +253,14 @@ public class CharacterSelect : MonoBehaviour
 			}
 			else if (l >= 40 && l < 48)
 			{
+				bool flag = false;
 				if (this.gc.sessionDataBig.customCharacterSlots[l - 40] != string.Empty && this.gc.sessionDataBig.customCharacterSlots[l - 40] != null)
 				{
-					bool flag = (this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != string.Empty && this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != null) || this.gc.mainGUI.characterCreationScript.LoadCharacterLight(l - 40);
-					if (flag)
+					bool flag2 = (this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != string.Empty && this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != null) || this.gc.mainGUI.characterCreationScript.LoadCharacterLight(l - 40);
+					if (flag2)
 					{
 						this.SetupSlotAgent(l, this.gc.sessionDataBig.customCharacterSlots[l - 40], this.agent);
+						flag = this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].exceededPoints;
 						if (!this.gc.freeVersion)
 						{
 							this.unlocked[l] = true;
@@ -274,10 +276,8 @@ public class CharacterSelect : MonoBehaviour
 				{
 					this.slotAgent[l].gameObject.SetActive(false);
 				}
-				if ((this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && !this.gc.debugMode) || this.gc.freeVersion)
+				if ((this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && !this.gc.debugMode && flag) || this.gc.freeVersion)
 				{
-					this.slotAgent[l].transform.Find("DisabledImage").gameObject.SetActive(true);
-					this.unlocked[l] = false;
 				}
 			}
 			else
@@ -897,7 +897,7 @@ public class CharacterSelect : MonoBehaviour
 					{
 						flag = true;
 					}
-					if (randomElement.rName != "Hoodie")
+					if (randomElement.rName != "Hoodie" && randomElement.rName != "AssassinMask")
 					{
 						flag2 = true;
 					}
@@ -1171,7 +1171,7 @@ public class CharacterSelect : MonoBehaviour
 					{
 						flag4 = true;
 					}
-					if (randomElement3.rName != "Hoodie")
+					if (randomElement3.rName != "Hoodie" && randomElement3.rName != "AssassinMask")
 					{
 						flag5 = true;
 					}
@@ -1538,7 +1538,7 @@ public class CharacterSelect : MonoBehaviour
 					{
 						flag7 = true;
 					}
-					if (randomElement5.rName != "Hoodie")
+					if (randomElement5.rName != "Hoodie" && randomElement5.rName != "AssassinMask")
 					{
 						flag8 = true;
 					}
@@ -1722,9 +1722,13 @@ public class CharacterSelect : MonoBehaviour
 			this.dummyAgent.statusEffects.TraitList.Clear();
 			this.dummyAgent.SetupAgentStats(string.Empty);
 			this.characterSelectStatsText[curPlayer.isPlayer - 1].text = string.Empty;
-			if (this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && !this.gc.debugMode && this.agent.controllerType == "Gamepad" && this.agent.mainGUI.curSelected != null && this.agent.mainGUI.curSelected.GetComponent<InvSlot>() != null && this.agent.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber >= 40)
+			if (this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && !this.gc.debugMode && this.agent.controllerType == "Gamepad" && this.agent.mainGUI.curSelected != null && this.agent.mainGUI.curSelected.GetComponent<InvSlot>() != null)
 			{
-				this.characterSelectStatsText[curPlayer.isPlayer - 1].text = "<color=orange>" + this.gc.nameDB.GetName("OnlyPasswordProtected", "Interface") + "</color>\n\n";
+				int slotNumber = this.agent.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber;
+				if (slotNumber >= 40 && this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && this.gc.sessionDataBig.customCharacterSlotsDetails[slotNumber - 40] != null && this.gc.sessionDataBig.customCharacterSlotsDetails[slotNumber - 40].exceededPoints)
+				{
+					this.characterSelectStatsText[curPlayer.isPlayer - 1].text = "<color=orange>" + this.gc.nameDB.GetName("OnlyPasswordProtected", "Interface") + "</color>\n\n";
+				}
 			}
 			if (this.dummyAgent.customCharacterData != null && this.dummyAgent.customCharacterData.exceededPoints)
 			{
@@ -1875,9 +1879,13 @@ public class CharacterSelect : MonoBehaviour
 			this.bigSlotText[curPlayer.isPlayer - 1].text = string.Empty;
 			this.characterSelectStatsText[curPlayer.isPlayer - 1].text = string.Empty;
 			this.characterSelectDescriptionText[curPlayer.isPlayer - 1].text = string.Empty;
-			if (this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && !this.gc.debugMode && this.agent.controllerType == "Gamepad" && this.agent.mainGUI.curSelected != null && this.agent.mainGUI.curSelected.GetComponent<InvSlot>() != null && this.agent.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber >= 40)
+			if (this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && !this.gc.debugMode && this.agent.controllerType == "Gamepad" && this.agent.mainGUI.curSelected != null && this.agent.mainGUI.curSelected.GetComponent<InvSlot>() != null)
 			{
-				this.characterSelectStatsText[curPlayer.isPlayer - 1].text = "<color=orange>" + this.gc.nameDB.GetName("OnlyPasswordProtected", "Interface") + "</color>";
+				int slotNumber2 = this.agent.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber;
+				if (slotNumber2 >= 40 && this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && this.gc.sessionDataBig.customCharacterSlotsDetails[slotNumber2 - 40] != null && this.gc.sessionDataBig.customCharacterSlotsDetails[slotNumber2 - 40].exceededPoints)
+				{
+					this.characterSelectStatsText[curPlayer.isPlayer - 1].text = "<color=orange>" + this.gc.nameDB.GetName("OnlyPasswordProtected", "Interface") + "</color>";
+				}
 			}
 			if (this.gc.freeVersion && this.agent.controllerType == "Gamepad" && this.agent.mainGUI.curSelected != null && this.agent.mainGUI.curSelected.GetComponent<InvSlot>() != null && this.agent.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber >= 40)
 			{
@@ -2146,7 +2154,7 @@ public class CharacterSelect : MonoBehaviour
 						{
 							flag = true;
 						}
-						if (randomElement.rName != "Hoodie")
+						if (randomElement.rName != "Hoodie" && randomElement.rName != "AssassinMask")
 						{
 							flag2 = true;
 						}
@@ -2373,6 +2381,11 @@ public class CharacterSelect : MonoBehaviour
 	public void AcceptChoice(int playerNum)
 	{
 		bool flag = true;
+		bool flag2 = false;
+		if (this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[0].slotNumber - 40] != null)
+		{
+			flag2 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[0].slotNumber - 40].exceededPoints;
+		}
 		if (flag && !this.gc.mainGUI.justClosedCharacterCreation)
 		{
 			if (this.selectedInvSlot[playerNum] == null)
@@ -2383,7 +2396,7 @@ public class CharacterSelect : MonoBehaviour
 			{
 				Debug.Log("BadAccept - Two");
 			}
-			else if (this.selectedInvSlot[playerNum].slotNumber >= 40 && this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && !this.gc.debugMode)
+			else if (this.selectedInvSlot[playerNum].slotNumber >= 40 && this.gc.multiplayerMode && flag2 && !this.gc.debugMode)
 			{
 				this.gc.audioHandler.PlayMust(this.agent, "CantDo");
 			}

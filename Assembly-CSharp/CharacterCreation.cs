@@ -719,6 +719,7 @@ public class CharacterCreation : MonoBehaviour
 		this.hairColors.Add("Purple");
 		this.hairColors.Add("Pink");
 		this.hairColors.Add("Blue");
+		this.hairColors.Add("White");
 		this.skinColors.Add("SuperPaleSkin");
 		this.skinColors.Add("PaleSkin");
 		this.skinColors.Add("WhiteSkin");
@@ -3781,7 +3782,7 @@ public class CharacterCreation : MonoBehaviour
 			if (randomElement.rName == text3)
 			{
 				color3 = AgentHitbox.white;
-				if (randomElement.rName != "Hoodie")
+				if (randomElement.rName != "Hoodie" && randomElement.rName != "AssassinMask")
 				{
 					flag2 = true;
 				}
