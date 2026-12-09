@@ -9415,7 +9415,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDiscordButton()
 	{
-		Application.OpenURL("http://discord.gg/012u7sRDXlogIFqlb");
+		Application.OpenURL("http://discord.me/streetsofrogue");
 	}
 
 	public void PressedTroubleshootingButton()
