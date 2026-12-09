@@ -726,7 +726,7 @@ public class ScrollingMenu : MonoBehaviour
 							Unlock unlock3 = this.gc.unlocks.GetUnlock(this.gc.sessionDataBig.newTraitQueue[j], "Trait");
 							if (!this.agent.statusEffects.hasTrait(unlock3.unlockName) && this.CanHaveTrait(unlock3))
 							{
-								if (unlock2.notActive)
+								if (unlock3.notActive)
 								{
 									this.gc.sessionDataBig.newTraitQueue.RemoveAt(j);
 									break;

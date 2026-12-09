@@ -6019,7 +6019,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "DiedPlayer":
 			text2 = string.Concat(new string[]
 			{
@@ -6041,7 +6041,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "DiedOther":
 			text2 = string.Concat(new string[]
 			{
@@ -6059,7 +6059,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "DiedSelf":
 			text2 = string.Concat(new string[]
 			{
@@ -6077,7 +6077,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "KnockedOutAgent":
 			text2 = string.Concat(new string[]
 			{
@@ -6099,7 +6099,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "KnockedOutPlayer":
 			text2 = string.Concat(new string[]
 			{
@@ -6121,7 +6121,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "KnockedOutOther":
 			text2 = string.Concat(new string[]
 			{
@@ -6139,7 +6139,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "KnockedOutSelf":
 			text2 = string.Concat(new string[]
 			{
@@ -6157,10 +6157,10 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "Suicided":
 			text2 = "<color=yellow>* " + this.gc.nameDB.GetName("MultMsg_Suicided", "Interface") + "</color>";
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "RevivedAgent":
 			text2 = string.Concat(new string[]
 			{
@@ -6178,7 +6178,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "AcceptedQuest":
 			text2 = string.Concat(new string[]
 			{
@@ -6192,7 +6192,7 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.nameDB.GetName(myMessage2, "Interface"),
 				"\"</color>"
 			});
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "CompletedQuest":
 			if (this.gc.multiplayerMode && myMessage3 == "Nugget")
 			{
@@ -6242,7 +6242,7 @@ public class ObjectMult : NetworkBehaviour
 					text2 = string.Concat(new object[] { text3, " (", myMessage4, ")" });
 				}
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "FailedQuest":
 			text2 = string.Concat(new string[]
 			{
@@ -6254,14 +6254,14 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.nameDB.GetName(myMessage3, "Interface"),
 				"</color>"
 			});
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "AllQuestsComplete":
 			text2 = "<color=yellow>* " + this.gc.nameDB.GetName("MultMsg_AllQuestsComplete", "Interface") + "</color>";
 			if (this.agent != this.gc.playerAgent)
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "JoinedGame":
 			text2 = string.Concat(new string[]
 			{
@@ -6277,7 +6277,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "LeftGame":
 			text2 = string.Concat(new string[]
 			{
@@ -6298,7 +6298,7 @@ public class ObjectMult : NetworkBehaviour
 					this.gc.loadLevel.QuitToMainMenu("Disconnected");
 				}
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "SelectedCharacter":
 			text2 = string.Concat(new string[]
 			{
@@ -6331,7 +6331,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "DeselectedCharacter":
 			text2 = string.Concat(new string[]
 			{
@@ -6349,10 +6349,13 @@ public class ObjectMult : NetworkBehaviour
 			}
 			if (this.gc.serverPlayer)
 			{
-				this.agent.customCharacterData.exceededPoints = false;
+				if (this.agent.customCharacterData != null)
+				{
+					this.agent.customCharacterData.exceededPoints = false;
+				}
 				base.StartCoroutine(this.ExceedCheckLate());
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "WantsToGo":
 			text2 = string.Concat(new string[]
 			{
@@ -6407,7 +6410,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "NeedsMoreTime":
 			text2 = string.Concat(new string[]
 			{
@@ -6423,7 +6426,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "FinishedLevel":
 			text2 = string.Concat(new string[]
 			{
@@ -6439,7 +6442,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "LevelUp":
 			text2 = string.Concat(new string[]
 			{
@@ -6457,7 +6460,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "ReadyForNextLevel":
 			text2 = string.Concat(new string[]
 			{
@@ -6473,7 +6476,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "ChoseTrait":
 			text2 = string.Concat(new string[]
 			{
@@ -6494,7 +6497,7 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
 			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns = false;
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "KickedPlayer":
 			if (this.agent == this.gc.playerAgent)
 			{
@@ -6517,7 +6520,7 @@ public class ObjectMult : NetworkBehaviour
 					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 				}
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "KickedPlayer2":
 			text2 = string.Concat(new string[]
 			{
@@ -6534,7 +6537,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.loadLevel.QuitToMainMenu("Disconnected");
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "ChangedPVPMode":
 			text2 = string.Concat(new string[]
 			{
@@ -6555,7 +6558,7 @@ public class ObjectMult : NetworkBehaviour
 					this.gc.pvp = true;
 				}
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "AddedChallenge":
 			text2 = string.Concat(new string[]
 			{
@@ -6576,7 +6579,7 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.SetDailyRunText();
 				this.gc.mainGUI.scrollingMenuScript.UpdateOtherVisibleMenus("Challenges");
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "RemovedChallenge":
 			text2 = string.Concat(new string[]
 			{
@@ -6597,7 +6600,7 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.SetDailyRunText();
 				this.gc.mainGUI.scrollingMenuScript.UpdateOtherVisibleMenus("Challenges");
 			}
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "ClearedAllChallenges":
 			text2 = string.Concat(new string[]
 			{
@@ -6613,7 +6616,7 @@ public class ObjectMult : NetworkBehaviour
 			this.gc.sessionDataBig.challenges = this.gc.challenges;
 			this.gc.SetDailyRunText();
 			this.gc.mainGUI.scrollingMenuScript.UpdateOtherVisibleMenus("Challenges");
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "WaitingForTwitchVoteDisasters":
 			text2 = string.Concat(new string[]
 			{
@@ -6626,7 +6629,7 @@ public class ObjectMult : NetworkBehaviour
 				"</color>"
 			});
 			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns = true;
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "WaitingForTwitchVoteTraits":
 			text2 = string.Concat(new string[]
 			{
@@ -6639,7 +6642,7 @@ public class ObjectMult : NetworkBehaviour
 				"</color>"
 			});
 			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns = true;
-			goto IL_1CF9;
+			goto IL_1D09;
 		case "ChoseDisaster":
 			text2 = string.Concat(new string[]
 			{
@@ -6658,10 +6661,10 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
 			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns = false;
-			goto IL_1CF9;
+			goto IL_1D09;
 		}
 		text2 = "<color=yellow>" + this.gc.nameDB.GetName("MultMsg_" + myMessage, "Interface") + "</color> ";
-		IL_1CF9:
+		IL_1D09:
 		this.gc.chatLog.AddChatlogText(text2, flag);
 	}
 
